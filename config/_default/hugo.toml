@@ -21,6 +21,9 @@ defaultContentLanguageInSubdir = false
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+    # Keep quotes, apostrophes and dashes exactly as written (no curly quotes)
+    [markup.goldmark.extensions.typographer]
+      disable = true
 
 [params]
   description    = "Chatrix.One Blog — XMPP, Communication, Software, Security, Privacy."
