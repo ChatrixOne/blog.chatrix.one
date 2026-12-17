@@ -1,0 +1,33 @@
+# Blog screenshots
+
+Real Conversations screenshots against a fake chatrix.one, on the office NUC
+(Proxmox CT 140 `android-test`, shared with the app audit; notes in
+intel-nuc/ANDROID-TEST-CT.md). Nothing here touches the real chatrix.one.
+
+How it fits together:
+
+- `server-setup.sh` (CT, root): ejabberd 26.09 with production's modules on
+  127.0.0.1 (5322, 5323, 5443), and a DNS on 127.0.0.2 that fakes only the
+  XMPP records of chatrix.one. The website chatrix.one stays real.
+  Accounts: maria, ivan, elena, georgi, petar (`/srv/blog-screens/accounts`).
+- `emu.sh` (CT, user audit): the blog phones `blog-a` (and `blog-b` for two-phone
+  steps), Android 17 AOSP, Pixel 7 size, clean status bar via demo mode.
+- `ui.py` (CT, user audit): tap, type, wait, screenshot, log in.
+- `sync-to-nuc.sh` (chatrix.eu, root): copies the ejabberd program and these
+  scripts into the CT.
+
+A session:
+
+```bash
+ssh nuc pct start 140
+tools/screenshots/sync-to-nuc.sh
+ssh nuc 'pct exec 140 -- bash /srv/blog-screens/tools/server-setup.sh'
+ssh nuc 'pct exec 140 -- su audit -s /bin/bash -c "cd /srv/blog-screens/tools && ./emu.sh start a && ./emu.sh tidy"'
+# ... ui.py steps, ui.py shot <name> ...
+ssh nuc 'pct exec 140 -- su audit -s /bin/bash -c "/srv/blog-screens/tools/emu.sh stop"'
+ssh nuc 'pct exec 140 -- systemctl stop blog-xmpp blog-dns'; ssh nuc pct stop 140
+```
+
+Shots land in `/srv/blog-screens/runs/shots/` (full size plus a 360 px preview).
+Conversations comes from F-Droid (x86_64 build, signed by Daniel Gultsch,
+certificate SHA-256 9c2e57c8...6ccf86).
