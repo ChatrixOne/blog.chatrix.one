@@ -1,0 +1,74 @@
+{{- /*
+  One app feature: a phone that shows the light and the dark theme of the
+  same screen, split by a diagonal line, next to a short text.
+
+    {{< feature shot="02-welcome" title="A welcome that explains itself"
+        alt="The welcome screen with three buttons ..." flip=true split=40
+        more="/en/posts/chatrix-one-gestures-reactions/" >}}
+    Markdown text.
+    {{< /feature >}}
+
+  Images: static/images/posts/<post>/<lang>-<shot>-light.webp and -dark.webp
+  (<post> = the content file name, or the dir= parameter), same size. A
+  missing image stops the build, so a typo never ships a broken picture.
+  Animated WebP works the same way. Sizes come from the files, so the page
+  does not jump while the images load.
+
+  The split runs corner to corner (no visible line), from the top right to the bottom left of
+  the screen: light theme above-left of it, dark theme below-right.
+  split (0-100, default 50): where it crosses the middle of the screen, in %
+  of its width; only when something important sits on the line (the line
+  then no longer meets the corners exactly).
+*/ -}}
+{{- $shot := .Get "shot" -}}
+{{- $title := .Get "title" -}}
+{{- $alt := .Get "alt" -}}
+{{- if or (not $shot) (not $title) (not $alt) -}}
+  {{- errorf "feature: shot, title and alt are required (%s)" .Position -}}
+{{- end -}}
+{{- $split := int (.Get "split" | default 50) -}}
+{{- if or (lt $split 0) (gt $split 100) -}}
+  {{- errorf "feature: split must be 0-100 (%s)" .Position -}}
+{{- end -}}
+{{- $top := math.Min 100 (add $split 50) -}}
+{{- $bottom := math.Max 0 (sub $split 50) -}}
+{{- $dir := .Get "dir" | default .Page.File.ContentBaseName -}}
+{{- $lang := .Page.Language.Lang -}}
+{{- $src := dict -}}
+{{- $cfg := dict -}}
+{{- range $mode := slice "light" "dark" -}}
+  {{- $path := printf "/images/posts/%s/%s-%s-%s.webp" $dir $lang $shot $mode -}}
+  {{- $file := printf "static%s" $path -}}
+  {{- if not (fileExists $file) -}}
+    {{- errorf "feature: missing %s (%s)" $file $.Position -}}
+  {{- end -}}
+  {{- $src = merge $src (dict $mode $path) -}}
+  {{- $cfg = merge $cfg (dict $mode (imageConfig $file)) -}}
+{{- end -}}
+{{- $l := index $cfg "light" -}}
+{{- $d := index $cfg "dark" -}}
+{{- if or (ne $l.Width $d.Width) (ne $l.Height $d.Height) -}}
+  {{- errorf "feature: %s light and dark differ in size (%s)" $shot .Position -}}
+{{- end -}}
+<section class="feature{{ if .Get "flip" }} feature--flip{{ end }}">
+  <figure class="feature-phone">
+    <div class="feature-label feature-label--light" aria-hidden="true">{{ i18n "feature_light" }}</div>
+    <div class="feature-screen" style="--top: {{ $top }}%; --bottom: {{ $bottom }}%">
+      <img src="{{ index $src "light" }}" width="{{ $l.Width }}" height="{{ $l.Height }}"
+           alt="{{ $alt }} ({{ i18n "feature_split_alt" }})" loading="lazy" decoding="async">
+      <img class="feature-dark" src="{{ index $src "dark" }}" width="{{ $d.Width }}" height="{{ $d.Height }}"
+           alt="" aria-hidden="true" loading="lazy" decoding="async">
+    </div>
+    <div class="feature-label feature-label--dark" aria-hidden="true">{{ i18n "feature_dark" }}</div>
+  </figure>
+  <div class="feature-text">
+    {{- with .Get "eyebrow" }}
+    <p class="feature-eyebrow">{{ . }}</p>
+    {{- end }}
+    <h3 id="{{ $title | anchorize }}">{{ $title }}</h3>
+    {{ .Inner | .Page.RenderString (dict "display" "block") }}
+    {{- with .Get "more" }}
+    <p class="feature-more"><a href="{{ . }}">{{ $.Get "moretext" | default (i18n "feature_more") }} &rarr;</a></p>
+    {{- end }}
+  </div>
+</section>
