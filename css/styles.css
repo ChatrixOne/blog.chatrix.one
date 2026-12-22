@@ -863,3 +863,80 @@ kbd {
   box-shadow: inset 0 -1px 0 rgba(0,0,0,.15);
   white-space: nowrap;
 }
+/* ── Feature blocks: one phone, light and dark split by a diagonal (shortcode feature) ── */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  margin: 64px 0;
+}
+.feature--flip .feature-phone { order: 2; }
+.feature-phone {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 260px;
+}
+/* soft accent glow behind the phone */
+.feature-phone::before {
+  content: '';
+  position: absolute;
+  inset: -12% -30%;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.feature-screen {
+  position: relative;
+  background: #0d1117;
+  border-radius: 34px;
+  padding: 8px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.10),
+    0 0 0 3px #1c2330,
+    0 24px 48px -14px rgba(10,14,20,.45);
+}
+.prose .feature-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 26px;
+}
+.prose .feature-screen .feature-dark {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  clip-path: polygon(var(--top) 0, 100% 0, 100% 100%, var(--bottom) 100%);
+}
+.feature-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  line-height: 1;
+}
+.feature-label--light { margin: 0 0 10px 14px; }
+.feature-label--dark { margin: 10px 14px 0 0; text-align: right; }
+.feature-eyebrow {
+  margin: 0 0 6px !important;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.prose .feature-text h3 { margin-top: 0; }
+.prose .feature-text p:last-child { margin-bottom: 0; }
+.prose .feature-more a { font-weight: 600; text-decoration: none; }
+.prose .feature-more a:hover { text-decoration: underline; }
+
+/* phones and narrow windows: phone on top, text below */
+@media (max-width: 760px) {
+  .feature { grid-template-columns: 1fr; gap: 24px; margin: 48px 0; }
+  .feature--flip .feature-phone { order: 0; }
+  .feature-phone { max-width: 240px; }
+}
