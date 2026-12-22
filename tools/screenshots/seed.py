@@ -9,6 +9,24 @@ Run with /srv/blog-screens/venv/bin/python (slixmpp, slixmpp-omemo, oldmemo).
   seed.py join <user> <room jid>           join a group chat once (no message)
   seed.py roomavatar <user> <room jid>     set avatars/room-mountain.jpg as the group's
                                            picture (<user> must be an owner of the room)
+  seed.py group <owner> <room jid> <title> <member> [member ...]
+                                           create a private group (members only, not
+                                           anonymous: OMEMO works), add the members and
+                                           send each a direct invitation
+  seed.py file <user> <to> <path>          send a photo or voice message, OMEMO-encrypted
+                                           (aesgcm:// link, as Conversations does)
+  seed.py mark <user> <name> received|displayed
+                                           delivery receipt or read marker for the LAST
+                                           message <name> sent to <user>
+  seed.py call <user> <name> ring|stop     ring <name> with an audio call (Jingle Message
+                                           Initiation propose), or take it back
+  seed.py react <user> <name> <emojis>     react in the chat with <name> to the LAST message
+                                           <name> sent there (found in <user>'s archive);
+                                           emojis space-separated, "" takes them back
+
+Reactions only in one-to-one chats: in group chats Conversations needs occupant
+ids (XEP-0421, ejabberd mod_muc_occupantid), which the real chatrix.one does not
+enable, so this test server does not either.
 
 Each person keeps ONE OMEMO device (state in /srv/blog-screens/omemo/<user>.json),
 so the phone sees the same key every time, as with a real person. Maria never
@@ -18,7 +36,12 @@ import asyncio
 import hashlib
 import json
 import os
+import ssl
 import sys
+import urllib.request
+import uuid
+import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Any, Dict, FrozenSet, Optional
 
 import slixmpp
@@ -111,7 +134,8 @@ class Person(slixmpp.ClientXMPP):
         import ssl
         self.ssl_context.verify_mode = ssl.CERT_NONE
         for p in ("xep_0030", "xep_0045", "xep_0054", "xep_0060", "xep_0084", "xep_0163", "xep_0172",
-                  "xep_0199", "xep_0280", "xep_0334", "xep_0359"):
+                  "xep_0199", "xep_0249", "xep_0280", "xep_0313", "xep_0334", "xep_0359", "xep_0363",
+                  "xep_0444", "xep_0454"):
             self.register_plugin(p)
         if omemo:
             os.makedirs(f"{HOME}/omemo", exist_ok=True)
@@ -184,13 +208,121 @@ async def send(p: Person, to: str, text: str) -> None:
             if d.trust_level_name == "UNDECIDED":
                 await sm.set_trust(d.bare_jid, d.identity_key, "BLINDLY_TRUSTED")
     msg = p.make_message(mto=mto, mtype=mtype, mbody=text)
+    msg["id"] = str(uuid.uuid4())  # the id others react to
     enc, errors = await p.plugin["xep_0384"].encrypt_message(msg, recipients)
     if enc is None:
         raise RuntimeError(f"nothing to send: {errors}")
-    enc["to"], enc["type"] = mto, mtype
+    enc["to"], enc["type"], enc["id"] = mto, mtype, msg["id"]
     enc.send()
     await asyncio.sleep(2)  # let it leave before we disconnect
     del sm
+
+
+async def group(p: Person, room: str, title: str, members: list) -> None:
+    muc = p.plugin["xep_0045"]
+    await muc.join_muc_wait(JID(room), PEOPLE[p.user], maxstanzas=0)
+    form = await muc.get_room_config(room, timeout=30)
+    want = {"muc#roomconfig_roomname": title, "muc#roomconfig_persistentroom": True,
+            "muc#roomconfig_membersonly": True, "muc#roomconfig_whois": "anyone",
+            "muc#roomconfig_publicroom": False, "muc#roomconfig_allowinvites": False,
+            "mam": True}
+    have = set(form.get_fields())
+    form.set_values({k: v for k, v in want.items() if k in have})
+    form["type"] = "submit"
+    await muc.set_room_config(room, form, timeout=30)
+    for m in members:
+        await muc.set_affiliation(room, "member", jid=JID(f"{m}@{DOMAIN}"), timeout=30)
+    for m in members:
+        p.plugin["xep_0249"].send_invitation(JID(f"{m}@{DOMAIN}"), JID(room))
+    print(f"  {room}: {title!r}, members {' '.join(members)}", file=sys.stderr)
+    await asyncio.sleep(2)
+
+
+MAX_FILE = 10_000_000  # the server allows 20 MB; our photos and voice are far below
+TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+         ".webp": "image/webp", ".m4a": "audio/mp4", ".opus": "audio/ogg"}
+
+
+async def send_file(p: Person, to: str, path: str) -> None:
+    src = Path(path)
+    ctype = TYPES.get(src.suffix.lower())
+    if ctype is None:
+        raise ValueError(f"unknown file type {src.suffix}")
+    if not 0 < src.stat().st_size <= MAX_FILE:
+        raise ValueError(f"file size not in 1..{MAX_FILE}")
+    payload, fragment = p.plugin["xep_0454"].encrypt(filename=src)
+    name = uuid.uuid4().hex + src.suffix.lower()
+    slot = await p.plugin["xep_0363"].request_slot(
+        JID(f"upload.{DOMAIN}"), name, len(payload), ctype, timeout=30)
+    put, get = slot["http_upload_slot"]["put"]["url"], slot["http_upload_slot"]["get"]["url"]
+    # upload.chatrix.one is the REAL server from inside this container: send the
+    # bytes to the local test server, with the slot's host name in the header
+    host = put.split("/")[2]
+    if host.split(":")[0] != f"upload.{DOMAIN}":
+        raise ValueError(f"unexpected upload host {host}")
+    req = urllib.request.Request("https://127.0.0.1:5443/" + put.split("/", 3)[3], data=payload,
+                                 method="PUT", headers={"Host": host, "Content-Type": ctype})
+    ctx = ssl.create_default_context()
+    ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE  # self-signed test server
+    with urllib.request.urlopen(req, context=ctx, timeout=60) as r:
+        if r.status not in (200, 201):
+            raise RuntimeError(f"upload: HTTP {r.status}")
+    await send(p, to, p.plugin["xep_0454"].format_url(get, fragment))
+
+
+async def last_from(p: Person, other: JID) -> str:
+    """Id of the last real message (not a reaction or marker) <other> sent to us."""
+    async for m in p.plugin["xep_0313"].iterate(with_jid=other, reverse=True, total=20):
+        fwd = m["mam_result"]["forwarded"]["stanza"]
+        if fwd["from"].bare == other.bare and fwd["id"] and fwd.xml.find(
+                "{urn:xmpp:reactions:0}reactions") is None and (
+                fwd["body"] or fwd.xml.find("{eu.siacs.conversations.axolotl}encrypted") is not None):
+            return fwd["id"]
+    raise RuntimeError(f"no message from {other} in the archive")
+
+
+async def mark(p: Person, name: str, kind: str) -> None:
+    other = JID(f"{name}@{DOMAIN}")
+    target = await last_from(p, other)
+    ns = {"received": "urn:xmpp:receipts", "displayed": "urn:xmpp:chat-markers:0"}[kind]
+    msg = p.make_message(mto=other, mtype="chat")
+    msg.append(ET.Element(f"{{{ns}}}{kind}", {"id": target}))
+    msg.send()
+    print(f"  {kind} for {target}", file=sys.stderr)
+    await asyncio.sleep(2)
+
+
+CALL_IDS = f"{HOME}/runs/calls"
+
+
+async def call(p: Person, name: str, action: str) -> None:
+    other = JID(f"{name}@{DOMAIN}")
+    os.makedirs(CALL_IDS, exist_ok=True)
+    idfile = f"{CALL_IDS}/{p.user}-{name}"
+    jmi = "urn:xmpp:jingle-message:0"
+    msg = p.make_message(mto=other, mtype="chat")
+    if action == "ring":
+        sid = uuid.uuid4().hex
+        with open(idfile, "w") as f:
+            f.write(sid)
+        prop = ET.SubElement(msg.xml, f"{{{jmi}}}propose", {"id": sid})
+        ET.SubElement(prop, "{urn:xmpp:jingle:apps:rtp:1}description", {"media": "audio"})
+    else:
+        with open(idfile) as f:
+            sid = f.read().strip()
+        ET.SubElement(msg.xml, f"{{{jmi}}}retract", {"id": sid})
+    ET.SubElement(msg.xml, "{urn:xmpp:hints}store")
+    msg.send()
+    print(f"  call {action} {sid}", file=sys.stderr)
+    await asyncio.sleep(2)
+
+
+async def react(p: Person, name: str, emojis: list) -> None:
+    other = JID(f"{name}@{DOMAIN}")
+    target = await last_from(p, other)
+    p.plugin["xep_0444"].send_reactions(other, target, emojis, mtype="chat")
+    print(f"  reacted {' '.join(emojis) or '(none)'} to {target}", file=sys.stderr)
+    await asyncio.sleep(2)
 
 
 def run(user: str, task, omemo: bool) -> None:
@@ -221,6 +353,16 @@ def main(a) -> int:
     elif cmd == "join" and len(a) == 3:
         run(user, lambda p: p.plugin["xep_0045"].join_muc_wait(JID(a[2]), PEOPLE[user], maxstanzas=0),
             omemo=False)
+    elif cmd == "group" and len(a) >= 5 and all(m in PEOPLE for m in a[4:]):
+        run(user, lambda p: group(p, a[2], a[3], a[4:]), omemo=False)
+    elif cmd == "file" and len(a) == 4:
+        run(user, lambda p: send_file(p, a[2], a[3]), omemo=True)
+    elif cmd == "mark" and len(a) == 4 and a[2] in PEOPLE and a[3] in ("received", "displayed"):
+        run(user, lambda p: mark(p, a[2], a[3]), omemo=False)
+    elif cmd == "call" and len(a) == 4 and a[2] in PEOPLE and a[3] in ("ring", "stop"):
+        run(user, lambda p: call(p, a[2], a[3]), omemo=False)
+    elif cmd == "react" and len(a) == 4 and a[2] in PEOPLE:
+        run(user, lambda p: react(p, a[2], a[3].split()), omemo=False)
     elif cmd == "roomavatar" and len(a) == 3:
         run(user, lambda p: room_avatar(p, a[2]), omemo=False)
     else:

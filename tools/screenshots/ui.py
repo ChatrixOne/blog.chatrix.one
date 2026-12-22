@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive Conversations on a blog emulator (NUC CT 140, user audit), one step per call.
+"""Drive Conversations or Chatrix.One (APP=one.chatrix.app) on a blog emulator (NUC CT 140, user audit), one step per call.
 Based on the app audit's ui.py (conversations/notes/audit/ct/ui.py).
 
   ui.py dump                        list visible texts / ids / descriptions
@@ -10,6 +10,7 @@ Based on the app audit's ui.py (conversations/notes/audit/ct/ui.py).
   ui.py shot <name>                 full-size PNG for the blog + 360 px preview
   ui.py open                        start (or bring up) Conversations
   ui.py login <user>                log in as <user>@chatrix.one, accept the test cert
+  ui.py say <chat name> <text>      send text as the phone's owner (any language, emoji)
 Which phone: env SER (default emulator-5554). Exit 1 if not found.
 """
 import os
@@ -22,7 +23,9 @@ import xml.etree.ElementTree as ET
 ADB = "/srv/android/sdk/platform-tools/adb"
 SER = os.environ.get("SER", "emulator-5554")
 OUT = "/srv/blog-screens/runs/shots"
-APP = "eu.siacs.conversations"
+# which app to drive: Conversations (default) or Chatrix.One (APP=one.chatrix.app)
+APP = os.environ.get("APP", "eu.siacs.conversations")
+APP_NAMES = ("Conversations", "Chatrix.One")
 DOMAIN = "chatrix.one"
 MAX_XML = 5_000_000  # a UI dump is ~50 KB; refuse anything absurd
 
@@ -58,7 +61,7 @@ def nodes_clear():
         title = " ".join(n["text"] for n in ns if n["id"] == "alertTitle")
         wait_btn = [n for n in ns if n["id"] == "aerr_wait"]
         # any language: the dialog is about the system unless it names the app
-        if not wait_btn or "Conversations" in title:
+        if not wait_btn or any(a in title for a in APP_NAMES):
             return ns
         print(f"(emulator busy: {title!r}, pressing Wait)")
         adb("shell", "input", "tap", str(wait_btn[0]["x"]), str(wait_btn[0]["y"]))
@@ -128,8 +131,9 @@ def login(user):
     if not pw:
         sys.exit(f"no account {user}")
     adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
-    wait("I already have an account", 60)
-    tap("I already have an account")
+    # by id, so it works in every language (Conversations and Chatrix.One alike)
+    wait("use_existing", 60)
+    tap("use_existing")
     wait("account_jid", 20)
     tap("account_jid")
     type_text(f"{user}@{DOMAIN}")
@@ -145,6 +149,32 @@ def login(user):
         if not find("save_button") and not find("account_password"):
             break
     print("login steps done")
+
+
+def say(chat, text):
+    """Maria sends text in a chat, in any language: `adb input text` cannot type
+    Cyrillic or emoji, so the text is shared into the app (Android's share
+    sheet API), which puts it in the chat's message box; then Send is tapped."""
+    if not 0 < len(text) <= 2000:
+        sys.exit("say: text length 1..2000")
+    adb("shell", "am", "start", "-a", "android.intent.action.SEND", "-t", "text/plain",
+        "--es", "android.intent.extra.TEXT", "'" + text.replace("'", "'\\''") + "'",
+        "-n", f"{APP}/eu.siacs.conversations.ui.ShareWithActivity")
+    if not wait(chat, 20) or not tap(chat):
+        return False
+    if not wait("textSendButton", 20):
+        return False
+    box = [n for n in nodes_clear() if n["id"] == "text_input"]
+    if not box or box[0]["text"] != text:
+        print(f"say: message box holds {box[0]['text'] if box else None!r}, not sent")
+        return False
+    if not tap("textSendButton"):
+        return False
+    # first message in a group: the app asks to confirm the members' keys (Done)
+    time.sleep(2)
+    if find("Trust OMEMO") or any(n["id"] == "save_button" for n in nodes_clear()):
+        tap("save_button")
+    return True
 
 
 def main():
@@ -170,6 +200,8 @@ def main():
     elif cmd == "open":
         adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
         time.sleep(8)
+    elif cmd == "say":
+        ok = say(a[1], a[2])
     elif cmd == "login":
         login(a[1])
     else:
