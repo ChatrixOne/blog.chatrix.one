@@ -1,8 +1,8 @@
 ---
 title:       "Chatrix.One for Android: What's Different"
 date:        2026-12-22
-draft:       true
 description: "A tour of the Chatrix.One app for Android: quick gestures, reactions, voice messages, link previews and privacy defaults, in light and dark."
+image:       "/images/posts/chatrix-one-android/card-en.jpg"
 tags:        ["chatrix-one", "android", "xmpp"]
 ---
 
@@ -16,6 +16,8 @@ Every picture below shows the light theme above the diagonal and the dark theme 
     alt="The chat list with the group Sunday Hikes and the chats with Ivan, Elena, Georgi and Petar, each with a picture and the last message" >}}
 Your chats are sorted by the latest message, with pictures of your contacts and groups and a green badge for what you have not read yet. If you used Conversations before, you will feel at home: everything you know is still in the same place.
 {{< /feature >}}
+
+---
 
 ## First Start
 
@@ -32,6 +34,8 @@ The app takes its look from the chatrix.one website: your own messages in green,
 
 The small lock next to each message means that the message is encrypted. The server only passes it on and cannot read what it says.
 {{< /feature >}}
+
+---
 
 ## Chatting Faster
 
@@ -68,6 +72,8 @@ Two grey ticks mean that the message has reached the other phone. Bold green tic
 In a private group, a message counts as read only when everyone has read it.
 {{< /feature >}}
 
+---
+
 ## Voice, Links and Pictures
 
 {{< feature shot="09-voice" title="Voice messages at your speed"
@@ -91,6 +97,8 @@ Pick a background for each chat in its menu (**More options > Chat background**)
 In the dark theme the photo is dimmed, so the messages stay easy to read.
 {{< /feature >}}
 
+---
+
 ## Calls
 
 {{< feature shot="12-call" flip=true title="A call you will not miss"
@@ -99,6 +107,8 @@ When someone calls you, a green ring pulses around their picture.
 
 On Android 14 and newer, apps from outside Google Play lose the right to show a call over the locked screen, again after every update. Chatrix.One notices this and asks you once, so a call can still wake up your phone.
 {{< /feature >}}
+
+---
 
 ## Privacy and Updates
 
@@ -118,6 +128,8 @@ Choose the app's language in **Settings > Interface > Language**, no matter whic
 The texts that Chatrix.One adds were written in English and Bulgarian. The other languages were translated automatically, so a few words may sound a little unusual.
 {{< /feature >}}
 
+---
+
 ## Easier for Everyone
 
 Chatrix.One pays attention to people who see less well or use a screen reader:
@@ -127,9 +139,13 @@ Chatrix.One pays attention to people who see less well or use a screen reader:
 - The quick reaction emojis are 48 dp tall, the size Android recommends for a fingertip.
 - With large system fonts nothing gets cut off: the emojis stay in their circles, and buttons that do not fit side by side move to their own line.
 
+---
+
 ## Moving Over from Conversations
 
 Chatrix.One has its own name and its own signing key, so both apps can live on the same phone. To move your accounts and chats, make a backup in Conversations (**Settings > Backup & Restore**). Then open the menu on the Chatrix.One welcome screen and choose **Restore backup**.
+
+---
 
 ## Download
 
@@ -149,4 +165,6 @@ From now on, Obtainium tells you when a new version comes out and installs it wi
 
 A big thank you to Daniel Gultsch and everyone who works on Conversations. Chatrix.One would not exist without them.
 
-*Tested with Chatrix.One 2.21.5-cx1.11 on Android 17, December 2026.*
+---
+
+*Tested with Chatrix.One 2.21.5-cx1.11 on Android 17, December 2026. If your screens look a little different, the app has probably been updated, but the features stay the same.*
