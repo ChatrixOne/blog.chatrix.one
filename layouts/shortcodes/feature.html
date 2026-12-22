@@ -8,6 +8,9 @@
     Markdown text.
     {{< /feature >}}
 
+  title is optional: leave it out when the block sits under its own heading
+  (a "## Step N - ..." section in a guide).
+
   Images: static/images/posts/<post>/<lang>-<shot>-light.webp and -dark.webp
   (<post> = the content file name, or the dir= parameter), same size. A
   missing image stops the build, so a typo never ships a broken picture.
@@ -23,8 +26,8 @@
 {{- $shot := .Get "shot" -}}
 {{- $title := .Get "title" -}}
 {{- $alt := .Get "alt" -}}
-{{- if or (not $shot) (not $title) (not $alt) -}}
-  {{- errorf "feature: shot, title and alt are required (%s)" .Position -}}
+{{- if or (not $shot) (not $alt) -}}
+  {{- errorf "feature: shot and alt are required (%s)" .Position -}}
 {{- end -}}
 {{- $split := int (.Get "split" | default 50) -}}
 {{- if or (lt $split 0) (gt $split 100) -}}
@@ -65,7 +68,9 @@
     {{- with .Get "eyebrow" }}
     <p class="feature-eyebrow">{{ . }}</p>
     {{- end }}
-    <h3 id="{{ $title | anchorize }}">{{ $title }}</h3>
+    {{- with $title }}
+    <h3 id="{{ . | anchorize }}">{{ . }}</h3>
+    {{- end }}
     {{ .Inner | .Page.RenderString (dict "display" "block") }}
     {{- with .Get "more" }}
     <p class="feature-more"><a href="{{ . }}">{{ $.Get "moretext" | default (i18n "feature_more") }} &rarr;</a></p>
