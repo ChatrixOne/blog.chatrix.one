@@ -9,11 +9,11 @@ tags:        ["guide", "android", "chatrix-one", "xmpp"]
 
 Ivan sends a message about the Sunday hike. Maria wants to say "great!" without typing a word, and she wants to answer one question from an older message. In most apps that means a long press, a menu and a few more taps. In Chatrix.One a swipe is enough.
 
-This guide shows all the quick gestures of the Chatrix.One app for Android, how to change them, and how reactions work. If the app is new to you, start with [Chatrix.One for Android: What's Different](/en/posts/chatrix-one-android/) and come back here.
+This guide shows all the quick gestures of the Chatrix.One app for Android, how to change them, and how reactions work. If the app is new to you, start with [Chatrix.One for Android: What's Different](/en/posts/chatrix-one-android/), then come back here.
 
-The pictures follow the theme of this site. To see the app in the other theme, switch it with the button at the top right.
+The pictures follow the theme of this site. To see the app in the other theme, use the sun/moon switch at the top right.
 
-It takes about three minutes.
+This post takes about three minutes to read.
 
 ---
 
@@ -43,9 +43,7 @@ This way your contact knows exactly which message you are answering, even when t
 
 {{< feature shot="03-doubletap"
     alt="The chat with Ivan after a double tap: at the bottom left, Android's small clipboard note shows dots instead of the copied text" >}}
-Tap a message twice, quickly, and its text is copied. Android shows a small note in the bottom left corner.
-
-The dots instead of the text are on purpose. Chatrix.One marks copied messages as private, so Android 13 and newer do not show them in the clipboard preview, where someone looking over your shoulder could read them.
+Two quick taps and the text of the message is copied. Android shows a small note in the bottom left corner.
 {{< /feature >}}
 
 > A double tap on a link, a picture or a button still opens it, as before. Nothing is copied on top.
@@ -110,7 +108,7 @@ When there are more reactions than fit in the row, it ends with **+N**. Tap it t
 
 ## Step 8 - Get a Notification for Reactions
 
-By default, reactions arrive quietly: you see them when you open the chat. If you want to know right away, turn on the notifications for them.
+By default, reactions arrive quietly: you see them when you open the chat. If you would like to be notified when someone reacts to your message, you have that option too.
 
 {{< feature shot="10-notify-settings"
     alt="Settings, Notifications, with Notify on reactions turned on, Sound for reactions turned off, and the Connection status notification below them" >}}
@@ -137,7 +135,7 @@ All reactions in one chat come together in one notification, with at most five e
 
 - **Reactions work with other apps.** Chatrix.One uses the XMPP standard for reactions, so friends with Conversations and other apps that support reactions see them too.
 - **Reactions are not encrypted like messages.** Your messages are end-to-end encrypted, but a reaction is sent as a small open note: the server can see which emoji you sent to which message, though not what the message says. This is how XMPP reactions work today, in Conversations too.
-- **Your gestures stay on your phone.** The gesture settings are saved in the app on this phone. On a second phone you choose them again.
+- **Gestures are set for each device.** The gesture settings can be different on every mobile device. You can set them up differently on each one, in the way that is most comfortable for you.
 
 ---
 
