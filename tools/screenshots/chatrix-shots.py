@@ -18,6 +18,7 @@ import sys
 import time
 
 os.environ.setdefault("APP", "one.chatrix.app")
+import motion  # noqa: E402
 import ui  # noqa: E402  (reads APP and SER at import)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -132,8 +133,12 @@ def set_prefs(**prefs):
     return p.returncode == 0
 
 
-def record(name, action, seconds=4):
-    """Short screen video around action(), as a looping animated WebP."""
+def record(name, action, seconds=4, gesture=False):
+    """Short screen video around action(), as a looping animated WebP.
+    gesture=True: film long enough for the slow emulator (seconds is ignored),
+    then trim to the movement and its result; motion.CutOff if that is missing."""
+    if gesture:
+        seconds = 9
     mp4 = "/sdcard/rec.mp4"
     rec = subprocess.Popen([ui.ADB, "-s", ui.SER, "shell", "screenrecord", "--time-limit",
                             str(seconds), "--size", "540x1200", "--bit-rate", "6000000", mp4])
@@ -147,8 +152,12 @@ def record(name, action, seconds=4):
     # 432 px wide: sharp at the blog's phone size (260 css px) on 1.7x screens
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", local, "-vf",
                     "fps=12,scale=432:-2:flags=lanczos", "-loop", "0", "-c:v", "libwebp",
-                    "-quality", "60", "-compression_level", "6", f"{OUT}/{name}.webp"],
-                   check=True, timeout=120)
+                    "-quality", "90" if gesture else "60", "-compression_level", "6",
+                    f"{OUT}/{name}.webp"], check=True, timeout=120)
+    if gesture:
+        frames, durs = zip(*motion.trim(*motion.load(f"{OUT}/{name}.webp")))
+        frames[0].save(f"{OUT}/{name}.webp", "WEBP", save_all=True, append_images=frames[1:],
+                       duration=list(durs), loop=0, quality=90, method=4)
     if os.path.getsize(f"{OUT}/{name}.webp") < 10_000:
         sys.exit(f"{name}: recording failed (empty video)")
     os.remove(local)
@@ -184,19 +193,44 @@ def b09_voice(lang, t, l):
     pair(lang, "09-voice")
 
 
-def swipe_right(text):
-    x, y = at(text)
-    adb("shell", "input", "swipe", str(x - 250), str(y), str(x + 250), str(y), "250")
+def swipe(x1, y, x2):
+    adb("shell", "input", "swipe", str(x1), str(y), str(x2), str(y), "250")
+
+
+def reactions_under(text):
+    """How many 👍 stand between this message and the next text below it."""
+    ns = ui.nodes_clear()
+    y = next((n["y"] for n in ns if n["text"] == text), None)
+    if y is None:
+        sys.exit(f"not on screen: {text!r}")
+    return sum("👍" in n["text"] + n["desc"] and 0 < n["y"] - y < 170 for n in ns)
+
+
+def film_swipe_right(name, text):
+    """Swipe right on a message without a reaction; the film must end with one."""
+    for _ in range(3):
+        if reactions_under(text):  # from an earlier run: swiping again takes it back
+            x, y = at(text)
+            swipe(x - 250, y, x + 250)
+            time.sleep(4)
+            continue
+        # find the message BEFORE filming: a UI dump takes seconds
+        x, y = at(text)
+        try:
+            record(name, lambda: (time.sleep(0.8), swipe(x - 250, y, x + 250)), gesture=True)
+        except motion.CutOff as e:
+            print(f"{name}: {e}, again")
+            continue
+        if reactions_under(text):
+            return
+    sys.exit(f"{name}: no film with a reaction after 3 tries")
 
 
 def b04_swipe(lang, t, l):
     open_chat(t["names"]["ivan"])
     for mode in ("light", "dark"):
         theme(mode)
-        if mode == "dark":  # the light run added the 👍: take it back, then film again
-            swipe_right(t["ivan_2"])
-            time.sleep(2)
-        record(f"{lang}-04-swipe-{mode}", lambda: (time.sleep(0.7), swipe_right(t["ivan_2"])))
+        film_swipe_right(f"{lang}-04-swipe-{mode}", t["ivan_2"])
 
 
 def b05_longpress(lang, t, l):
@@ -392,6 +426,10 @@ def double_tap(text):
     adb("shell", f"input tap {x} {y}; sleep 0.1; input tap {x} {y}")
 
 
+def box_text():
+    return next((n["text"] for n in ui.nodes_clear() if n["id"] == "text_input"), "")
+
+
 def clear_box():
     adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
     adb("shell", "input", "keyevent", "67")
@@ -400,39 +438,33 @@ def clear_box():
 
 # ---- part 1: gestures and reactions ------------------------------------------
 
-def swipe(x1, y, x2):
-    adb("shell", "input", "swipe", str(x1), str(y), str(x2), str(y), "250")
-
-
 def g01_swipe_right(lang, t, l):
     open_chat(t["names"]["ivan"])
     for mode in ("light", "dark"):
         theme(mode)
-        # find the message BEFORE filming: a UI dump takes seconds
-        x, y = at(t["ivan_2"])
-        if mode == "dark":  # the light run added the 👍: take it back, then film again
-            swipe(x - 250, y, x + 250)
-            time.sleep(2)
-        record(f"{lang}-01-swipe-right-{mode}",
-               lambda: (time.sleep(0.8), swipe(x - 250, y, x + 250)), seconds=4)
+        film_swipe_right(f"{lang}-01-swipe-right-{mode}", t["ivan_2"])
 
 
 def g02_swipe_left(lang, t, l):
     open_chat(t["names"]["ivan"])
     for mode in ("light", "dark"):
         theme(mode)
-        # right after a fresh session the emulator sometimes misses the swipe:
-        # film again (up to 3 times) until the quote is really in the box
+        name = f"{lang}-02-swipe-left-{mode}"
+        # the emulator sometimes misses the swipe: film again (up to 3 times)
+        # until the message is in the box, once, and the film shows it
         for _ in range(3):
+            if box_text().startswith(">"):  # left from the last try
+                clear_box()
             x, y = at(t["ivan_1"])
-            record(f"{lang}-02-swipe-left-{mode}",
-                   lambda: (time.sleep(0.8), swipe(x + 250, y, x - 250)), seconds=4)
-            quoted = any(n["id"] == "text_input" and n["text"].startswith(">")
-                         for n in ui.nodes_clear())
-            if quoted:
+            try:
+                record(name, lambda: (time.sleep(0.8), swipe(x + 250, y, x - 250)), gesture=True)
+            except motion.CutOff as e:
+                print(f"{name}: {e}, again")
+                time.sleep(3)
+                continue
+            if box_text().count(">") == 1:
                 clear_box()  # its BACK closes the keyboard; without one it would leave the chat
                 break
-            time.sleep(3)
         else:
             sys.exit("swipe left: no quote in the message box after 3 tries")
 

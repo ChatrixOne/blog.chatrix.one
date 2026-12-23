@@ -13,6 +13,9 @@ How it fits together:
 - `emu.sh` (CT, user audit): the blog phones `blog-a` (and `blog-b` for two-phone
   steps), Android 17 AOSP, Pixel 7 size, clean status bar via demo mode.
 - `ui.py` (CT, user audit): tap, type, wait, screenshot, log in.
+- `motion.py`: trims gesture films to the movement and its result, and refuses
+  one that ends too early (`motion.py check *.webp`). Tests: `test_motion.py`
+  (needs Pillow).
 - `sync-to-nuc.sh` (chatrix.eu, root): copies the ejabberd program and these
   scripts into the CT.
 
