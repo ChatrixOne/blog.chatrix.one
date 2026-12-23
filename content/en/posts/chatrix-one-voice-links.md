@@ -7,13 +7,13 @@ image:       "/images/posts/chatrix-one-voice-links/card-en.jpg"
 tags:        ["guide", "android", "chatrix-one", "xmpp"]
 ---
 
-Ivan does not like typing. When he has something to say, he sends a voice message, and when he finds something interesting, he sends a link. Maria likes both, as long as she can listen quickly and see what a link is before she opens it.
+Ivan does not like typing. When he has something to say, he sends a voice message, and when he finds something interesting, he sends a link. Maria likes both, as long as she can listen quickly and preview the link before she opens it.
 
 This guide shows three things in the Chatrix.One app for Android: voice messages, link previews and chat backgrounds. If the app is new to you, start with [Chatrix.One for Android: What's Different](/en/posts/chatrix-one-android/).
 
-The pictures follow the theme of this site. To see the app in the other theme, switch it with the button at the top right.
+The pictures follow the theme of this site. To see the app in the other theme, use the sun/moon switch at the top right.
 
-It takes about four minutes.
+This post takes about four minutes to read.
 
 ---
 
@@ -34,7 +34,7 @@ The voice message is end-to-end encrypted, like your text messages. The first ti
     alt="Ivan's voice message shown as a sound wave, 12 seconds long, with the speed button set to 2x" >}}
 Every voice message shows its sound as a wave, so you can see at a glance how long it is and where the pauses are. Tap the play button to listen. While it plays, tap or drag along the wave to jump to another part.
 
-The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. The app remembers your choice for all voice messages, so a friend who talks slowly takes half the time from now on.
+The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. The app remembers your choice for all voice messages. This way, it takes you less time to listen to a friend who talks slowly.
 {{< /feature >}}
 
 ---
@@ -45,7 +45,7 @@ The small button in the corner changes the speed: **1×**, **1.5×** or **2×**.
     alt="Settings, Privacy, with the switch Link previews turned on and its explanation" >}}
 Link previews are off by default. To turn them on, open **Settings > Privacy** and switch on **Link previews**.
 
-Read the short text under the switch before you do. To make a preview, your phone opens the link itself, so the website can see your IP address and when you open the chat.
+Read the short text under the switch before you do. To make a preview, your phone loads the page itself when you open the chat. This way, the website can see your IP address, even if you never tap the link.
 {{< /feature >}}
 
 > With Tor or a proxy, link previews always stay off, whatever the switch says.
@@ -107,7 +107,7 @@ The background of every chat that uses **Default (from settings)** is set in **S
 ## Good to Know
 
 - **Voice messages work with other apps.** They are normal audio files, so friends with Conversations or another XMPP app can listen to them too. The wave and the speed button are extras of Chatrix.One.
-- **Turning previews off cleans up.** The cards disappear and the stored previews are deleted from your phone.
+- **Turning previews off deletes what was saved.** The cards disappear from your chats and no old previews stay on your phone.
 - **Backgrounds stay on your phone.** Your chat backgrounds are never sent to anyone. Your contacts see their own.
 
 ---
