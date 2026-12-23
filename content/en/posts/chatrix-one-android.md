@@ -13,7 +13,7 @@ Chatrix.One for Android is built on Conversations, the XMPP app by Daniel Gultsc
 The pictures follow the theme of this site. To see the app in the other theme, use the sun/moon switch at the top right.
 
 {{< feature shot="01-chats" title="Familiar from the first minute"
-    alt="The chat list with the group Sunday Hikes and the chats with Ivan, Elena, Georgi and Petar, each with a picture and the last message" >}}
+    alt="The chat list with the group Sunday Hikes and the chats with Ivan, Elena, Georgi and Petar, each with the last message and a picture, or the first letter of the name if there is no picture" >}}
 Your chats are sorted by the latest message, with pictures of your contacts and groups and a green badge for what you have not read yet. If you used Conversations before, you will feel at home: everything you know is still in the same place.
 {{< /feature >}}
 
