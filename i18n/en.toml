@@ -274,14 +274,5 @@ other = "Share anything"
 other = "Home"
 
 # ── POST FEATURE BLOCKS (shortcode feature) ──────────────────
-[feature_light]
-other = "Light theme"
-
-[feature_dark]
-other = "Dark theme"
-
 [feature_more]
 other = "Read more"
-
-[feature_split_alt]
-other = "light theme top left, dark theme bottom right"

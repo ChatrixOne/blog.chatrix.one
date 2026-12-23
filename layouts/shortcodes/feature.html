@@ -1,9 +1,11 @@
 {{- /*
-  One app feature: a phone that shows the light and the dark theme of the
-  same screen, split by a diagonal line, next to a short text.
+  One app feature: a phone with one screenshot, next to a short text. The
+  phone follows the site theme: the light screenshot in the light theme, the
+  dark one in the dark theme (html[data-theme], set by blog.js; dark without
+  JS). Only the visible image is downloaded (loading=lazy skips the hidden).
 
     {{< feature shot="02-welcome" title="A welcome that explains itself"
-        alt="The welcome screen with three buttons ..." flip=true split=40
+        alt="The welcome screen with three buttons ..." flip=true
         more="/en/posts/chatrix-one-gestures-reactions/" >}}
     Markdown text.
     {{< /feature >}}
@@ -17,11 +19,6 @@
   Animated WebP works the same way. Sizes come from the files, so the page
   does not jump while the images load.
 
-  The split runs corner to corner (no visible line), from the top right to the bottom left of
-  the screen: light theme above-left of it, dark theme below-right.
-  split (0-100, default 50): where it crosses the middle of the screen, in %
-  of its width; only when something important sits on the line (the line
-  then no longer meets the corners exactly).
 */ -}}
 {{- $shot := .Get "shot" -}}
 {{- $title := .Get "title" -}}
@@ -29,12 +26,9 @@
 {{- if or (not $shot) (not $alt) -}}
   {{- errorf "feature: shot and alt are required (%s)" .Position -}}
 {{- end -}}
-{{- $split := int (.Get "split" | default 50) -}}
-{{- if or (lt $split 0) (gt $split 100) -}}
-  {{- errorf "feature: split must be 0-100 (%s)" .Position -}}
+{{- with .Get "split" -}}
+  {{- errorf "feature: split is gone, the phone follows the site theme (%s)" $.Position -}}
 {{- end -}}
-{{- $top := math.Min 100 (add $split 50) -}}
-{{- $bottom := math.Max 0 (sub $split 50) -}}
 {{- $dir := .Get "dir" | default .Page.File.ContentBaseName -}}
 {{- $lang := .Page.Language.Lang -}}
 {{- $src := dict -}}
@@ -55,14 +49,12 @@
 {{- end -}}
 <section class="feature{{ if .Get "flip" }} feature--flip{{ end }}">
   <figure class="feature-phone">
-    <div class="feature-label feature-label--light" aria-hidden="true">{{ i18n "feature_light" }}</div>
-    <div class="feature-screen" style="--top: {{ $top }}%; --bottom: {{ $bottom }}%">
-      <img src="{{ index $src "light" }}" width="{{ $l.Width }}" height="{{ $l.Height }}"
-           alt="{{ $alt }} ({{ i18n "feature_split_alt" }})" loading="lazy" decoding="async">
+    <div class="feature-screen">
+      <img class="feature-light" src="{{ index $src "light" }}" width="{{ $l.Width }}" height="{{ $l.Height }}"
+           alt="{{ $alt }}" loading="lazy" decoding="async">
       <img class="feature-dark" src="{{ index $src "dark" }}" width="{{ $d.Width }}" height="{{ $d.Height }}"
-           alt="" aria-hidden="true" loading="lazy" decoding="async">
+           alt="{{ $alt }}" loading="lazy" decoding="async">
     </div>
-    <div class="feature-label feature-label--dark" aria-hidden="true">{{ i18n "feature_dark" }}</div>
   </figure>
   <div class="feature-text">
     {{- with .Get "eyebrow" }}

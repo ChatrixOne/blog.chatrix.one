@@ -274,14 +274,5 @@ other = "Споделяй всичко"
 other = "Начало"
 
 # ── POST FEATURE BLOCKS (shortcode feature) ──────────────────
-[feature_light]
-other = "Светла тема"
-
-[feature_dark]
-other = "Тъмна тема"
-
 [feature_more]
 other = "Прочетете повече"
-
-[feature_split_alt]
-other = "светла тема горе отляво, тъмна тема долу отдясно"
