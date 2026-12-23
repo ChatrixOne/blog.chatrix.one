@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Screenshots of the Chatrix.One app post blocks (NUC CT 140, user audit).
+"""Screenshots of the Chatrix.One app posts (NUC CT 140, user audit).
 Run after chatrix-session.sh <lang> and chatrix-scene.py <lang>.
 
-  chatrix-shots.py en|bg [block ...]     default: all blocks, in the order below
+  chatrix-shots.py en|bg <post> [block ...]   default: all blocks of the post, in order
+  <post>: chatrix-one-android (overview), chatrix-one-gestures-reactions,
+          chatrix-one-voice-links, chatrix-one-privacy, or "parts" (the three
+          deep dives one after the other, on one scene)
 
-Each block makes <lang>-<NN>-<name>-light.png and -dark.png in runs/shots/cx/
+Each block makes <lang>-<NN>-<name>-light.png and -dark.png in runs/shots/<post>/
 (motion blocks: .webp, animated). Blocks change the chats (reactions, read
-markers, background), so the order matters: run all of them on a fresh scene.
+markers, background), so the order matters: run a post's blocks on a fresh scene.
 """
 import os
 import re
@@ -20,7 +23,7 @@ import ui  # noqa: E402  (reads APP and SER at import)
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = "/srv/blog-screens"
 PY = f"{HOME}/venv/bin/python"
-OUT = f"{HOME}/runs/shots/cx"
+OUT = f"{HOME}/runs/shots/chatrix-one-android"  # set per post in main()
 APP = os.environ["APP"]
 PREFS = f"/data/data/{APP}/shared_prefs/{APP}_preferences.xml"
 
@@ -32,11 +35,22 @@ LABEL = {
     "en": {"settings": "Settings", "privacy": "Privacy", "interface": "Interface",
            "language": "Language", "more": "More options", "background": "Chat background",
            "custom": "My own picture…", "drive": "Can you drive on Sunday? 🚗",
-           "updates": "Check for updates", "overflow": "More options"},
+           "updates": "Check for updates", "overflow": "More options",
+           "notifications": "Notifications", "connection": "Connection",
+           "swipe_right": "Swipe right on a message", "quick": "Quick reaction emoji",
+           "gestures": "Message gestures", "conn_notif": "Connection status notification",
+           "plain": "Plain", "crash": "Send crash reports", "tor": "Connect via Tor",
+           "links": "Link previews"},
     "bg": {"settings": "Настройки", "privacy": "Поверителност", "interface": "Интерфейс",
            "language": "Език", "more": "Още настройки", "background": "Фон на чата",
            "custom": "Моя снимка…", "drive": "Ще караш ли в неделя? 🚗",
-           "updates": "Проверка за нова версия", "overflow": "Още опции"},
+           "updates": "Проверка за нова версия", "overflow": "Още опции",
+           "notifications": "Известия", "connection": "Връзка",
+           "swipe_right": "Плъзгане надясно", "quick": "Бърза реакция",
+           "gestures": "Жестове върху съобщения",
+           "conn_notif": "Известие за състоянието на връзката",
+           "plain": "Обикновен", "crash": "Изпращане на доклади за сривове",
+           "tor": "Свързване през Тор", "links": "Преглед на връзки"},
 }
 
 
@@ -341,23 +355,339 @@ def b15_language(lang, t, l):
          after=lambda: (adb("shell", "input", "keyevent", "BACK"), time.sleep(1)))
 
 
-BLOCKS = [b01_chats, b03_look, b09_voice, b04_swipe, b05_longpress, b07_notify, b06_row,
-          b08_ticks, b10_link, b11_background, b12_call, b13_privacy, b15_language]
+# ---- helpers for the deep dives ----------------------------------------------
+
+def back(n=1):
+    for _ in range(n):
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(1)
+
+
+def scroll_to(text, top=420, tries=6):
+    """Scroll a settings list until <text> is on screen, then move it to y=top."""
+    for _ in range(tries):
+        found = ui.find(text)
+        if found:
+            y = found[0]["y"]
+            if abs(y - top) > 60:
+                adb("shell", "input", "swipe", "540", str(max(y, top + 200)), "540",
+                    str(max(y, top + 200) - (y - top)), "900")
+                time.sleep(1.5)
+            return
+        adb("shell", "input", "swipe", "540", "1800", "540", "1000", "500")
+        time.sleep(1.5)
+    sys.exit(f"scroll: {text!r} not found")
+
+
+def chat_menu(*steps):
+    """Toolbar menu > More options > ... in the open chat."""
+    for step in steps:
+        if not ui.tap(step):
+            sys.exit(f"menu: no {step!r}")
+        time.sleep(1.5)
+
+
+def double_tap(text):
+    x, y = at(text)
+    adb("shell", f"input tap {x} {y}; sleep 0.1; input tap {x} {y}")
+
+
+def clear_box():
+    adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
+    adb("shell", "input", "keyevent", "67")
+    back()
+
+
+# ---- part 1: gestures and reactions ------------------------------------------
+
+def swipe(x1, y, x2):
+    adb("shell", "input", "swipe", str(x1), str(y), str(x2), str(y), "250")
+
+
+def g01_swipe_right(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    for mode in ("light", "dark"):
+        theme(mode)
+        # find the message BEFORE filming: a UI dump takes seconds
+        x, y = at(t["ivan_2"])
+        if mode == "dark":  # the light run added the 👍: take it back, then film again
+            swipe(x - 250, y, x + 250)
+            time.sleep(2)
+        record(f"{lang}-01-swipe-right-{mode}",
+               lambda: (time.sleep(0.8), swipe(x - 250, y, x + 250)), seconds=4)
+
+
+def g02_swipe_left(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    for mode in ("light", "dark"):
+        theme(mode)
+        # right after a fresh session the emulator sometimes misses the swipe:
+        # film again (up to 3 times) until the quote is really in the box
+        for _ in range(3):
+            x, y = at(t["ivan_1"])
+            record(f"{lang}-02-swipe-left-{mode}",
+                   lambda: (time.sleep(0.8), swipe(x + 250, y, x - 250)), seconds=4)
+            quoted = any(n["id"] == "text_input" and n["text"].startswith(">")
+                         for n in ui.nodes_clear())
+            if quoted:
+                clear_box()  # its BACK closes the keyboard; without one it would leave the chat
+                break
+            time.sleep(3)
+        else:
+            sys.exit("swipe left: no quote in the message box after 3 tries")
+
+
+def g03_doubletap(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    pair(lang, "03-doubletap", before=lambda: (double_tap(t["ivan_2"]), time.sleep(1.2)),
+         after=lambda: time.sleep(4))
+
+
+def g04_gestures(lang, t, l):
+    settings(l["interface"])
+    scroll_to(l["gestures"], top=430)
+    pair(lang, "04-gestures")
+
+
+def g05_actions(lang, t, l):
+    settings(l["interface"])
+    scroll_to(l["gestures"], top=430)
+    pair(lang, "05-actions", before=lambda: (ui.tap(l["swipe_right"]), time.sleep(2)),
+         after=back)
+
+
+def g06_quick_emoji(lang, t, l):
+    settings(l["interface"])
+    scroll_to(l["gestures"], top=430)
+    pair(lang, "06-quick-emoji", before=lambda: (ui.tap(l["quick"]), time.sleep(3)),
+         after=back)
+
+
+def g07_longpress(lang, t, l):
+    open_chat(t["names"]["ivan"])
+
+    def press():
+        x, y = at(t["ivan_1"])
+        adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900")
+        time.sleep(2)
+
+    pair(lang, "07-longpress", before=press, after=back)
+
+
+def g08_notification(lang, t, l):
+    set_prefs(chatrix_notify_reactions=True)
+    to_list()
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(2)
+    bot("react", "ivan", "maria", "❤️ 😂 🎉 🔥 👏 😮 🙌")
+    time.sleep(6)
+    quiet_tray()
+
+    def shade():
+        adb("shell", "cmd", "statusbar", "expand-notifications")
+        time.sleep(3)
+
+    pair(lang, "08-notification", before=shade,
+         after=lambda: (adb("shell", "cmd", "statusbar", "collapse"), time.sleep(1)))
+
+
+def g09_row(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    pair(lang, "09-row")
+
+
+def g10_notify_settings(lang, t, l):
+    settings(l["notifications"])
+    scroll_to(l["conn_notif"], top=1500)
+    pair(lang, "10-notify-settings")
+
+
+def g11_chat_menu(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    pair(lang, "11-chat-menu", before=lambda: chat_menu(l["overflow"], l["more"]),
+         after=back)
+
+
+# ---- part 2: voice, links, backgrounds ---------------------------------------
+
+RECORD_CANCEL = (322, 1362)  # the recording window is not in the UI dump
+
+
+def v01_record(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    adb("shell", "pm", "grant", APP, "android.permission.RECORD_AUDIO")
+
+    def start():
+        ui.tap("textSendButton")  # the microphone while the message box is empty
+        time.sleep(5)
+
+    def cancel():
+        adb("shell", "input", "tap", *map(str, RECORD_CANCEL))
+        time.sleep(2)
+
+    pair(lang, "01-record", before=start, after=cancel)
+
+
+def v02_speed(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    for _ in range(3):  # 1x -> 1.5x -> 2x; by id: Bulgarian writes "1,5×"
+        chip = [n for n in ui.nodes_clear() if n["id"] == "speed"]
+        if not chip:
+            sys.exit("no speed chip")
+        if chip[0]["text"].startswith("2"):
+            break
+        adb("shell", "input", "tap", str(chip[0]["x"]), str(chip[0]["y"]))
+        time.sleep(1.5)
+    else:
+        sys.exit("speed chip did not reach 2x")
+    pair(lang, "02-speed")
+
+
+def v03_links(lang, t, l):
+    set_prefs(chatrix_link_previews=True)
+    bot("say", "elena", "maria", t["elena_2"])
+    open_chat(t["names"]["elena"])
+    time.sleep(10)
+    pair(lang, "03-links")
+
+
+def v04_link_setting(lang, t, l):
+    set_prefs(chatrix_link_previews=True)  # shown switched on, also when run alone
+    settings(l["privacy"])
+    scroll_to(l["links"], top=1000)  # the switch and its whole text in view
+    pair(lang, "04-link-setting")
+
+
+def v05_bg_menu(lang, t, l):
+    open_chat(t["names"]["georgi"])
+    pair(lang, "05-bg-menu",
+         before=lambda: chat_menu(l["overflow"], l["more"], l["background"]),
+         after=back)
+
+
+def v06_bg_photo(lang, t, l):
+    b11_background(lang, t, l)  # same steps, own file name below
+    for mode in ("light", "dark"):
+        os.replace(f"{OUT}/{lang}-11-background-{mode}.png", f"{OUT}/{lang}-06-bg-photo-{mode}.png")
+        for f in (f"{OUT}/{lang}-11-background-{mode}.small.png",):
+            if os.path.exists(f):
+                os.remove(f)
+
+
+def v07_bg_plain(lang, t, l):
+    open_chat(t["names"]["elena"])
+    chat_menu(l["overflow"], l["more"], l["background"], l["plain"])
+    time.sleep(2)
+    pair(lang, "07-bg-plain")
+
+
+# ---- part 3: privacy -----------------------------------------------------------
+
+def p01_connection(lang, t, l):
+    settings(l["notifications"])
+    scroll_to(l["conn_notif"], top=1500)
+    pair(lang, "01-connection")
+
+
+def p02_privacy(lang, t, l):
+    settings(l["privacy"])
+    scroll_to(l["crash"], top=900)
+    pair(lang, "02-privacy")
+
+
+def p03_tor(lang, t, l):
+    settings(l["connection"])
+    pair(lang, "03-tor")
+
+
+def p04_clipboard(lang, t, l):
+    open_chat(t["names"]["ivan"])
+    pair(lang, "04-clipboard", before=lambda: (double_tap(t["ivan_1"]), time.sleep(1.2)),
+         after=lambda: time.sleep(4))
+
+
+OLD_APK = f"{HOME}/media/chatrix-2.21.5-cx1.10.apk"
+NEW_APK = f"{HOME}/chatrix-2.21.5-cx1.11.apk"
+
+
+def p05_update(lang, t, l):
+    """The update notification: the previous release (data kept), clock 65 min
+    ahead (WorkManager will not run the check before its first hour), the check
+    forced, everything else in the tray snoozed. Undone at the end."""
+    out = adb("install", "-r", "-d", OLD_APK)
+    if "Success" not in out:
+        sys.exit(f"update: downgrade failed: {out[-200:]}")
+    try:
+        adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(8)
+        adb("shell", "input", "keyevent", "HOME")
+        adb("shell", "settings", "put", "global", "auto_time", "0")
+        now = int(adb("shell", "date", "+%s").strip())
+        adb("shell", "date", time.strftime("%m%d%H%M%Y.%S", time.gmtime(now + 3900)))
+        jobs = adb("shell", "dumpsys", "jobscheduler")
+        m = re.search(r"JOB androidx\.work\.systemjobscheduler:\S+/(\d+): \S+ #UpdateCheckWorker#", jobs)
+        if not m:
+            sys.exit("update: no UpdateCheckWorker job")
+        adb("shell", "cmd", "jobscheduler", "run", "-f", "-n", "androidx.work.systemjobscheduler",
+            APP, m.group(1))
+        time.sleep(15)
+        if "chatrix_updates" not in adb("shell", "dumpsys", "notification", "--noredact"):
+            sys.exit("update: no notification")
+        # only the update notification stays in the tray
+        out = adb("shell", "dumpsys", "notification", "--noredact")
+        for line in out.splitlines():
+            if "NotificationRecord(" in line and "channel=chatrix_updates " not in line:
+                mm = re.search(r"key=(\S+?): Notification\(", line)
+                if mm:
+                    adb("shell", "cmd", "notification", "snooze", "--for", "7200000",
+                        f'"{mm.group(1)}"')
+
+        def shade():
+            adb("shell", "cmd", "statusbar", "expand-notifications")
+            time.sleep(3)
+
+        pair(lang, "05-update", before=shade,
+             after=lambda: (adb("shell", "cmd", "statusbar", "collapse"), time.sleep(1)))
+    finally:
+        adb("shell", "settings", "put", "global", "auto_time", "1")
+        out = adb("install", "-r", NEW_APK)
+        if "Success" not in out:
+            sys.exit(f"update: reinstall of the current release failed: {out[-200:]}")
+        adb("shell", "dumpsys", "deviceidle", "whitelist", f"+{APP}")
+
+
+POSTS = {
+    "chatrix-one-android": [b01_chats, b03_look, b09_voice, b04_swipe, b05_longpress,
+                            b07_notify, b06_row, b08_ticks, b10_link, b11_background,
+                            b12_call, b13_privacy, b15_language],
+    "chatrix-one-gestures-reactions": [g01_swipe_right, g02_swipe_left, g03_doubletap,
+                                       g04_gestures, g05_actions, g06_quick_emoji,
+                                       g07_longpress, g08_notification, g09_row,
+                                       g10_notify_settings, g11_chat_menu],
+    "chatrix-one-voice-links": [v01_record, v02_speed, v03_links, v04_link_setting,
+                                v05_bg_menu, v06_bg_photo, v07_bg_plain],
+    "chatrix-one-privacy": [p01_connection, p02_privacy, p03_tor, p04_clipboard, p05_update],
+}
+PARTS = ["chatrix-one-gestures-reactions", "chatrix-one-voice-links", "chatrix-one-privacy"]
+
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in SCENE:
+    global OUT
+    if len(sys.argv) < 3 or sys.argv[1] not in SCENE or (
+            sys.argv[2] not in POSTS and sys.argv[2] != "parts"):
         sys.exit(__doc__)
-    lang = sys.argv[1]
-    want = sys.argv[2:]
-    os.makedirs(OUT, exist_ok=True)
+    lang, post, want = sys.argv[1], sys.argv[2], sys.argv[3:]
     adb("shell", "cmd", "statusbar", "collapse")
     subprocess.run(["./emu.sh", "tidy"], cwd=HERE, capture_output=True, timeout=60)
-    for b in BLOCKS:
-        if want and not any(w in b.__name__ for w in want):
-            continue
-        print(f"== {b.__name__}")
-        b(lang, SCENE[lang], LABEL[lang])
+    for p in (PARTS if post == "parts" else [post]):
+        OUT = f"{HOME}/runs/shots/{p}"
+        os.makedirs(OUT, exist_ok=True)
+        for b in POSTS[p]:
+            if want and not any(w in b.__name__ for w in want):
+                continue
+            print(f"== {p}: {b.__name__}")
+            b(lang, SCENE[lang], LABEL[lang])
     theme("light")
     to_list()
     print("== shots done")

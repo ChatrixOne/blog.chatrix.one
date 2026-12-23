@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the blog with drafts into a new random, unlisted folder on chatrix.eu
+# Build the blog with drafts and future-dated posts into a new random, unlisted folder on chatrix.eu
 # (same place and registry as the /link skill) and print the preview URLs.
 #   tools/preview.sh [slug]     slug = post file name, for the printed links
 #   remove later: /root/.claude/skills/link/link.sh --remove link-<hex>
@@ -16,7 +16,7 @@ N=link-$(openssl rand -hex 16)
 D=$SITE/$N
 slug=${1:-}
 
-hugo --quiet -D --baseURL "https://chatrix.eu/$N/" -d "$D"
+hugo --quiet -D -F --baseURL "https://chatrix.eu/$N/" -d "$D"
 find "$D" -name '*.html' -print0 | xargs -0 -r sed -i -E \
   "s#(href|src|srcset|content|action)=\"/([^/\"])#\1=\"/$N/\2#g; s#(href|src|srcset|content|action)=\"/\"#\1=\"/$N/\"#g"
 find "$D" -name '*.css' -print0 | xargs -0 -r sed -i -E \

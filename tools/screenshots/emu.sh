@@ -55,12 +55,18 @@ tidy)
   done
   a shell settings put global sysui_demo_allowed 1
   b() { a shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
+  # leave demo mode first: entering it again while it is on stacks its own
+  # network icons on top of the old ones (two Wi-Fi icons on Android 17), and
+  # after a framework restart (phone-lang.sh) it starts with no network icons
+  b exit
+  sleep 1
   b enter
   # the phone's own time, so the clock fits the message times (CLOCK=1200 to fix it)
   b clock -e hhmm "${CLOCK:-$(a shell date +%H%M | tr -d '\r')}"
   b battery -e level 100 -e plugged false
-  b network -e wifi show -e level 4 -e fully true
+  # one full Wi-Fi icon, no mobile signal (checked on Android 17 after exit/enter)
   b network -e mobile hide
+  b network -e wifi show -e level 4 -e fully true
   b notifications -e visible false
   # gesture navigation, as on most phones today (AOSP default is 3 buttons)
   a shell cmd overlay enable com.android.internal.systemui.navbar.gestural >/dev/null

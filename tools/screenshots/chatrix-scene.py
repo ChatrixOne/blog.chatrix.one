@@ -37,6 +37,8 @@ TEXT = {
         "g_elena": "I'm in! I'll bring tea 🍵",
         "g_maria": "Count me in too. 8:00 at the parking?",
         "g_georgi_2": "8:00 works 👍",
+        # sent later by chatrix-shots.py (part 2: the large link card), not by the scene
+        "elena_2": "And this is the server we all use: https://chatrix.one/",
         "voice": ("en-us", "Hi Maria! So, the plan for Sunday. We meet at eight at the parking, "
                            "then about two hours up to the lake. Bring warm clothes, it gets cold "
                            "up there. See you!"),
@@ -58,6 +60,7 @@ TEXT = {
         "g_elena": "Идвам! Ще донеса чай 🍵",
         "g_maria": "И аз идвам. В 8:00 на паркинга?",
         "g_georgi_2": "8:00 е добре 👍",
+        "elena_2": "А това е сървърът, който всички ползваме: https://chatrix.one/bg/",
         "voice": ("bg", "Здравей, Мария! Значи, планът за неделя. Срещаме се в осем на паркинга, "
                         "после около два часа нагоре до езерото. Вземи си топли дрехи, горе е "
                         "студено. До скоро!"),

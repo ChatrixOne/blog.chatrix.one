@@ -19,7 +19,8 @@ adb_() { as_audit "/srv/android/sdk/platform-tools/adb -s emulator-5554 $*"; }
 echo "== phone: other app off, Chatrix.One cleared"
 adb_ shell am force-stop eu.siacs.conversations
 adb_ shell pm disable-user --user 0 eu.siacs.conversations >/dev/null 2>&1 || true
-adb_ shell pm list packages | grep -q "$PKG" || as_audit "./emu.sh install $APK"
+# always (re)install: an older release may be left over (privacy part, update shot)
+as_audit "./emu.sh install $APK" >/dev/null
 adb_ shell am force-stop $PKG
 adb_ shell pm clear $PKG >/dev/null
 
@@ -39,7 +40,7 @@ for p in POST_NOTIFICATIONS ACCESS_LOCAL_NETWORK; do adb_ shell pm grant $PKG an
 adb_ shell dumpsys deviceidle whitelist +$PKG >/dev/null
 
 echo "== block 2: welcome screen, light and dark"
-install -d -o audit -g audit "$S/runs/shots/cx"
+install -d -o audit -g audit "$S/runs/shots/chatrix-one-android"
 for mode in light dark; do
   adb_ shell cmd uimode night "$([[ $mode == dark ]] && echo yes || echo no)" >/dev/null
   sleep 3
@@ -48,7 +49,7 @@ for mode in light dark; do
   as_audit "python3 ui.py wait register_chatrix 40" >/dev/null
   sleep 2
   as_audit "python3 ui.py wait register_chatrix 5" >/dev/null  # after any System UI dialog
-  as_audit "/srv/android/sdk/platform-tools/adb -s emulator-5554 exec-out screencap -p > $S/runs/shots/cx/$L-02-welcome-$mode.png"
+  as_audit "/srv/android/sdk/platform-tools/adb -s emulator-5554 exec-out screencap -p > $S/runs/shots/chatrix-one-android/$L-02-welcome-$mode.png"
 done
 adb_ shell cmd uimode night no >/dev/null
 

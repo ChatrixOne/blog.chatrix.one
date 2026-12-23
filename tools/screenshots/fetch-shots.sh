@@ -2,12 +2,12 @@
 # Runs on chatrix.eu as root. Copies the shots of one post from NUC CT 140 into
 # the blog: PNG -> 720x1600 WebP (q80), animated WebP re-encoded (q50). The full-size
 # PNGs go to ../shots-pending/<post>/ (outside the repo) for later crops.
-#   tools/screenshots/fetch-shots.sh <post-slug> [run-subdir, default cx]
+#   tools/screenshots/fetch-shots.sh <post-slug> [run-subdir, default: the slug]
 #   FROM=<dir> tools/screenshots/fetch-shots.sh <post-slug>
 #       convert a local folder instead (e.g. after patch-statusbar.py), no NUC
 set -euo pipefail
 POST=${1:?post slug}
-SUB=${2:-cx}
+SUB=${2:-$POST}
 [[ $POST =~ ^[a-z0-9-]+$ && $SUB =~ ^[a-z0-9-]+$ ]] || { echo "bad name" >&2; exit 1; }
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 DST=$REPO/static/images/posts/$POST

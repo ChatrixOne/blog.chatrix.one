@@ -14,3 +14,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Python caches (tools)
+__pycache__/
