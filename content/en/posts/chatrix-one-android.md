@@ -10,7 +10,7 @@ Maria likes her chats fast. She wants to answer with a quick thumbs-up, quote a 
 
 Chatrix.One for Android is built on Conversations, the XMPP app by Daniel Gultsch, and adds a small set of changes that make life easier for the users of the Bulgarian XMPP server chatrix.one. It is free, open source and works with any XMPP server. It installs next to Conversations, so you can try it without giving anything up.
 
-The pictures follow the theme of this site. To see the app in the other theme, switch it with the button at the top right.
+The pictures follow the theme of this site. To see the app in the other theme, use the sun/moon switch at the top right.
 
 {{< feature shot="01-chats" title="Familiar from the first minute"
     alt="The chat list with the group Sunday Hikes and the chats with Ivan, Elena, Georgi and Petar, each with a picture and the last message" >}}
