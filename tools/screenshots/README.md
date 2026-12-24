@@ -16,6 +16,9 @@ How it fits together:
 - `motion.py`: trims gesture films to the movement and its result, and refuses
   one that ends too early (`motion.py check *.webp`). Tests: `test_motion.py`
   (needs Pillow).
+- `windows-net.sh` (CT, root): lets the Windows VM (Proxmox VM 150), and nothing
+  else, reach the fake chatrix.one; `start nosite` also fakes the name itself.
+- `win.py` (NUC host, root): clicks, types and takes pictures in the Windows VM.
 - `sync-to-nuc.sh` (chatrix.eu, root): copies the ejabberd program and these
   scripts into the CT.
 
@@ -34,3 +37,18 @@ ssh nuc 'pct exec 140 -- systemctl stop blog-xmpp blog-dns'; ssh nuc pct stop 14
 Shots land in `/srv/blog-screens/runs/shots/` (full size plus a 360 px preview).
 Conversations comes from F-Droid (x86_64 build, signed by Daniel Gultsch,
 certificate SHA-256 9c2e57c8...6ccf86).
+
+Windows session (VM 150 `win11-shots`; notes in intel-nuc/WINDOWS-VM.md):
+
+```bash
+ssh nuc 'pct start 140; qm start 150'
+ssh nuc 'pct exec 140 -- bash /srv/blog-screens/tools/server-setup.sh'
+ssh nuc 'pct exec 140 -- bash /srv/blog-screens/tools/windows-net.sh start nosite'
+# in Windows (qm guest exec): DNS server 10.10.99.40, and once the test
+# certificate (/srv/blog-screens/xmpp/conf/cert.pem) into LocalMachine\\Root
+ssh nuc '/root/windows-vm/win.py click:400,300 type:hello wait:1 shot:name'
+# after: DNS back to 9.9.9.9, windows-net.sh stop, stop CT 140
+```
+
+Use `nosite` for every login except when the real website must be in the picture:
+some apps ask the website how to connect and would reach the real server.

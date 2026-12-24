@@ -137,6 +137,9 @@ class Person(slixmpp.ClientXMPP):
                   "xep_0199", "xep_0249", "xep_0280", "xep_0313", "xep_0334", "xep_0359", "xep_0363",
                   "xep_0444", "xep_0454"):
             self.register_plugin(p)
+        # slixmpp says "bot" by default, and Gajim then shows a robot next to the name
+        self["xep_0030"].del_identity(category="client", itype="bot")
+        self["xep_0030"].add_identity(category="client", itype="phone", name="Conversations")
         if omemo:
             os.makedirs(f"{HOME}/omemo", exist_ok=True)
             self.register_plugin("xep_0384", {"json_file": f"{HOME}/omemo/{user}.json"},
