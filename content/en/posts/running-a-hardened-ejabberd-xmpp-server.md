@@ -97,15 +97,17 @@ Give DNS changes 10-15 minutes to propagate before continuing.
 
 ```bash
 apt update && apt full-upgrade -y
-apt install -y curl fail2ban vim
+apt install -y cron curl fail2ban sudo vim
 ```
 
 ### Create a non-root admin user
 
 ```bash
-adduser admin
-usermod -aG sudo admin
+adduser xmppadmin
+usermod -aG sudo xmppadmin
 ```
+
+Do not call this user `admin`. Ubuntu already has a group with that name, and the command stops with an error. If you choose another name, use it in the commands below too.
 
 ### Harden SSH
 
@@ -135,14 +137,24 @@ Copy your public key to the server before restarting SSH:
 
 ```bash
 # Run this on your LOCAL machine, not the server
-ssh-copy-id -p 22 admin@YOUR_SERVER_IP
+ssh-copy-id -p 22 xmppadmin@YOUR_SERVER_IP
+```
+
+If the answer is `Permission denied (publickey)`, your provider set up the server for keys only, and the new user has none yet. In that case, copy the key of root. Run this on the server:
+
+```bash
+install -d -m 700 -o xmppadmin -g xmppadmin /home/xmppadmin/.ssh
+install -m 600 -o xmppadmin -g xmppadmin /root/.ssh/authorized_keys /home/xmppadmin/.ssh/
 ```
 
 Validate the config before restarting. A typo in sshd_config that locks you out is no fun:
 
 ```bash
 sshd -t && echo "Config OK"
+sshd -T | grep passwordauthentication
 ```
+
+The last line must say `passwordauthentication no`. If it says `yes`, a file in `/etc/ssh/sshd_config.d/` overrides your setting, so change it there too.
 
 Then restart SSH. Ubuntu 24.04 opens the SSH port through a separate unit, so it needs a different command:
 
@@ -154,7 +166,7 @@ systemctl restart ssh
 systemctl daemon-reload && systemctl restart ssh.socket
 ```
 
-Open a second terminal and test the login on the new port (`ssh -p 2222 admin@YOUR_SERVER_IP`) before closing your current session. This is not optional. Always keep two sessions open when making SSH changes.
+Open a second terminal and test the login on the new port (`ssh -p 2222 xmppadmin@YOUR_SERVER_IP`) before closing your current session. This is not optional. Always keep two sessions open when making SSH changes.
 
 ### Disable unnecessary services
 
@@ -246,7 +258,7 @@ iptables -L INPUT -n
 ip6tables -L INPUT -n
 ```
 
-A server with no firewall after a reboot is a real risk, and forgetting IPv6 is the most common mistake. If you run the script again later, restart fail2ban after it, because the script clears its rule too.
+A server with no firewall after a reboot is a real risk, and forgetting IPv6 is the most common mistake. If you run the script again later, restart fail2ban after it, because the script clears its rule too. The same goes for CrowdSec from Part 8: `systemctl restart fail2ban crowdsec-firewall-bouncer`.
 
 ### Configure fail2ban
 
@@ -460,7 +472,7 @@ The user owns this one database and nothing else. ejabberd needs that to create 
 
 ### Configure pg_hba.conf
 
-The folder name contains the PostgreSQL version, so let the shell find it:
+The folder name contains the PostgreSQL version. The star in the command stands for it, so you do not need to know it:
 
 ```bash
 vim /etc/postgresql/*/main/pg_hba.conf
@@ -506,7 +518,10 @@ curl -fo /etc/apt/trusted.gpg.d/ejabberd.gpg https://repo.process-one.net/ejabbe
 apt update
 apt install -y ejabberd
 systemctl stop ejabberd
+rm -f /opt/ejabberd/logs/ejabberd.log
 ```
+
+The package starts ejabberd right away, with its own settings. The last two commands stop it and delete the log of that first start, because its errors have nothing to do with your configuration.
 
 ### Harden the Erlang runtime
 
@@ -537,6 +552,24 @@ install -d -o ejabberd -g ejabberd -m 750 /var/lib/ejabberd-upload
 ```
 
 The second command gives ejabberd access to the key, now that its user exists.
+
+### Start and stop in the right order
+
+By default the system does not know that ejabberd needs the database. With this small file PostgreSQL starts first and stops last, so nothing gets lost when the server restarts:
+
+```bash
+mkdir -p /etc/systemd/system/ejabberd.service.d
+vim /etc/systemd/system/ejabberd.service.d/postgresql.conf
+```
+
+```ini
+[Unit]
+After=postgresql.service
+```
+
+```bash
+systemctl daemon-reload
+```
 
 ### Full ejabberd.yml
 
@@ -777,6 +810,9 @@ modules:
   mod_private: {}
   mod_proxy65:
     access: local
+    # Without these two lines the port may be open on localhost only
+    ip: "0.0.0.0"
+    hostname: YOUR_SERVER_IPV4
     max_connections: 5
   mod_pubsub:
     access_createnode: local
@@ -1380,6 +1416,8 @@ ejabberdctl connected_users
 ejabberdctl reload_config
 ```
 
+If you need a full restart, use `systemctl restart ejabberd`. After `ejabberdctl restart` the system thinks that ejabberd is still stopping, and the service hangs in that state for minutes.
+
 ### Certificate renewal
 
 acme.sh handles this automatically via a cron job it installs itself, and the `--reloadcmd` we set earlier passes the new certificate to nginx and ejabberd. Check that the job exists, when the next renewal is due, and which certificate the server really uses:
@@ -1450,7 +1488,7 @@ Every time someone submits the form at `https://domain.tld/join`, the following 
 
 4. **Invite** - only then does the gate ask ejabberd for a random, single-use invite link that is valid for two hours.
 
-On top of this, nginx limits these pages to 20 requests per minute per address, and CrowdSec watches the logs for attack patterns.
+On top of this, ejabberd creates only one account per address every 10 minutes, nginx limits these pages to 20 requests per minute per address, and CrowdSec watches the logs for attack patterns.
 
 Open registration from inside the apps is closed. If somebody tries it, the server answers with a link to the `/join` page.
 
@@ -1472,4 +1510,4 @@ That is the complete setup: a hardened server, invite-only registration, and a c
 
 ---
 
-*The configuration files in this guide were tested with ejabberd 26.12, nginx 1.26 and PostgreSQL 17 on Debian 13 in December 2026.*
+*The commands and configuration files in this guide were tested in December 2026 with ejabberd 26.12 on new Debian 12, Debian 13 and Ubuntu 24.04 servers.*
