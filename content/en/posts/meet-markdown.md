@@ -1,12 +1,13 @@
 ---
 title:       "Meet Markdown"
 date:        2021-04-30
-description: "A complete guide to Markdown formatting — from headings and lists to tables, code and diagrams."
+description: "A complete guide to Markdown formatting: from headings and lists to tables, code and diagrams."
 tags:        ["documents", "markdown", "guide"]
 image:       "/images/posts/meet_markdown/markdown.jpg"
+math:        true
 ---
 
-Markdown is a text formatting language. Thanks to it, your notes always look perfectly structured and easy on the eye. As long as you follow a few basic rules, you can produce great-looking documentation without much effort. A big advantage of writing in Markdown is that you do not need any specialised software. A plain text editor is all you need. Yes — even Notepad is enough! 😆
+Markdown is a text formatting language. Thanks to it, your notes always look perfectly structured and easy on the eye. As long as you follow a few basic rules, you can produce great-looking documentation without much effort. A big advantage of writing in Markdown is that you do not need any specialised software. A plain text editor is all you need. Yes, even Notepad is enough!
 
 I will show each formatting option as code first, then the result it produces.
 
@@ -32,7 +33,7 @@ I will show each formatting option as code first, then the result it produces.
 
 ## Text Styles
 
-> For the examples here I will use the sentence: *The quick brown fox jumps over the lazy dog*. It is a pangram — a sentence that contains every letter of the English alphabet.
+> For the examples here I will use the sentence: *The quick brown fox jumps over the lazy dog*. It is a pangram, a sentence that contains every letter of the English alphabet.
 
 ```markdown
 ### Bold
@@ -111,10 +112,10 @@ Strikethrough text
 ## Superscript
 
 ```markdown
-2 <sup>53-1</sup> and -2 <sup>53-1</sup>
+2<sup>53</sup> - 1 and -2<sup>53</sup> + 1
 ```
 
-2 <sup>53-1</sup> and -2 <sup>53-1</sup>
+2<sup>53</sup> - 1 and -2<sup>53</sup> + 1
 
 ## Subscript
 
@@ -308,15 +309,15 @@ Chatrix.One is a server offering communication based on the XMPP[^1] protocol.
 The communication is encrypted[^2] using OMEMO[^3].
 
 [^1]: XMPP - Extensible Messaging and Presence Protocol;
-[^2]: Also known as encryption;
-[^3]: OMEMO is a method of double end-to-end encryption;
+[^2]: Only the people in the chat can read the messages;
+[^3]: OMEMO is a method of end-to-end encryption for several devices at once;
 ```
 
 Chatrix.One is a server offering communication based on the XMPP[^1] protocol. The communication is encrypted[^2] using OMEMO[^3].
 
 [^1]: XMPP - Extensible Messaging and Presence Protocol;
-[^2]: Also known as encryption;
-[^3]: OMEMO is a method of double end-to-end encryption;
+[^2]: Only the people in the chat can read the messages;
+[^3]: OMEMO is a method of end-to-end encryption for several devices at once;
 
 > Wherever you place the footnote description in the editor, it will always be rendered at the very bottom of the document.
 
@@ -386,11 +387,13 @@ Inline mathematical expression $x = {-b \pm \sqrt{b^2-4ac} \over 2a}$
 Inline mathematical expression $x = {-b \pm \sqrt{b^2-4ac} \over 2a}$
 
 ```markdown
+$$
 x = {-b \pm \sqrt{b^2-4ac} \over 2a}
+$$
 ```
 
 $$
 x = {-b \pm \sqrt{b^2-4ac} \over 2a}
 $$
 
-With this knowledge you can do a lot. Keep in mind that this is far from everything Markdown can do, but for most people it is more than enough to create perfectly organised documentation.
+With this knowledge you can do a lot. Keep in mind that tables, footnotes, task lists, strikethrough, diagrams and mathematical expressions are extensions of the original Markdown, so not every program shows them. This is far from everything Markdown can do, but for most people it is more than enough to create perfectly organised documentation.

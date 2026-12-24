@@ -20,18 +20,19 @@
   <script src="/js/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
 
+  {{- /* Formulas ($x$, $$x$$): only posts with "math: true" load MathJax, from this site. */ -}}
+  {{ if .Params.math }}
   <script>
 window.MathJax = {
   tex: {
     inlineMath: [['$', '$'], ['\\(', '\\)']],
     displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
+  },
+  options: { enableMenu: false }
 };
-</script>
-
-<script defer
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-</script>
+  </script>
+  <script defer src="/js/mathjax-3.2.2/tex-chtml-full.js"></script>
+  {{ end }}
 
 </body>
 </html>

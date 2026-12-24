@@ -34,6 +34,11 @@ jobs:
           python3 -I tools/test_check_seo.py
           python3 -I tools/check_seo.py public
 
+      - name: Nothing loaded from other servers (whole site)
+        run: |
+          python3 -I tools/test_check_external.py
+          python3 -I tools/check_external.py public
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
