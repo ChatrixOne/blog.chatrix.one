@@ -1,0 +1,919 @@
+<!doctype html><html lang=en data-theme=dark><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Running a Hardened ejabberd XMPP Server with Bot-Proof Registration | Chatrix.One</title><meta name=description content="A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha."><meta property="og:site_name" content="Chatrix.One"><meta property="og:title" content="Running a Hardened ejabberd XMPP Server with Bot-Proof Registration"><meta property="og:description" content="A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha."><meta property="og:type" content="article"><meta property="og:url" content="https://blog.chatrix.one/en/posts/running-a-hardened-ejabberd-xmpp-server/"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://blog.chatrix.one/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg"><meta name=twitter:card content="summary_large_image"><link rel=canonical href=https://blog.chatrix.one/en/posts/running-a-hardened-ejabberd-xmpp-server/><link rel=alternate hreflang=bg href=https://blog.chatrix.one/posts/running-a-hardened-ejabberd-xmpp-server/><link rel=alternate hreflang=en href=https://blog.chatrix.one/en/posts/running-a-hardened-ejabberd-xmpp-server/><link rel=alternate hreflang=x-default href=https://blog.chatrix.one/en/posts/running-a-hardened-ejabberd-xmpp-server/><meta property="article:published_time" content="2026-12-24"><meta property="article:modified_time" content="2026-12-24"><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Organization","logo":"https://blog.chatrix.one/favicons/web-app-manifest-512x512.png","name":"Chatrix.One","url":"https://chatrix.one"},"dateModified":"2026-12-24","datePublished":"2026-12-24","description":"A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha.","headline":"Running a Hardened ejabberd XMPP Server with Bot-Proof Registration","image":"https://blog.chatrix.one/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg","inLanguage":"en","publisher":{"@type":"Organization","logo":"https://blog.chatrix.one/favicons/web-app-manifest-512x512.png","name":"Chatrix.One","url":"https://chatrix.one"},"url":"https://blog.chatrix.one/en/posts/running-a-hardened-ejabberd-xmpp-server/"}</script><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=apple-touch-icon href=/favicon.svg><link rel=stylesheet href=/css/fonts.css><link rel=stylesheet href=/css/styles.css><link rel=alternate type=application/rss+xml title=Chatrix.One href=/en/index.xml></head><body><nav class=nav id=nav><div class=nav-inner><a href=/en/ class=brand><span class=brand-mark aria-hidden=true><svg width="32" height="32" viewBox="0 0 1150 1150" fill="none"><path d="M575 120.172c0-49.7058-40.564-90.7575-89.593-82.5836-75.879 12.6504-148.57 41.288-213.097 84.4036-89.597 59.866-159.429 144.957-200.6653 244.511C30.4079 466.057 19.6185 575.604 40.6408 681.29 61.6631 786.977 113.553 884.056 189.749 960.251 265.944 1036.45 363.023 1088.34 468.709 1109.36 574.396 1130.38 683.942 1119.59 783.497 1078.36 883.051 1037.12 968.141 967.286 1028.01 877.69 1071.12 813.163 1099.76 740.472 1112.41 664.592 1120.59 615.564 1079.53 575 1029.83 575H910.173C860.467 575 821.677 616.599 803.838 662.993 797.354 679.856 788.993 696.035 778.854 711.21 751.914 751.529 713.623 782.953 668.823 801.51 624.024 820.066 574.728 824.921 527.169 815.461S435.925 782.651 401.637 748.363C367.349 714.075 343.998 670.389 334.538 622.831 325.078 575.272 329.934 525.976 348.49 481.176c18.557-44.799 49.981-83.09 90.299-110.03 15.176-10.14 31.355-18.5 48.218-24.984C533.401 328.323 575 289.533 575 239.827V120.172z" fill="var(--accent)"/><circle cx="831.659" cy="299.555" r="175" fill="var(--accent)"/></svg>
+</span><span class=brand-wordmark>chatrix<span class=brand-dot>.</span>one</span></a><div class=nav-search id=navSearch><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input type=text class=nav-search-input id=searchInput placeholder=Search… autocomplete=off></div><div class=nav-actions><div class=lang-switch role=tablist aria-label=Language><a href=/posts/running-a-hardened-ejabberd-xmpp-server/ class=lang-btn>BG
+</a><a href=/en/posts/running-a-hardened-ejabberd-xmpp-server/ class="lang-btn active">EN</a></div><button type=button class=theme-toggle id=themeToggle aria-label="Toggle theme">
+<svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+<svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+</button>
+<button type=button class=nav-hamburger id=navHamburger aria-label="Open menu" aria-expanded=false>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div></div><div class=mobile-menu id=mobileMenu aria-hidden=true><div class=mobile-search-wrap><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input type=text class=mobile-search-input id=searchInputMobile placeholder=Search… autocomplete=off></div><a href=/en/>Blog</a>
+<a href=https://chatrix.one>Main site</a></div><div class=search-dropdown id=searchDropdown aria-hidden=true><ul class=search-results id=searchResults aria-live=polite></ul></div></nav><main id=main><article class=single-post><div class=single-post-inner><a href=/en/ class=post-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+← Back to blog</a><header class=single-post-header><div class=single-post-meta><time datetime=2026-12-24>Dec 24, 2026</time><div class=post-tags><span class=post-tag>ejabberd</span>
+<span class=post-tag>xmpp</span>
+<span class=post-tag>self-hosting</span>
+<span class=post-tag>privacy</span>
+<span class=post-tag>linux</span>
+<span class=post-tag>nginx</span>
+<span class=post-tag>security</span>
+<span class=post-tag>hardening</span></div></div><h1 class=single-post-title>Running a Hardened ejabberd XMPP Server with Bot-Proof Registration</h1><p class=single-post-desc>A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha.</p></header><div class=single-post-image><img src=/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg alt="Running a Hardened ejabberd XMPP Server with Bot-Proof Registration" loading=lazy></div><div class="single-post-body prose"><p>So you want to run your own XMPP server. Not because it is trendy, but because you want a communication platform you actually control, with no ads, no telemetry, and no terms of service that change every six months. Good reasons all of them.</p><p>This guide walks through the entire process from a fresh VPS to a fully working, hardened ejabberd server with bot-proof registration. Every configuration file is shown in full. Every command is ready to copy and paste.</p><p>The end result is a server that:</p><ul><li>Runs ejabberd 26.x with modern XMPP extensions</li><li>Uses nginx as a reverse proxy with proper TLS</li><li>Protects registration with hCaptcha and, if you want, an AbuseIPDB check</li><li>Issues single-use invite tokens instead of open registration</li><li>Blocks bots at multiple layers before they ever touch ejabberd</li><li>Keeps the Erlang runtime locked to localhost</li><li>Routes all admin access through nginx with IP restrictions</li><li>Opens only the ports it really needs</li></ul><p>This guide assumes a fresh Debian 12, Debian 13 or Ubuntu 24.04 VPS, and that you are logged in as root (or use <code>sudo -i</code>). A 2 core / 2 GB RAM machine is plenty for a community server of a few hundred users.</p><hr><h2 id=part-1-dns-records>Part 1: DNS Records</h2><p>Before touching the server, get your DNS right. XMPP uses SRV records to tell clients and other servers which host and port to connect to. Without them they fall back to the default ports on <code>domain.tld</code> itself, and nobody can find the Direct TLS ports.</p><p>Replace <code>domain.tld</code> with your actual domain everywhere below.</p><h3 id=a-and-aaaa-records>A and AAAA Records</h3><p>Add the AAAA records only if your server really has a working IPv6 address.</p><pre tabindex=0><code>domain.tld.               A      YOUR_SERVER_IPV4
+domain.tld.               AAAA   YOUR_SERVER_IPV6
+conference.domain.tld.    A      YOUR_SERVER_IPV4
+conference.domain.tld.    AAAA   YOUR_SERVER_IPV6
+upload.domain.tld.        A      YOUR_SERVER_IPV4
+upload.domain.tld.        AAAA   YOUR_SERVER_IPV6
+proxy.domain.tld.         A      YOUR_SERVER_IPV4
+proxy.domain.tld.         AAAA   YOUR_SERVER_IPV6
+pubsub.domain.tld.        A      YOUR_SERVER_IPV4
+pubsub.domain.tld.        AAAA   YOUR_SERVER_IPV6
+</code></pre><h3 id=srv-records-for-client-connections-c2s>SRV Records for Client Connections (c2s)</h3><pre tabindex=0><code>_xmpp-client._tcp.domain.tld.   SRV   0 5 5222 domain.tld.
+_xmpps-client._tcp.domain.tld.  SRV   0 5 5223 domain.tld.
+</code></pre><h3 id=srv-records-for-server-federation-s2s>SRV Records for Server Federation (s2s)</h3><pre tabindex=0><code>_xmpp-server._tcp.domain.tld.            SRV   0 5 5269 domain.tld.
+_xmpps-server._tcp.domain.tld.           SRV   0 5 5270 domain.tld.
+_xmpp-server._tcp.conference.domain.tld. SRV   0 5 5269 domain.tld.
+_xmpps-server._tcp.conference.domain.tld. SRV  0 5 5270 domain.tld.
+</code></pre><h3 id=txt-records>TXT Records</h3><pre tabindex=0><code>domain.tld.   TXT   &#34;v=spf1 ip4:YOUR_SERVER_IPV4 -all&#34;
+</code></pre><p>If you plan to send email from the server (for notifications), also add a DMARC record:</p><pre tabindex=0><code>_dmarc.domain.tld.   TXT   &#34;v=DMARC1; p=reject; rua=mailto:admin@domain.tld&#34;
+</code></pre><h3 id=srv-for-stunturn-voice-and-video-calls>SRV for STUN/TURN (voice and video calls)</h3><pre tabindex=0><code>_stun._udp.domain.tld.   SRV   0 5 3478 domain.tld.
+_turn._udp.domain.tld.   SRV   0 5 3478 domain.tld.
+_stuns._tcp.domain.tld.  SRV   0 5 5349 domain.tld.
+_turns._tcp.domain.tld.  SRV   0 5 5349 domain.tld.
+</code></pre><p>Give DNS changes 10-15 minutes to propagate before continuing.</p><hr><h2 id=part-2-os-install-and-hardening>Part 2: OS Install and Hardening</h2><h3 id=update-the-system>Update the system</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt update <span style=color:#f92672>&amp;&amp;</span> apt full-upgrade -y
+</span></span><span style=display:flex><span>apt install -y cron curl fail2ban sudo vim
+</span></span></code></pre></div><h3 id=create-a-non-root-admin-user>Create a non-root admin user</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>adduser xmppadmin
+</span></span><span style=display:flex><span>usermod -aG sudo xmppadmin
+</span></span></code></pre></div><p>Do not call this user <code>admin</code>. Ubuntu already has a group with that name, and the command stops with an error. If you choose another name, use it in the commands below too.</p><h3 id=harden-ssh>Harden SSH</h3><p>Open the SSH config:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/ssh/sshd_config
+</span></span></code></pre></div><p>Set these values (add or change existing lines):</p><pre tabindex=0><code>Port 2222
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+PubkeyAuthentication yes
+X11Forwarding no
+AllowTcpForwarding no
+MaxAuthTries 3
+LoginGraceTime 20
+KbdInteractiveAuthentication no
+</code></pre><p>A note on <code>PermitRootLogin</code>: <code>no</code> is fine if you never need root SSH access, and <code>prohibit-password</code> is a good middle ground. It allows root login with SSH keys only (no password), which keeps your options open while still preventing brute force attacks. Whatever you choose, make it explicit. The compiled default varies between distributions and relying on it is asking for surprises.</p><p>Copy your public key to the server before restarting SSH:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Run this on your LOCAL machine, not the server</span>
+</span></span><span style=display:flex><span>ssh-copy-id -p <span style=color:#ae81ff>22</span> xmppadmin@YOUR_SERVER_IP
+</span></span></code></pre></div><p>If the answer is <code>Permission denied (publickey)</code>, your provider set up the server for keys only, and the new user has none yet. In that case, copy the key of root. Run this on the server:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>install -d -m <span style=color:#ae81ff>700</span> -o xmppadmin -g xmppadmin /home/xmppadmin/.ssh
+</span></span><span style=display:flex><span>install -m <span style=color:#ae81ff>600</span> -o xmppadmin -g xmppadmin /root/.ssh/authorized_keys /home/xmppadmin/.ssh/
+</span></span></code></pre></div><p>Validate the config before restarting. A typo in sshd_config that locks you out is no fun:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sshd -t <span style=color:#f92672>&amp;&amp;</span> echo <span style=color:#e6db74>&#34;Config OK&#34;</span>
+</span></span><span style=display:flex><span>sshd -T | grep passwordauthentication
+</span></span></code></pre></div><p>The last line must say <code>passwordauthentication no</code>. If it says <code>yes</code>, a file in <code>/etc/ssh/sshd_config.d/</code> overrides your setting, so change it there too.</p><p>Then restart SSH. Ubuntu 24.04 opens the SSH port through a separate unit, so it needs a different command:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Debian</span>
+</span></span><span style=display:flex><span>systemctl restart ssh
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Ubuntu 24.04</span>
+</span></span><span style=display:flex><span>systemctl daemon-reload <span style=color:#f92672>&amp;&amp;</span> systemctl restart ssh.socket
+</span></span></code></pre></div><p>Open a second terminal and test the login on the new port (<code>ssh -p 2222 xmppadmin@YOUR_SERVER_IP</code>) before closing your current session. This is not optional. Always keep two sessions open when making SSH changes.</p><h3 id=disable-unnecessary-services>Disable unnecessary services</h3><p>Services you do not need are services that can be exploited. On an XMPP server you typically do not need any of these:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl disable --now rpcbind rpcbind.socket
+</span></span><span style=display:flex><span>systemctl disable --now ModemManager
+</span></span><span style=display:flex><span>systemctl disable --now avahi-daemon
+</span></span></code></pre></div><p>If a command answers that the unit does not exist, it is not installed, and that is fine.</p><p>Check what else is running:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl list-units --type<span style=color:#f92672>=</span>service --state<span style=color:#f92672>=</span>running
+</span></span></code></pre></div><p>Question anything unfamiliar. Cloud providers often install agents and tools you did not ask for. Review them.</p><h3 id=configure-the-firewall>Configure the firewall</h3><p>This guide uses a small iptables script. It sets the same rules for IPv4 and IPv6, and it switches to the default DROP policy last. If you set the DROP policy first over SSH, you cut off your own connection before the rule that allows it exists.</p><p><code>YOUR_TRUSTED_IP</code> is the address you connect from. Use this only if that address does not change. Otherwise set <code>SSH_FROM="0.0.0.0/0"</code>, because login works only with your key anyway. The script allows SSH over IPv4 only. Before you run the script, find out where your provider offers a rescue console, in case you lock yourself out.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt install -y iptables iptables-persistent
+</span></span><span style=display:flex><span>vim /usr/local/sbin/firewall.sh
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e>#!/bin/bash
+</span></span></span><span style=display:flex><span>set -euo pipefail
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>SSH_FROM<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;YOUR_TRUSTED_IP&#34;</span>
+</span></span><span style=display:flex><span>SSH_PORT<span style=color:#f92672>=</span><span style=color:#ae81ff>2222</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>for</span> ipt in iptables ip6tables; <span style=color:#66d9ef>do</span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Stay reachable while the rules are rebuilt</span>
+</span></span><span style=display:flex><span>    $ipt -P INPUT ACCEPT
+</span></span><span style=display:flex><span>    $ipt -F INPUT
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Loopback and answers to our own connections</span>
+</span></span><span style=display:flex><span>    $ipt -A INPUT -i lo -j ACCEPT
+</span></span><span style=display:flex><span>    $ipt -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Web</span>
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
+</span></span><span style=display:flex><span>    <span style=color:#75715e># XMPP clients, then XMPP servers</span>
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p tcp -m multiport --dports 5222,5223 -j ACCEPT
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p tcp -m multiport --dports 5269,5270 -j ACCEPT
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Direct file transfers between clients (mod_proxy65)</span>
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p tcp --dport <span style=color:#ae81ff>7777</span> -j ACCEPT
+</span></span><span style=display:flex><span>    <span style=color:#75715e># STUN/TURN for calls, and the ports that relay them</span>
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p udp --dport <span style=color:#ae81ff>3478</span> -j ACCEPT
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p tcp --dport <span style=color:#ae81ff>5349</span> -j ACCEPT
+</span></span><span style=display:flex><span>    $ipt -A INPUT -p udp --dport 49152:65535 -j ACCEPT
+</span></span><span style=display:flex><span><span style=color:#66d9ef>done</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Ping, with a limit</span>
+</span></span><span style=display:flex><span>iptables -A INPUT -p icmp -m limit --limit 10/s --limit-burst <span style=color:#ae81ff>20</span> -j ACCEPT
+</span></span><span style=display:flex><span><span style=color:#75715e># IPv6 does not work without ICMPv6</span>
+</span></span><span style=display:flex><span>ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># SSH</span>
+</span></span><span style=display:flex><span>iptables -A INPUT -s <span style=color:#e6db74>&#34;</span>$SSH_FROM<span style=color:#e6db74>&#34;</span> -p tcp --dport <span style=color:#e6db74>&#34;</span>$SSH_PORT<span style=color:#e6db74>&#34;</span> -j ACCEPT
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Everything else is dropped. This comes last on purpose.</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>for</span> ipt in iptables ip6tables; <span style=color:#66d9ef>do</span>
+</span></span><span style=display:flex><span>    $ipt -P FORWARD DROP
+</span></span><span style=display:flex><span>    $ipt -P OUTPUT ACCEPT
+</span></span><span style=display:flex><span>    $ipt -P INPUT DROP
+</span></span><span style=display:flex><span><span style=color:#66d9ef>done</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>netfilter-persistent save
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chmod <span style=color:#ae81ff>700</span> /usr/local/sbin/firewall.sh
+</span></span><span style=display:flex><span>/usr/local/sbin/firewall.sh
+</span></span></code></pre></div><p>Check from a second terminal that you can still log in. <code>netfilter-persistent</code> saves the rules in <code>/etc/iptables/</code> and loads them at every start. Reboot once now and look at the result:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>iptables -L INPUT -n
+</span></span><span style=display:flex><span>ip6tables -L INPUT -n
+</span></span></code></pre></div><p>A server with no firewall after a reboot is a real risk, and forgetting IPv6 is the most common mistake. If you run the script again later, restart fail2ban after it, because the script clears its rule too. The same goes for CrowdSec from Part 8: <code>systemctl restart fail2ban crowdsec-firewall-bouncer</code>.</p><h3 id=configure-fail2ban>Configure fail2ban</h3><p>Create a custom jail for SSH:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/fail2ban/jail.local
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#66d9ef>[DEFAULT]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>bantime</span>  <span style=color:#f92672>=</span> <span style=color:#e6db74>3600</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>findtime</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>600</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>maxretry</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>5</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>backend</span>  <span style=color:#f92672>=</span> <span style=color:#e6db74>systemd</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[sshd]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>enabled</span>  <span style=color:#f92672>=</span> <span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>port</span>     <span style=color:#f92672>=</span> <span style=color:#e6db74>2222</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>maxretry</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>3</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>bantime</span>  <span style=color:#f92672>=</span> <span style=color:#e6db74>86400</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl enable fail2ban
+</span></span><span style=display:flex><span>systemctl restart fail2ban
+</span></span></code></pre></div><h3 id=set-the-hostname>Set the hostname</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>hostnamectl set-hostname domain.tld
+</span></span><span style=display:flex><span>echo <span style=color:#e6db74>&#34;YOUR_SERVER_IPV4 domain.tld&#34;</span> &gt;&gt; /etc/hosts
+</span></span></code></pre></div><h3 id=kernel-hardening>Kernel hardening</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/sysctl.d/99-hardening.conf
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#75715e># Disable IP forwarding</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.ip_forward</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Ignore ICMP broadcast requests (prevents Smurf amplification attacks)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.icmp_echo_ignore_broadcasts</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Disable source routing (prevents path manipulation attacks)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.all.accept_source_route</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.default.accept_source_route</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv6.conf.all.accept_source_route</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv6.conf.default.accept_source_route</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Enable SYN flood protection</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.tcp_syncookies</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Ignore bogus ICMP errors</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.icmp_ignore_bogus_error_responses</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Do not accept ICMP redirects (prevents man-in-the-middle via fake router messages)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.all.accept_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.default.accept_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv6.conf.all.accept_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv6.conf.default.accept_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.all.send_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.default.send_redirects</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Log packets with impossible source addresses</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>net.ipv4.conf.all.log_martians</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Full ASLR (address space randomization)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>kernel.randomize_va_space</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>2</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># No core dumps from SUID programs (they may contain passwords)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>fs.suid_dumpable</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>0</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Restrict ptrace (a process can only debug its own children)</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>kernel.yama.ptrace_scope</span> <span style=color:#f92672>=</span> <span style=color:#e6db74>1</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sysctl -p /etc/sysctl.d/99-hardening.conf
+</span></span></code></pre></div><h3 id=enable-automatic-security-updates>Enable automatic security updates</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt install -y unattended-upgrades
+</span></span><span style=display:flex><span>systemctl enable --now unattended-upgrades
+</span></span></code></pre></div><p>This quietly applies security patches without you having to remember to run <code>apt upgrade</code>. Check occasionally that it is still running.</p><h3 id=review-users-and-orphaned-files>Review users and orphaned files</h3><p>After setup, verify no unexpected accounts have login shells or sudo access:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>grep -v <span style=color:#e6db74>&#34;nologin\|false&#34;</span> /etc/passwd | grep -v <span style=color:#e6db74>&#34;^#&#34;</span>
+</span></span><span style=display:flex><span>getent group sudo
+</span></span></code></pre></div><p>Check for files with no valid owner (can indicate leftover accounts or past intrusions):</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>find / -xdev -nouser 2&gt;/dev/null
+</span></span></code></pre></div><hr><h2 id=part-3-nginx-and-ssl-certificates>Part 3: nginx and SSL Certificates</h2><h3 id=install-nginx>Install nginx</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt install -y nginx
+</span></span></code></pre></div><p>Its default page on port 80 is all we need for the moment. The certificate authority will look for a file there to check that the domain is yours.</p><h3 id=get-a-certificate>Get a certificate</h3><p>Install acme.sh for certificate management:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl https://get.acme.sh | sh -s email<span style=color:#f92672>=</span>admin@domain.tld
+</span></span><span style=display:flex><span>source ~/.bashrc
+</span></span></code></pre></div><p>Use EC-384 (elliptic curve) certificates. They are smaller and faster than RSA while being equally secure. Modern clients all support them.</p><p>Issue a certificate covering all your subdomains:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>acme.sh --issue <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d conference.domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d upload.domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d proxy.domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d pubsub.domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --keylength ec-384 <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --webroot /var/www/html <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --server letsencrypt
+</span></span></code></pre></div><h3 id=pass-it-to-nginx-and-ejabberd>Pass it to nginx and ejabberd</h3><p>ejabberd does not run as root, so it must be allowed to read the private key. A small script takes care of that after every renewal and then reloads the services. It skips what is not installed yet:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /usr/local/sbin/reload-certs.sh
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e>#!/bin/bash
+</span></span></span><span style=display:flex><span>set -euo pipefail
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>KEY<span style=color:#f92672>=</span>/etc/ssl/live/domain.tld/privkey_ecc.pem
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>chmod <span style=color:#ae81ff>600</span> <span style=color:#e6db74>&#34;</span>$KEY<span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> getent group ejabberd &gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    chgrp ejabberd <span style=color:#e6db74>&#34;</span>$KEY<span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>    chmod <span style=color:#ae81ff>640</span> <span style=color:#e6db74>&#34;</span>$KEY<span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>systemctl reload nginx
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> systemctl is-active --quiet ejabberd; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    /usr/sbin/ejabberdctl reload_config
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chmod <span style=color:#ae81ff>700</span> /usr/local/sbin/reload-certs.sh
+</span></span><span style=display:flex><span>mkdir -p /etc/ssl/live/domain.tld
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>acme.sh --install-cert -d domain.tld <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --ecc <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --key-file       /etc/ssl/live/domain.tld/privkey_ecc.pem <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --fullchain-file /etc/ssl/live/domain.tld/fullchain_ecc.pem <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  --reloadcmd      <span style=color:#e6db74>&#34;/usr/local/sbin/reload-certs.sh&#34;</span>
+</span></span></code></pre></div><p>This way you never end up with a renewed certificate that the services are not actually using.</p><p>Older guides also generate a file with DH parameters here. We do not need one, because all the ciphers in this guide use elliptic curves (ECDHE).</p><hr><h2 id=part-4-postgresql>Part 4: PostgreSQL</h2><p>The database comes before ejabberd, because ejabberd connects to it when it starts.</p><h3 id=install-postgresql>Install PostgreSQL</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt install -y postgresql
+</span></span></code></pre></div><h3 id=create-the-ejabberd-database-and-user>Create the ejabberd database and user</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo -u postgres psql <span style=color:#e6db74>&lt;&lt; &#39;EOF&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>CREATE USER ejabberd WITH PASSWORD &#39;YourStrongDatabasePassword&#39;;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>CREATE DATABASE ejabberd OWNER ejabberd;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>REVOKE CONNECT ON DATABASE ejabberd FROM PUBLIC;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>EOF</span>
+</span></span></code></pre></div><p>The user owns this one database and nothing else. ejabberd needs that to create its tables and to update them after an upgrade.</p><h3 id=configure-pg_hbaconf>Configure pg_hba.conf</h3><p>The folder name contains the PostgreSQL version. The star in the command stands for it, so you do not need to know it:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/postgresql/*/main/pg_hba.conf
+</span></span></code></pre></div><p>Find the connection rules at the bottom and make sure they look like this:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>local   all   postgres                  peer
+</span></span><span style=display:flex><span>local   all   all                       peer
+</span></span><span style=display:flex><span>host    all   all   127.0.0.1/32        scram-sha-256
+</span></span><span style=display:flex><span>host    all   all   ::1/128             scram-sha-256
+</span></span></code></pre></div><p>Use <code>scram-sha-256</code> rather than <code>md5</code>. MD5 has been deprecated and scram is stronger. Never use <code>trust</code>, which allows connections with no password at all.</p><p>Remove or comment out the lines with <code>replication</code> if you are not running a replica.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl reload postgresql
+</span></span></code></pre></div><h3 id=verify-postgresql-is-not-externally-accessible>Verify PostgreSQL is not externally accessible</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ss -tlnp | grep postgres
+</span></span><span style=display:flex><span><span style=color:#75715e># Should show only 127.0.0.1:5432 and [::1]:5432</span>
+</span></span></code></pre></div><p>If it shows <code>0.0.0.0:5432</code> then set <code>listen_addresses</code> in <code>postgresql.conf</code> to <code>localhost</code> and restart PostgreSQL.</p><hr><h2 id=part-5-ejabberd>Part 5: ejabberd</h2><h3 id=install-ejabberd>Install ejabberd</h3><p>Use the package repository of ProcessOne, the company behind ejabberd. The versions in the distributions are often outdated, and with the repository you get updates through <code>apt</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl -fo /etc/apt/sources.list.d/ejabberd.list https://repo.process-one.net/ejabberd.list
+</span></span><span style=display:flex><span>curl -fo /etc/apt/trusted.gpg.d/ejabberd.gpg https://repo.process-one.net/ejabberd.gpg
+</span></span><span style=display:flex><span>apt update
+</span></span><span style=display:flex><span>apt install -y ejabberd
+</span></span><span style=display:flex><span>systemctl stop ejabberd
+</span></span><span style=display:flex><span>rm -f /opt/ejabberd/logs/ejabberd.log
+</span></span></code></pre></div><p>The package starts ejabberd right away, with its own settings. The last two commands stop it and delete the log of that first start, because its errors have nothing to do with your configuration.</p><h3 id=harden-the-erlang-runtime>Harden the Erlang runtime</h3><p>This is one of the most overlooked steps in ejabberd hardening. Erlang uses a port mapper daemon (epmd on port 4369) and a separate distribution port for inter-node communication. By default both listen on all interfaces.</p><p>The distribution port in particular is dangerous. If an attacker can reach it and knows your Erlang cookie, they have full remote code execution on the server. By default the port is random, which makes it harder to firewall reliably.</p><p>Fix this before starting ejabberd:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /opt/ejabberd/conf/ejabberdctl.cfg
+</span></span></code></pre></div><p>Find these two settings, remove the <code>#</code> in front of them, and set these values:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>INET_DIST_INTERFACE<span style=color:#f92672>=</span>127.0.0.1
+</span></span><span style=display:flex><span>ERL_DIST_PORT<span style=color:#f92672>=</span><span style=color:#ae81ff>5210</span>
+</span></span></code></pre></div><p>With <code>ERL_DIST_PORT</code> set, epmd is no longer needed at all. Erlang uses the fixed port directly and epmd never starts. The distribution port is on localhost at a known fixed port rather than a random public one.</p><h3 id=prepare-the-folder-for-uploads-and-the-certificate>Prepare the folder for uploads and the certificate</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>install -d -o ejabberd -g ejabberd -m <span style=color:#ae81ff>750</span> /var/lib/ejabberd-upload
+</span></span><span style=display:flex><span>/usr/local/sbin/reload-certs.sh
+</span></span></code></pre></div><p>The second command gives ejabberd access to the key, now that its user exists.</p><h3 id=start-and-stop-in-the-right-order>Start and stop in the right order</h3><p>By default the system does not know that ejabberd needs the database. With this small file PostgreSQL starts first and stops last, so nothing gets lost when the server restarts:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>mkdir -p /etc/systemd/system/ejabberd.service.d
+</span></span><span style=display:flex><span>vim /etc/systemd/system/ejabberd.service.d/postgresql.conf
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#66d9ef>[Unit]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>After</span><span style=color:#f92672>=</span><span style=color:#e6db74>postgresql.service</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl daemon-reload
+</span></span></code></pre></div><h3 id=full-ejabberdyml>Full ejabberd.yml</h3><p>This is a complete configuration. Replace every instance of <code>domain.tld</code> with your actual domain, <code>YOUR_SERVER_IPV4</code> with your server's public IP address, and the database password with yours.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /opt/ejabberd/conf/ejabberd.yml
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-yaml data-lang=yaml><span style=display:flex><span><span style=color:#f92672>hosts</span>:
+</span></span><span style=display:flex><span>  - <span style=color:#ae81ff>domain.tld</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>loglevel</span>: <span style=color:#ae81ff>info</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>hide_sensitive_log_data</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>certfiles</span>:
+</span></span><span style=display:flex><span>  - <span style=color:#ae81ff>/etc/ssl/live/domain.tld/fullchain_ecc.pem</span>
+</span></span><span style=display:flex><span>  - <span style=color:#ae81ff>/etc/ssl/live/domain.tld/privkey_ecc.pem</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>s2s_cafile</span>: <span style=color:#ae81ff>/etc/ssl/certs/ca-certificates.crt</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>s2s_use_starttls</span>: <span style=color:#ae81ff>required</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>define_macro</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>TLS_CIPHERS</span>: <span style=color:#e6db74>&#34;ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>TLS_OPTIONS</span>:
+</span></span><span style=display:flex><span>    - <span style=color:#ae81ff>no_sslv3</span>
+</span></span><span style=display:flex><span>    - <span style=color:#ae81ff>no_tlsv1</span>
+</span></span><span style=display:flex><span>    - <span style=color:#ae81ff>no_tlsv1_1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>c2s_ciphers</span>: <span style=color:#ae81ff>TLS_CIPHERS</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>s2s_ciphers</span>: <span style=color:#ae81ff>TLS_CIPHERS</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>c2s_protocol_options</span>: <span style=color:#ae81ff>TLS_OPTIONS</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>s2s_protocol_options</span>: <span style=color:#ae81ff>TLS_OPTIONS</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Database</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>default_db</span>: <span style=color:#ae81ff>sql</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>sql_type</span>: <span style=color:#ae81ff>pgsql</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>sql_server</span>: <span style=color:#ae81ff>127.0.0.1</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>sql_database</span>: <span style=color:#ae81ff>ejabberd</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>sql_username</span>: <span style=color:#ae81ff>ejabberd</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>sql_password</span>: <span style=color:#e6db74>&#39;YourStrongDatabasePassword&#39;</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>update_sql_schema</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Accounts: passwords are stored as SCRAM hashes, never as plain text</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>auth_method</span>: <span style=color:#ae81ff>sql</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>auth_password_format</span>: <span style=color:#ae81ff>scram</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>auth_scram_hash</span>: <span style=color:#ae81ff>sha256</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>disable_sasl_mechanisms</span>:
+</span></span><span style=display:flex><span>  - <span style=color:#e6db74>&#34;digest-md5&#34;</span>
+</span></span><span style=display:flex><span>  - <span style=color:#e6db74>&#34;X-OAUTH2&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># nginx runs on the same machine and passes the real address of the visitor</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>trusted_proxies</span>:
+</span></span><span style=display:flex><span>  - <span style=color:#ae81ff>127.0.0.1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>listen</span>:
+</span></span><span style=display:flex><span>  <span style=color:#75715e># Clients: STARTTLS and Direct TLS</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5222</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;::&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_c2s</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_stanza_size</span>: <span style=color:#ae81ff>262144</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>shaper</span>: <span style=color:#ae81ff>c2s_shaper</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access</span>: <span style=color:#ae81ff>c2s</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>starttls_required</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5223</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;::&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_c2s</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_stanza_size</span>: <span style=color:#ae81ff>262144</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>shaper</span>: <span style=color:#ae81ff>c2s_shaper</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access</span>: <span style=color:#ae81ff>c2s</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>tls</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># Other servers: STARTTLS and Direct TLS</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5269</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;::&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_s2s_in</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_stanza_size</span>: <span style=color:#ae81ff>524288</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>shaper</span>: <span style=color:#ae81ff>s2s_shaper</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5270</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;::&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_s2s_in</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_stanza_size</span>: <span style=color:#ae81ff>524288</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>shaper</span>: <span style=color:#ae81ff>s2s_shaper</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>tls</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># Web services: only on localhost, nginx passes the requests on</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>8444</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;127.0.0.1&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_http</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>request_handlers</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/admin</span>: <span style=color:#ae81ff>ejabberd_web_admin</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/bosh</span>: <span style=color:#ae81ff>mod_bosh</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/invites</span>: <span style=color:#ae81ff>mod_invites</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/upload</span>: <span style=color:#ae81ff>mod_http_upload</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/websocket</span>: <span style=color:#ae81ff>ejabberd_http_ws</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/.well-known/host-meta</span>: <span style=color:#ae81ff>mod_host_meta</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/.well-known/host-meta.json</span>: <span style=color:#ae81ff>mod_host_meta</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># API: only on localhost, used by the hCaptcha gate</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5281</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;127.0.0.1&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_http</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>request_handlers</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>/api</span>: <span style=color:#ae81ff>mod_http_api</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># STUN/TURN for voice and video calls</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>3478</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>udp</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_stun</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>use_turn</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>turn_ipv4_address</span>: <span style=color:#ae81ff>YOUR_SERVER_IPV4</span>
+</span></span><span style=display:flex><span>  - <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5349</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>tcp</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>module</span>: <span style=color:#ae81ff>ejabberd_stun</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>use_turn</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>tls</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>turn_ipv4_address</span>: <span style=color:#ae81ff>YOUR_SERVER_IPV4</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>acl</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>admin</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>user</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;admin@domain.tld&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>local</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>user_regexp</span>: <span style=color:#e6db74>&#34;&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>access_rules</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>local</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>allow</span>: <span style=color:#ae81ff>local</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>c2s</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>allow</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>announce</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>allow</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>configure</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>allow</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>api_permissions</span>:
+</span></span><span style=display:flex><span>  <span style=color:#e6db74>&#34;webadmin commands&#34;</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>from</span>: <span style=color:#ae81ff>ejabberd_web_admin</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>who</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>what</span>: <span style=color:#e6db74>&#34;*&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#e6db74>&#34;console commands&#34;</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>from</span>: <span style=color:#ae81ff>ejabberd_ctl</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>who</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>what</span>: <span style=color:#e6db74>&#34;*&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># The gate may create invites and nothing else</span>
+</span></span><span style=display:flex><span>  <span style=color:#e6db74>&#34;hcaptcha gate&#34;</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>from</span>: <span style=color:#ae81ff>mod_http_api</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>who</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>ip</span>: <span style=color:#ae81ff>127.0.0.1/32</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>what</span>: <span style=color:#ae81ff>generate_invite</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>shaper</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>normal</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>rate</span>: <span style=color:#ae81ff>3000</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>burst_size</span>: <span style=color:#ae81ff>20000</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>fast</span>: <span style=color:#ae81ff>100000</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>shaper_rules</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>max_user_sessions</span>: <span style=color:#ae81ff>10</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>max_user_offline_messages</span>:
+</span></span><span style=display:flex><span>    - <span style=color:#f92672>5000</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>    - <span style=color:#f92672>100</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># Megabytes of uploaded files per user</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>soft_upload_quota</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>800</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>hard_upload_quota</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>1000</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>c2s_shaper</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>none</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>normal</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>s2s_shaper</span>: <span style=color:#ae81ff>fast</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>modules</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_adhoc</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_admin_extra</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_announce</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access</span>: <span style=color:#ae81ff>announce</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_auth_fast</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>token_lifetime</span>: <span style=color:#ae81ff>14 days</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_avatar</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_blocking</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_bosh</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_caps</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_carboncopy</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_client_state</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_configure</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_disco</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_info</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>modules</span>: <span style=color:#ae81ff>all</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>name</span>: <span style=color:#ae81ff>abuse-addresses</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>urls</span>:
+</span></span><span style=display:flex><span>          - <span style=color:#ae81ff>mailto:admin@domain.tld</span>
+</span></span><span style=display:flex><span>          - <span style=color:#ae81ff>xmpp:admin@domain.tld</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_fail2ban</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>c2s_auth_ban_lifetime</span>: <span style=color:#ae81ff>6 hours</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>c2s_max_auth_failures</span>: <span style=color:#ae81ff>5</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_host_meta</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>bosh_service_url</span>: <span style=color:#ae81ff>https://domain.tld/bosh</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>websocket_url</span>: <span style=color:#ae81ff>wss://domain.tld/websocket</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_http_api</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_http_upload</span>:
+</span></span><span style=display:flex><span>    <span style=color:#75715e># No port in the URL because nginx proxies /upload on port 443</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>put_url</span>: <span style=color:#ae81ff>https://domain.tld/upload</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>docroot</span>: <span style=color:#ae81ff>/var/lib/ejabberd-upload</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>secret_length</span>: <span style=color:#ae81ff>40</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>custom_headers</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>&#34;Access-Control-Allow-Origin&#34;: </span><span style=color:#e6db74>&#34;*&#34;</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>&#34;Access-Control-Allow-Methods&#34;: </span><span style=color:#e6db74>&#34;GET,HEAD,PUT,OPTIONS&#34;</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>&#34;Access-Control-Allow-Headers&#34;: </span><span style=color:#e6db74>&#34;Content-Type&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_size</span>: <span style=color:#ae81ff>104857600</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>rm_on_unregister</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_http_upload_quota</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_days</span>: <span style=color:#ae81ff>28</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_invites</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>landing_page</span>: <span style=color:#e6db74>&#34;https://{{ host }}/invites/{{ invite.token }}&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>site_name</span>: <span style=color:#ae81ff>domain.tld</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>token_expire_seconds</span>: <span style=color:#ae81ff>7200</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_last</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_mam</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>assume_mam_usage</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>default</span>: <span style=color:#ae81ff>always</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_muc</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access_admin</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>allow</span>: <span style=color:#ae81ff>admin</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access_create</span>: <span style=color:#ae81ff>local</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access_persistent</span>: <span style=color:#ae81ff>local</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>default_room_options</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>mam</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_muc_admin</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_offline</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access_max_user_messages</span>: <span style=color:#ae81ff>max_user_offline_messages</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_ping</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_pres_counter</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>count</span>: <span style=color:#ae81ff>5</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>interval</span>: <span style=color:#ae81ff>30 seconds</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_privacy</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_private</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_proxy65</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access</span>: <span style=color:#ae81ff>local</span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Without these two lines the port may be open on localhost only</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ip</span>: <span style=color:#e6db74>&#34;0.0.0.0&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>hostname</span>: <span style=color:#ae81ff>YOUR_SERVER_IPV4</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>max_connections</span>: <span style=color:#ae81ff>5</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_pubsub</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>access_createnode</span>: <span style=color:#ae81ff>local</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>plugins</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#ae81ff>flat</span>
+</span></span><span style=display:flex><span>      - <span style=color:#ae81ff>pep</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>force_node_config</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>storage:bookmarks</span>:
+</span></span><span style=display:flex><span>        <span style=color:#f92672>access_model</span>: <span style=color:#ae81ff>whitelist</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_push</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_push_keepalive</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_register</span>:
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Only people with an invite can create an account. Everyone else</span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># gets the address of the page with the captcha.</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>allow_modules</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#ae81ff>mod_invites</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>redirect_url</span>: <span style=color:#ae81ff>https://domain.tld/join</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>password_strength</span>: <span style=color:#ae81ff>64</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>registration_watchers</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;admin@domain.tld&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>welcome_message</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>subject</span>: <span style=color:#e6db74>&#34;Welcome to domain.tld!&#34;</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>body</span>: |-<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        Hello and welcome to domain.tld!
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        A privacy-focused XMPP server with no ads and no telemetry.
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        Website: https://domain.tld
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        Support: admin@domain.tld</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_roster</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>versioning</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_s2s_bidi</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_s2s_dialback</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_shared_roster</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_stream_mgmt</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>resend_on_timeout</span>: <span style=color:#ae81ff>if_offline</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_stun_disco</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>credentials_lifetime</span>: <span style=color:#ae81ff>12 hours</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>services</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>host</span>: <span style=color:#ae81ff>YOUR_SERVER_IPV4</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>port</span>: <span style=color:#ae81ff>3478</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>stun</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>udp</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>restricted</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>host</span>: <span style=color:#ae81ff>YOUR_SERVER_IPV4</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>port</span>: <span style=color:#ae81ff>3478</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>turn</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>udp</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>restricted</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>host</span>: <span style=color:#ae81ff>domain.tld</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5349</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>stuns</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>tcp</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>restricted</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>host</span>: <span style=color:#ae81ff>domain.tld</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>port</span>: <span style=color:#ae81ff>5349</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>turns</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>transport</span>: <span style=color:#ae81ff>tcp</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>restricted</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_vcard</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>search</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_vcard_xupdate</span>: {}
+</span></span><span style=display:flex><span>  <span style=color:#f92672>mod_version</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>show_os</span>: <span style=color:#66d9ef>false</span>
+</span></span></code></pre></div><p>A few things worth highlighting in this config:</p><p><strong><code>auth_password_format: scram</code></strong> stores passwords as salted SCRAM hashes. If your database is ever stolen, the attacker gets hashes that have to be guessed one by one, not the passwords themselves. Weak passwords can still be guessed, which is why <code>password_strength</code> is there.</p><p><strong><code>disable_sasl_mechanisms</code></strong> removes DIGEST-MD5, an old login method that only works with passwords stored in plain text.</p><p><strong><code>allow_modules</code></strong> in <code>mod_register</code> closes the open registration. Only <code>mod_invites</code> may create accounts, so a new user needs an invite link.</p><p><strong><code>api_permissions</code></strong> lets the hCaptcha gate create invites and do nothing else. Without such a rule, any program on the server that can reach the API could manage the whole server.</p><p><strong><code>mod_fail2ban</code></strong> is ejabberd's built-in brute force protection. Five failed logins result in a six-hour ban.</p><p><strong><code>show_os: false</code></strong> on <code>mod_version</code> means clients that query your server version do not get your operating system name and version in the response. No reason to give that away.</p><p><strong>The web services are bound to <code>127.0.0.1</code></strong>, not <code>::</code>. nginx passes on only what should be public. Even if your firewall is misconfigured, nobody can reach these ports directly.</p><p>The file contains the database password, so keep it private. Then start ejabberd and create your admin account. The <code>read</code> line asks for the password without writing it to the shell history:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chown ejabberd:ejabberd /opt/ejabberd/conf/ejabberd.yml
+</span></span><span style=display:flex><span>chmod <span style=color:#ae81ff>600</span> /opt/ejabberd/conf/ejabberd.yml
+</span></span><span style=display:flex><span>systemctl enable --now ejabberd
+</span></span><span style=display:flex><span>ejabberdctl status
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>read -rsp <span style=color:#e6db74>&#34;Admin password: &#34;</span> PW; echo
+</span></span><span style=display:flex><span>ejabberdctl register admin domain.tld <span style=color:#e6db74>&#34;</span>$PW<span style=color:#e6db74>&#34;</span>; unset PW
+</span></span></code></pre></div><p>If something is wrong, the reason is in <code>/opt/ejabberd/logs/ejabberd.log</code>. Two warnings there are expected: one about <code>mod_host_meta</code> in a listener without encryption, because nginx adds the encryption, and one about <code>mod_http_api</code> for the host 127.0.0.1.</p><p>Verify the Erlang distribution is correctly locked down after startup:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ss -tlnp | grep -E <span style=color:#e6db74>&#34;4369|5210&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Should show only: 127.0.0.1:5210</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Port 4369 (epmd) should not appear at all</span>
+</span></span></code></pre></div><hr><h2 id=part-6-the-nginx-site>Part 6: The nginx Site</h2><p>Now replace the default page with the real site. nginx serves your website and passes the XMPP web services to ejabberd:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>rm /etc/nginx/sites-enabled/default
+</span></span><span style=display:flex><span>mkdir -p /var/www/domain.tld/site
+</span></span><span style=display:flex><span>vim /etc/nginx/conf.d/domain.tld.conf
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-nginx data-lang=nginx><span style=display:flex><span><span style=color:#75715e># Rate limit for the registration and invite pages
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>limit_req_zone</span> $binary_remote_addr <span style=color:#e6db74>zone=invites:10m</span> <span style=color:#e6db74>rate=20r/m</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># WebSocket needs the Upgrade header, other requests do not
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>map</span> $http_upgrade $connection_upgrade {
+</span></span><span style=display:flex><span>    <span style=color:#f92672>default</span> <span style=color:#e6db74>upgrade</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>&#39;&#39;</span>      <span style=color:#e6db74>close</span>;
+</span></span><span style=display:flex><span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>server</span> {
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#ae81ff>80</span> <span style=color:#e6db74>default_server</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#e6db74>[::]:80</span> <span style=color:#e6db74>default_server</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_name</span> <span style=color:#e6db74>domain.tld</span> <span style=color:#e6db74>conference.domain.tld</span> <span style=color:#e6db74>proxy.domain.tld</span> <span style=color:#e6db74>pubsub.domain.tld</span> <span style=color:#e6db74>upload.domain.tld</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_tokens</span> <span style=color:#66d9ef>off</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Certificate renewals
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/.well-known/acme-challenge/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>root</span> <span style=color:#e6db74>/var/www/html</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>return</span> <span style=color:#ae81ff>301</span> <span style=color:#e6db74>https://</span>$host$request_uri;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>server</span> {
+</span></span><span style=display:flex><span>    <span style=color:#75715e># From nginx 1.25.1 on you can write &#34;listen 443 ssl&#34; and &#34;http2 on;&#34;
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#ae81ff>443</span> <span style=color:#e6db74>ssl</span> <span style=color:#e6db74>http2</span> <span style=color:#e6db74>default_server</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#e6db74>[::]:443</span> <span style=color:#e6db74>ssl</span> <span style=color:#e6db74>http2</span> <span style=color:#e6db74>default_server</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_name</span> <span style=color:#e6db74>domain.tld</span> <span style=color:#e6db74>conference.domain.tld</span> <span style=color:#e6db74>proxy.domain.tld</span> <span style=color:#e6db74>pubsub.domain.tld</span> <span style=color:#e6db74>upload.domain.tld</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_tokens</span> <span style=color:#66d9ef>off</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>root</span> <span style=color:#e6db74>/var/www/domain.tld/site</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>index</span> <span style=color:#e6db74>index.html</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>client_max_body_size</span> <span style=color:#e6db74>2M</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># TLS
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_certificate</span>     <span style=color:#e6db74>/etc/ssl/live/domain.tld/fullchain_ecc.pem</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_certificate_key</span> <span style=color:#e6db74>/etc/ssl/live/domain.tld/privkey_ecc.pem</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_protocols</span> <span style=color:#e6db74>TLSv1.2</span> <span style=color:#e6db74>TLSv1.3</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_ciphers</span>   <span style=color:#e6db74>ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_prefer_server_ciphers</span> <span style=color:#66d9ef>off</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_session_cache</span> <span style=color:#e6db74>shared:xmpp:10m</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_session_timeout</span> <span style=color:#e6db74>1d</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_session_tickets</span> <span style=color:#66d9ef>off</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Security headers
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Strict-Transport-Security</span> <span style=color:#e6db74>&#34;max-age=63072000</span>; <span style=color:#f92672>includeSubDomains&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Permissions-Policy</span> <span style=color:#e6db74>&#34;geolocation=(),</span> <span style=color:#e6db74>camera=(),</span> <span style=color:#e6db74>microphone=()&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Referrer-Policy</span> <span style=color:#e6db74>&#34;no-referrer&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Content-Type-Options</span> <span style=color:#e6db74>&#34;nosniff&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Frame-Options</span> <span style=color:#e6db74>&#34;SAMEORIGIN&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Content-Security-Policy</span> <span style=color:#e6db74>&#34;default-src</span> <span style=color:#e6db74>&#39;self&#39;</span>; <span style=color:#f92672>script-src</span> <span style=color:#e6db74>&#39;self&#39;</span> <span style=color:#e6db74>https://hcaptcha.com</span> <span style=color:#e6db74>https://*.hcaptcha.com</span>; <span style=color:#f92672>style-src</span> <span style=color:#e6db74>&#39;self&#39;</span> <span style=color:#e6db74>&#39;unsafe-inline&#39;</span> <span style=color:#e6db74>https://hcaptcha.com</span> <span style=color:#e6db74>https://*.hcaptcha.com</span>; <span style=color:#f92672>img-src</span> <span style=color:#e6db74>&#39;self&#39;</span> <span style=color:#e6db74>data:</span>; <span style=color:#f92672>connect-src</span> <span style=color:#e6db74>&#39;self&#39;</span> <span style=color:#e6db74>https://hcaptcha.com</span> <span style=color:#e6db74>https://*.hcaptcha.com</span>; <span style=color:#f92672>frame-src</span> <span style=color:#e6db74>https://hcaptcha.com</span> <span style=color:#e6db74>https://*.hcaptcha.com</span>; <span style=color:#f92672>object-src</span> <span style=color:#e6db74>&#39;none&#39;</span>; <span style=color:#f92672>base-uri</span> <span style=color:#e6db74>&#39;self&#39;</span>; <span style=color:#f92672>frame-ancestors</span> <span style=color:#e6db74>&#39;self&#39;&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Headers for everything that is passed on
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_http_version</span> <span style=color:#ae81ff>1</span><span style=color:#e6db74>.1</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>Host</span>              $host;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>X-Real-IP</span>         $remote_addr;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>X-Forwarded-For</span>   $remote_addr;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>X-Forwarded-Proto</span> $scheme;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>Upgrade</span>           $http_upgrade;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>Connection</span>        $connection_upgrade;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Registration: the page with the captcha
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> = <span style=color:#e6db74>/join</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>limit_req</span> <span style=color:#e6db74>zone=invites</span> <span style=color:#e6db74>burst=10</span> <span style=color:#e6db74>nodelay</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>limit_req_status</span> <span style=color:#ae81ff>429</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:5555</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Invite pages of ejabberd. Without an invite, go to the captcha.
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> = <span style=color:#e6db74>/invites/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>return</span> <span style=color:#ae81ff>302</span> <span style=color:#e6db74>/join</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/invites/static/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/invites/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>limit_req</span> <span style=color:#e6db74>zone=invites</span> <span style=color:#e6db74>burst=20</span> <span style=color:#e6db74>nodelay</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>limit_req_status</span> <span style=color:#ae81ff>429</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># File uploads, without a port in the address
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/upload/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_request_buffering</span> <span style=color:#66d9ef>off</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>client_max_body_size</span> <span style=color:#e6db74>105M</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># Web clients
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> = <span style=color:#e6db74>/websocket</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_read_timeout</span> <span style=color:#e6db74>1h</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_send_timeout</span> <span style=color:#e6db74>1h</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> = <span style=color:#e6db74>/bosh</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_read_timeout</span> <span style=color:#ae81ff>5m</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/.well-known/host-meta</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e># ejabberd admin panel, only from your address
+</span></span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/admin/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>allow</span> <span style=color:#e6db74>YOUR_TRUSTED_IP</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>deny</span> <span style=color:#e6db74>all</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://127.0.0.1:8444</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>}
+</span></span></code></pre></div><p>A few things worth explaining in this config:</p><p><strong><code>ssl_session_tickets off</code></strong> is important for forward secrecy. nginx before 1.23.2, for example on Debian 12, encrypts all tickets with one key until it is restarted. If that key is stolen, recorded TLS 1.2 sessions could be decrypted. Newer versions change the key by themselves, but without tickets there is no key to steal.</p><p><strong><code>ssl_prefer_server_ciphers off</code></strong> is fine here because every cipher in the list is strong. The client can pick the one that is fastest on its device.</p><p><strong><code>X-Forwarded-For $remote_addr</code></strong> replaces whatever the visitor sent. If you let visitors add their own value, they could pretend to come from another address.</p><p><strong>The <code>/upload/</code> proxy</strong> keeps the port number out of file links. Encrypted files look like <code>aesgcm://domain.tld/upload/...</code> in the chat.</p><p><strong>There is no OCSP stapling</strong>, which older guides recommend. Let's Encrypt stopped offering OCSP in 2025.</p><p>Enable the site:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>echo <span style=color:#e6db74>&#34;Welcome to domain.tld&#34;</span> &gt; /var/www/domain.tld/site/index.html
+</span></span><span style=display:flex><span>nginx -t <span style=color:#f92672>&amp;&amp;</span> systemctl reload nginx
+</span></span></code></pre></div><hr><h2 id=part-7-hcaptcha-gate>Part 7: hCaptcha Gate</h2><p>This is a small Python service behind the <code>/join</code> page. It checks the captcha, allows one invite per hour for each address, and then asks ejabberd for a single-use invite link.</p><h3 id=sign-up-for-hcaptcha>Sign up for hCaptcha</h3><p>Go to <a href=https://www.hcaptcha.com>https://www.hcaptcha.com</a> and create a free account. Add your domain and note down the <strong>Site Key</strong> and <strong>Secret Key</strong>.</p><h3 id=abuseipdb-optional>AbuseIPDB (optional)</h3><p>With a free account from <a href=https://www.abuseipdb.com/register>https://www.abuseipdb.com/register</a> the gate can also refuse addresses with a bad reputation. Think about privacy first: this sends the IP address of every new user to another company. The captcha does the same with hCaptcha. Mention both in your privacy policy. Without an API key the gate skips this check.</p><h3 id=set-up-the-python-environment>Set up the Python environment</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>apt install -y python3-venv
+</span></span><span style=display:flex><span>mkdir -p /opt/hcaptcha-gate
+</span></span><span style=display:flex><span>python3 -m venv /opt/hcaptcha-gate/venv
+</span></span><span style=display:flex><span>/opt/hcaptcha-gate/venv/bin/pip install flask requests gunicorn
+</span></span></code></pre></div><h3 id=create-the-app>Create the app</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /opt/hcaptcha-gate/app.py
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#e6db74>&#34;&#34;&#34;hCaptcha gate: one solved captcha gives one ejabberd invite link.&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>import</span> ipaddress
+</span></span><span style=display:flex><span><span style=color:#f92672>import</span> os
+</span></span><span style=display:flex><span><span style=color:#f92672>import</span> threading
+</span></span><span style=display:flex><span><span style=color:#f92672>import</span> time
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>import</span> requests
+</span></span><span style=display:flex><span><span style=color:#f92672>from</span> flask <span style=color:#f92672>import</span> Flask, redirect, render_template_string, request
+</span></span><span style=display:flex><span><span style=color:#f92672>from</span> werkzeug.middleware.proxy_fix <span style=color:#f92672>import</span> ProxyFix
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>SITE_KEY      <span style=color:#f92672>=</span> os<span style=color:#f92672>.</span>environ[<span style=color:#e6db74>&#34;HCAPTCHA_SITE_KEY&#34;</span>]
+</span></span><span style=display:flex><span>SECRET_KEY    <span style=color:#f92672>=</span> os<span style=color:#f92672>.</span>environ[<span style=color:#e6db74>&#34;HCAPTCHA_SECRET_KEY&#34;</span>]
+</span></span><span style=display:flex><span>XMPP_HOST     <span style=color:#f92672>=</span> os<span style=color:#f92672>.</span>environ[<span style=color:#e6db74>&#34;XMPP_HOST&#34;</span>]
+</span></span><span style=display:flex><span>EJABBERD_API  <span style=color:#f92672>=</span> os<span style=color:#f92672>.</span>environ<span style=color:#f92672>.</span>get(<span style=color:#e6db74>&#34;EJABBERD_API&#34;</span>, <span style=color:#e6db74>&#34;http://127.0.0.1:5281/api&#34;</span>)
+</span></span><span style=display:flex><span>ABUSEIPDB_KEY <span style=color:#f92672>=</span> os<span style=color:#f92672>.</span>environ<span style=color:#f92672>.</span>get(<span style=color:#e6db74>&#34;ABUSEIPDB_API_KEY&#34;</span>, <span style=color:#e6db74>&#34;&#34;</span>)
+</span></span><span style=display:flex><span>ABUSE_SCORE   <span style=color:#f92672>=</span> <span style=color:#ae81ff>50</span>        <span style=color:#75715e># refuse addresses with this score or higher</span>
+</span></span><span style=display:flex><span>INVITE_EVERY  <span style=color:#f92672>=</span> <span style=color:#ae81ff>3600</span>      <span style=color:#75715e># seconds between two invites for one address</span>
+</span></span><span style=display:flex><span>MAX_REMEMBER  <span style=color:#f92672>=</span> <span style=color:#ae81ff>100_000</span>   <span style=color:#75715e># upper limit for the memory used below</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>app <span style=color:#f92672>=</span> Flask(__name__)
+</span></span><span style=display:flex><span>app<span style=color:#f92672>.</span>config[<span style=color:#e6db74>&#34;MAX_CONTENT_LENGTH&#34;</span>] <span style=color:#f92672>=</span> <span style=color:#ae81ff>64</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>1024</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># nginx passes the address of the visitor in X-Forwarded-For. Without this</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># line every visitor would look like 127.0.0.1.</span>
+</span></span><span style=display:flex><span>app<span style=color:#f92672>.</span>wsgi_app <span style=color:#f92672>=</span> ProxyFix(app<span style=color:#f92672>.</span>wsgi_app, x_for<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>PAGE <span style=color:#f92672>=</span> <span style=color:#e6db74>&#34;&#34;&#34;&lt;!DOCTYPE html&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;html lang=&#34;en&#34;&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;head&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;meta charset=&#34;UTF-8&#34;&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;meta name=&#34;viewport&#34; content=&#34;width=device-width, initial-scale=1&#34;&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;title&gt;Create an account&lt;/title&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;script src=&#34;https://js.hcaptcha.com/1/api.js&#34; async defer&gt;&lt;/script&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;style&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    body { font-family: sans-serif; display: flex; align-items: center;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>           justify-content: center; min-height: 100vh; margin: 0;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>           background: #f5f5f5; color: #1a1a1a; }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    .box { background: white; padding: 2rem; border-radius: 12px;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>           box-shadow: 0 2px 16px rgba(0,0,0,.12); text-align: center; }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    .error { color: #c0392b; font-weight: bold; }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    button { margin-top: 1rem; padding: .65rem 1.6rem; font-size: 1rem;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>             background: #0070f3; color: white; border: 0;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>             border-radius: 6px; cursor: pointer; }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;/style&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;/head&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;body&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;div class=&#34;box&#34;&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    &lt;h1&gt;Please verify you are human&lt;/h1&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    {</span><span style=color:#e6db74>% i</span><span style=color:#e6db74>f error %}&lt;p class=&#34;error&#34;&gt;{{ error }}&lt;/p&gt;{</span><span style=color:#e6db74>% e</span><span style=color:#e6db74>ndif %}
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    &lt;form method=&#34;POST&#34; action=&#34;/join&#34;&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>      &lt;div class=&#34;h-captcha&#34; data-sitekey=&#34;{{ site_key }}&#34;&gt;&lt;/div&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>      &lt;button type=&#34;submit&#34;&gt;Continue&lt;/button&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    &lt;/form&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  &lt;/div&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;/body&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&lt;/html&gt;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>_last_invite <span style=color:#f92672>=</span> {}
+</span></span><span style=display:flex><span>_lock <span style=color:#f92672>=</span> threading<span style=color:#f92672>.</span>Lock()
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>visitor_key</span>(address):
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;&#34;&#34;One key per visitor. IPv6 users get a whole /64 network, so count that.&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>    ip <span style=color:#f92672>=</span> ipaddress<span style=color:#f92672>.</span>ip_address(address)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> ip<span style=color:#f92672>.</span>version <span style=color:#f92672>==</span> <span style=color:#ae81ff>6</span>:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> str(ipaddress<span style=color:#f92672>.</span>ip_network((ip, <span style=color:#ae81ff>64</span>), strict<span style=color:#f92672>=</span><span style=color:#66d9ef>False</span>))
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> str(ip)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>claim</span>(key):
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;&#34;&#34;Reserve the invite for this hour. False if it is already used.&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>    now <span style=color:#f92672>=</span> time<span style=color:#f92672>.</span>monotonic()
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>with</span> _lock:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>for</span> old <span style=color:#f92672>in</span> [k <span style=color:#66d9ef>for</span> k, t <span style=color:#f92672>in</span> _last_invite<span style=color:#f92672>.</span>items() <span style=color:#66d9ef>if</span> now <span style=color:#f92672>-</span> t <span style=color:#f92672>&gt;=</span> INVITE_EVERY]:
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>del</span> _last_invite[old]
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>if</span> key <span style=color:#f92672>in</span> _last_invite <span style=color:#f92672>or</span> len(_last_invite) <span style=color:#f92672>&gt;=</span> MAX_REMEMBER:
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span>        _last_invite[key] <span style=color:#f92672>=</span> now
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>True</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>release</span>(key):
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;&#34;&#34;Give the reservation back when no invite was created.&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>with</span> _lock:
+</span></span><span style=display:flex><span>        _last_invite<span style=color:#f92672>.</span>pop(key, <span style=color:#66d9ef>None</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>captcha_ok</span>(answer):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>try</span>:
+</span></span><span style=display:flex><span>        resp <span style=color:#f92672>=</span> requests<span style=color:#f92672>.</span>post(
+</span></span><span style=display:flex><span>            <span style=color:#e6db74>&#34;https://api.hcaptcha.com/siteverify&#34;</span>,
+</span></span><span style=display:flex><span>            data<span style=color:#f92672>=</span>{<span style=color:#e6db74>&#34;secret&#34;</span>: SECRET_KEY, <span style=color:#e6db74>&#34;response&#34;</span>: answer, <span style=color:#e6db74>&#34;sitekey&#34;</span>: SITE_KEY},
+</span></span><span style=display:flex><span>            timeout<span style=color:#f92672>=</span><span style=color:#ae81ff>5</span>)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> resp<span style=color:#f92672>.</span>json()<span style=color:#f92672>.</span>get(<span style=color:#e6db74>&#34;success&#34;</span>) <span style=color:#f92672>is</span> <span style=color:#66d9ef>True</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>except</span> (requests<span style=color:#f92672>.</span>RequestException, <span style=color:#a6e22e>ValueError</span>):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>bad_reputation</span>(address):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>not</span> ABUSEIPDB_KEY:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>try</span>:
+</span></span><span style=display:flex><span>        resp <span style=color:#f92672>=</span> requests<span style=color:#f92672>.</span>get(
+</span></span><span style=display:flex><span>            <span style=color:#e6db74>&#34;https://api.abuseipdb.com/api/v2/check&#34;</span>,
+</span></span><span style=display:flex><span>            headers<span style=color:#f92672>=</span>{<span style=color:#e6db74>&#34;Key&#34;</span>: ABUSEIPDB_KEY, <span style=color:#e6db74>&#34;Accept&#34;</span>: <span style=color:#e6db74>&#34;application/json&#34;</span>},
+</span></span><span style=display:flex><span>            params<span style=color:#f92672>=</span>{<span style=color:#e6db74>&#34;ipAddress&#34;</span>: address, <span style=color:#e6db74>&#34;maxAgeInDays&#34;</span>: <span style=color:#ae81ff>90</span>},
+</span></span><span style=display:flex><span>            timeout<span style=color:#f92672>=</span><span style=color:#ae81ff>5</span>)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> resp<span style=color:#f92672>.</span>json()[<span style=color:#e6db74>&#34;data&#34;</span>][<span style=color:#e6db74>&#34;abuseConfidenceScore&#34;</span>] <span style=color:#f92672>&gt;=</span> ABUSE_SCORE
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>except</span> (requests<span style=color:#f92672>.</span>RequestException, <span style=color:#a6e22e>ValueError</span>, <span style=color:#a6e22e>KeyError</span>, <span style=color:#a6e22e>TypeError</span>):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>False</span>      <span style=color:#75715e># the service is down: do not punish real people</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>new_invite</span>():
+</span></span><span style=display:flex><span>    resp <span style=color:#f92672>=</span> requests<span style=color:#f92672>.</span>post(<span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>{</span>EJABBERD_API<span style=color:#e6db74>}</span><span style=color:#e6db74>/generate_invite&#34;</span>,
+</span></span><span style=display:flex><span>                         json<span style=color:#f92672>=</span>{<span style=color:#e6db74>&#34;host&#34;</span>: XMPP_HOST}, timeout<span style=color:#f92672>=</span><span style=color:#ae81ff>5</span>)
+</span></span><span style=display:flex><span>    resp<span style=color:#f92672>.</span>raise_for_status()
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> resp<span style=color:#f92672>.</span>json()[<span style=color:#e6db74>&#34;landing_page&#34;</span>]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>page</span>(error<span style=color:#f92672>=</span><span style=color:#66d9ef>None</span>, status<span style=color:#f92672>=</span><span style=color:#ae81ff>200</span>):
+</span></span><span style=display:flex><span>    html <span style=color:#f92672>=</span> render_template_string(PAGE, site_key<span style=color:#f92672>=</span>SITE_KEY, error<span style=color:#f92672>=</span>error)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> html, status, {<span style=color:#e6db74>&#34;Cache-Control&#34;</span>: <span style=color:#e6db74>&#34;no-store&#34;</span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.get</span>(<span style=color:#e6db74>&#34;/join&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>show</span>():
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> page()
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.post</span>(<span style=color:#e6db74>&#34;/join&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>join</span>():
+</span></span><span style=display:flex><span>    answer <span style=color:#f92672>=</span> request<span style=color:#f92672>.</span>form<span style=color:#f92672>.</span>get(<span style=color:#e6db74>&#34;h-captcha-response&#34;</span>, <span style=color:#e6db74>&#34;&#34;</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>not</span> answer:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> page(<span style=color:#e6db74>&#34;Please complete the captcha.&#34;</span>, <span style=color:#ae81ff>400</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>not</span> captcha_ok(answer):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> page(<span style=color:#e6db74>&#34;Verification failed. Please try again.&#34;</span>, <span style=color:#ae81ff>400</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    key <span style=color:#f92672>=</span> visitor_key(request<span style=color:#f92672>.</span>remote_addr)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>not</span> claim(key):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> page(<span style=color:#e6db74>&#34;You already got an invite. Please try again in an hour.&#34;</span>, <span style=color:#ae81ff>429</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> bad_reputation(request<span style=color:#f92672>.</span>remote_addr):
+</span></span><span style=display:flex><span>        release(key)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> page(<span style=color:#e6db74>&#34;Registration is not available from your network.&#34;</span>, <span style=color:#ae81ff>403</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>try</span>:
+</span></span><span style=display:flex><span>        landing_page <span style=color:#f92672>=</span> new_invite()
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>except</span> (requests<span style=color:#f92672>.</span>RequestException, <span style=color:#a6e22e>ValueError</span>, <span style=color:#a6e22e>KeyError</span>, <span style=color:#a6e22e>TypeError</span>):
+</span></span><span style=display:flex><span>        release(key)
+</span></span><span style=display:flex><span>        app<span style=color:#f92672>.</span>logger<span style=color:#f92672>.</span>exception(<span style=color:#e6db74>&#34;could not create an invite&#34;</span>)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> page(<span style=color:#e6db74>&#34;Could not create an invite. Please try again later.&#34;</span>, <span style=color:#ae81ff>503</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> redirect(landing_page)
+</span></span></code></pre></div><h3 id=store-the-keys>Store the keys</h3><p>The keys go into a separate file that only root can read:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/hcaptcha-gate.env
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#a6e22e>HCAPTCHA_SITE_KEY</span><span style=color:#f92672>=</span><span style=color:#e6db74>your_hcaptcha_site_key</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>HCAPTCHA_SECRET_KEY</span><span style=color:#f92672>=</span><span style=color:#e6db74>your_hcaptcha_secret_key</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>XMPP_HOST</span><span style=color:#f92672>=</span><span style=color:#e6db74>domain.tld</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Optional</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ABUSEIPDB_API_KEY</span><span style=color:#f92672>=</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chmod <span style=color:#ae81ff>600</span> /etc/hcaptcha-gate.env
+</span></span></code></pre></div><h3 id=create-the-systemd-service>Create the systemd service</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>vim /etc/systemd/system/hcaptcha-gate.service
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#66d9ef>[Unit]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Description</span><span style=color:#f92672>=</span><span style=color:#e6db74>hCaptcha gate for ejabberd invites</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>After</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target ejabberd.service</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Wants</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Service]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>DynamicUser</span><span style=color:#f92672>=</span><span style=color:#e6db74>yes</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>EnvironmentFile</span><span style=color:#f92672>=</span><span style=color:#e6db74>/etc/hcaptcha-gate.env</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WorkingDirectory</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/hcaptcha-gate</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># One worker, because the one-invite-per-hour list lives in its memory</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ExecStart</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/hcaptcha-gate/venv/bin/gunicorn --workers 1 --threads 8 --bind 127.0.0.1:5555 app:app</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Restart</span><span style=color:#f92672>=</span><span style=color:#e6db74>on-failure</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>RestartSec</span><span style=color:#f92672>=</span><span style=color:#e6db74>5</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>NoNewPrivileges</span><span style=color:#f92672>=</span><span style=color:#e6db74>yes</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectSystem</span><span style=color:#f92672>=</span><span style=color:#e6db74>strict</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectHome</span><span style=color:#f92672>=</span><span style=color:#e6db74>yes</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>PrivateTmp</span><span style=color:#f92672>=</span><span style=color:#e6db74>yes</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Install]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WantedBy</span><span style=color:#f92672>=</span><span style=color:#e6db74>multi-user.target</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>systemctl daemon-reload
+</span></span><span style=display:flex><span>systemctl enable --now hcaptcha-gate
+</span></span><span style=display:flex><span>systemctl status hcaptcha-gate
+</span></span></code></pre></div><hr><h2 id=part-8-crowdsec>Part 8: CrowdSec</h2><p>CrowdSec is a modern intrusion prevention system that detects attacks in your logs and blocks attackers automatically. It also shares data about attacks (such as the attacking IP address) with a community feed, so you benefit from blocks other servers have already discovered.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl -s https://install.crowdsec.net | bash
+</span></span><span style=display:flex><span>apt install -y crowdsec crowdsec-firewall-bouncer-iptables
+</span></span><span style=display:flex><span>systemctl enable crowdsec
+</span></span><span style=display:flex><span>systemctl start crowdsec
+</span></span></code></pre></div><p>Check what it has blocked:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>cscli decisions list
+</span></span></code></pre></div><p>The first command adds the CrowdSec package repository. Read the script before you run it, as with any script from the internet. During the installation CrowdSec looks for services it knows, such as SSH and nginx, and turns on the rules for them. <code>cscli collections list</code> shows which ones. It works alongside fail2ban.</p><hr><h2 id=part-9-testing-everything>Part 9: Testing Everything</h2><h3 id=verify-erlang-is-locked-down>Verify Erlang is locked down</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ss -tlnp | grep -E <span style=color:#e6db74>&#34;4369|5210&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Expect: 127.0.0.1:5210 only. No 4369 at all.</span>
+</span></span></code></pre></div><h3 id=test-the-ejabberd-api>Test the ejabberd API</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl -s -X POST http://127.0.0.1:5281/api/generate_invite <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -H <span style=color:#e6db74>&#34;Content-Type: application/json&#34;</span> <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -d <span style=color:#e6db74>&#39;{&#34;host&#34;: &#34;domain.tld&#34;}&#39;</span>
+</span></span></code></pre></div><p>The answer contains an <code>invite_uri</code> and a <code>landing_page</code>. Every other API command must be refused:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl -s -X POST http://127.0.0.1:5281/api/registered_users <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>  -H <span style=color:#e6db74>&#34;Content-Type: application/json&#34;</span> -d <span style=color:#e6db74>&#39;{&#34;host&#34;: &#34;domain.tld&#34;}&#39;</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Expect an error, not a list of users</span>
+</span></span></code></pre></div><h3 id=test-the-admin-panel>Test the admin panel</h3><p>Open <code>https://domain.tld/admin/</code> from your trusted IP and log in with <code>admin@domain.tld</code>. From any other IP you should get 403.</p><h3 id=test-the-full-registration-flow>Test the full registration flow</h3><p>Open <code>https://domain.tld/join</code> in a browser. You should see the captcha. After solving it you land on a page like <code>https://domain.tld/invites/TOKEN</code> with a list of apps, a QR code for your phone, and a link to register in the browser.</p><h3 id=test-file-uploads>Test file uploads</h3><p>Send a file in your XMPP client. In an encrypted chat the address looks like this, with no port:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>aesgcm://domain.tld/upload/hash/filename.ext#encryptionkey
+</span></span></code></pre></div><h3 id=test-the-connections-from-outside>Test the connections from outside</h3><p>Enter your domain at <a href=https://connect.xmpp.net>https://connect.xmpp.net</a>. It shows whether clients and other servers can connect to yours and whether the certificates are right.</p><h3 id=check-federation>Check federation</h3><p>Add a contact from another server, send a message, and look at the number of connections to other servers:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl outgoing_s2s_number
+</span></span><span style=display:flex><span>ejabberdctl incoming_s2s_number
+</span></span></code></pre></div><hr><h2 id=part-10-ongoing-maintenance>Part 10: Ongoing Maintenance</h2><h3 id=view-live-logs>View live logs</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>tail -f /opt/ejabberd/logs/ejabberd.log
+</span></span><span style=display:flex><span>journalctl -fu hcaptcha-gate
+</span></span><span style=display:flex><span>tail -f /var/log/nginx/error.log
+</span></span></code></pre></div><h3 id=list-registered-users>List registered users</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl registered_users domain.tld
+</span></span></code></pre></div><h3 id=delete-a-user>Delete a user</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl unregister username domain.tld
+</span></span></code></pre></div><h3 id=ban-a-user>Ban a user</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl ban_account username domain.tld <span style=color:#e6db74>&#34;Reason for ban&#34;</span>
+</span></span></code></pre></div><h3 id=check-connected-users>Check connected users</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl connected_users
+</span></span></code></pre></div><h3 id=reload-ejabberd-config-without-restart>Reload ejabberd config without restart</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ejabberdctl reload_config
+</span></span></code></pre></div><p>If you need a full restart, use <code>systemctl restart ejabberd</code>. After <code>ejabberdctl restart</code> the system thinks that ejabberd is still stopping, and the service hangs in that state for minutes.</p><h3 id=certificate-renewal>Certificate renewal</h3><p>acme.sh handles this automatically via a cron job it installs itself, and the <code>--reloadcmd</code> we set earlier passes the new certificate to nginx and ejabberd. Check that the job exists, when the next renewal is due, and which certificate the server really uses:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>crontab -l | grep acme
+</span></span><span style=display:flex><span>acme.sh --list
+</span></span><span style=display:flex><span>openssl s_client -connect domain.tld:5223 -servername domain.tld &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -enddate
+</span></span></code></pre></div><h3 id=periodic-security-checks>Periodic security checks</h3><p>Every few months, run through these quickly:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Pending security updates</span>
+</span></span><span style=display:flex><span>apt list --upgradable 2&gt;/dev/null | grep -i security
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Anything unexpected listening on public interfaces</span>
+</span></span><span style=display:flex><span>ss -tlnp | grep -v <span style=color:#e6db74>&#34;127.0.0.1\|::1&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Users with login shells</span>
+</span></span><span style=display:flex><span>grep -v <span style=color:#e6db74>&#34;nologin\|false&#34;</span> /etc/passwd
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Sudo group members</span>
+</span></span><span style=display:flex><span>getent group sudo
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Files with no valid owner</span>
+</span></span><span style=display:flex><span>find / -xdev -nouser 2&gt;/dev/null
+</span></span></code></pre></div><hr><h2 id=port-reference>Port Reference</h2><p>Here is a summary of every port the server uses and what it is for. This is useful for auditing your firewall rules.</p><table><thead><tr><th>Port</th><th>Protocol</th><th>Purpose</th><th>Accessible from</th></tr></thead><tbody><tr><td>2222</td><td>TCP</td><td>SSH admin access</td><td>Your trusted IP only</td></tr><tr><td>80</td><td>TCP</td><td>HTTP to HTTPS redirect</td><td>Everyone</td></tr><tr><td>443</td><td>TCP</td><td>nginx (all web traffic)</td><td>Everyone</td></tr><tr><td>5222</td><td>TCP</td><td>XMPP client connections (STARTTLS)</td><td>Everyone</td></tr><tr><td>5223</td><td>TCP</td><td>XMPP client connections (Direct TLS)</td><td>Everyone</td></tr><tr><td>5269</td><td>TCP</td><td>XMPP federation inbound (STARTTLS)</td><td>Everyone</td></tr><tr><td>5270</td><td>TCP</td><td>XMPP federation inbound (Direct TLS)</td><td>Everyone</td></tr><tr><td>3478</td><td>UDP</td><td>STUN/TURN</td><td>Everyone</td></tr><tr><td>5349</td><td>TCP</td><td>STUN/TURN over TLS</td><td>Everyone</td></tr><tr><td>49152-65535</td><td>UDP</td><td>TURN relay ports</td><td>Everyone</td></tr><tr><td>7777</td><td>TCP</td><td>Direct file transfers (mod_proxy65)</td><td>Everyone</td></tr><tr><td>8444</td><td>TCP</td><td>ejabberd web services (upload, invites, admin, WebSocket)</td><td>Localhost only (nginx proxies them)</td></tr><tr><td>5281</td><td>TCP</td><td>ejabberd API for the hCaptcha gate</td><td>Localhost only</td></tr><tr><td>5555</td><td>TCP</td><td>hCaptcha gate</td><td>Localhost only (nginx proxies it)</td></tr><tr><td>5432</td><td>TCP</td><td>PostgreSQL</td><td>Localhost only</td></tr><tr><td>5210</td><td>TCP</td><td>Erlang distribution (fixed port)</td><td>Localhost only</td></tr></tbody></table><hr><h2 id=how-the-bot-protection-works>How the Bot Protection Works</h2><p>Every time someone submits the form at <code>https://domain.tld/join</code>, the following checks happen in order:</p><ol><li><p><strong>hCaptcha</strong> - the answer is verified with hCaptcha's servers. Submissions without a valid answer are rejected.</p></li><li><p><strong>One invite per hour</strong> - if this address (or, with IPv6, this /64 network) already received an invite in the last hour, the request is rejected.</p></li><li><p><strong>AbuseIPDB (optional)</strong> - if you set an API key, the address is checked there, and registration is denied at a score of 50 or higher.</p></li><li><p><strong>Invite</strong> - only then does the gate ask ejabberd for a random, single-use invite link that is valid for two hours.</p></li></ol><p>On top of this, ejabberd creates only one account per address every 10 minutes, nginx limits these pages to 20 requests per minute per address, and CrowdSec watches the logs for attack patterns.</p><p>Open registration from inside the apps is closed. If somebody tries it, the server answers with a link to the <code>/join</code> page.</p><p>No captcha stops every bot, and people can solve one by hand and then send spam. Keep <code>registration_watchers</code> on, so you see every new account.</p><hr><h2 id=recommended-xmpp-clients>Recommended XMPP Clients</h2><p>Send new users to these clients. They all support OMEMO end-to-end encryption. The invite page of ejabberd shows a list of apps too, and a form in the browser for apps that cannot open invite links.</p><ul><li><strong>Android</strong>: Conversations (<a href=https://conversations.im>https://conversations.im</a>)</li><li><strong>iOS</strong>: Siskin IM or Monal</li><li><strong>Desktop</strong>: Gajim (Linux/Windows), Dino (Linux) or Beagle IM (macOS)</li></ul><hr><p>That is the complete setup: a hardened server, invite-only registration, and a clean flow that works with modern XMPP clients. The whole thing runs comfortably on a small VPS and requires very little ongoing maintenance once it is up and running.</p><hr><p><em>The commands and configuration files in this guide were tested in December 2026 with ejabberd 26.12 on new Debian 12, Debian 13 and Ubuntu 24.04 servers.</em></p></div><div class=post-footer-line><span class=post-footer-brand><svg width="18" height="18" viewBox="0 0 1198 1200" fill="none" aria-hidden="true"><path d="M6e2 90C6e2 40.2944 559.483-.691048 510.335 6.73717 423.523 19.8582 340.267 51.9344 266.658 101.118 167.988 167.047 91.0849 260.754 45.6723 370.39.259702 480.026-11.6223 600.666 11.5288 717.054 34.68 833.443 91.8244 940.353 175.736 1024.26 259.647 1108.18 366.557 1165.32 482.946 1188.47 599.334 1211.62 719.974 1199.74 829.61 1154.33 939.246 1108.92 1032.95 1032.01 1098.88 933.342 1148.07 859.733 1180.14 776.477 1193.26 689.665 1200.69 640.517 1159.71 6e2 1110 6e2H990c-49.706.0-88.71 41.172-103.399 88.657C878.09 716.171 865.615 742.464 849.441 766.671 816.476 816.006 769.623 854.458 714.805 877.164c-54.818 22.706-115.138 28.647-173.332 17.072-58.194-11.576-111.649-40.148-153.605-82.104C345.912 770.176 317.34 716.721 305.764 658.527 294.189 600.333 300.13 540.013 322.836 485.195c22.706-54.818 61.158-101.671 110.493-134.636 24.207-16.174 50.5-28.649 78.014-37.16C558.828 298.71 6e2 259.706 6e2 210V90z" fill="var(--accent)"/><circle cx="900" cy="300" r="150" fill="var(--accent)"/></svg>
+Chatrix.One
+</span><time datetime=2026-12-24>Dec 24, 2026</time></div><section class=post-related><h2 class=post-related-title>More to read</h2><div class=post-related-grid><a href=/en/posts/chatrix-one-android/ class=post-related-card><div class=post-related-date>22/12/2026</div><div class=post-related-name>Chatrix.One for Android: What's Different</div><div class=post-related-excerpt>A tour of the Chatrix.One app for Android: quick gestures, reactions, voice …</div></a><a href=/en/posts/xmpp-group-chats/ class=post-related-card><div class=post-related-date>17/12/2026</div><div class=post-related-name>How to Create a Group Chat in Conversations</div><div class=post-related-excerpt>Make a private, encrypted group for family or friends in a few taps, add people, …</div></a><a href=/en/posts/xmpp-unkillable-protocol/ class=post-related-card><div class=post-related-date>12/06/2026</div><div class=post-related-name>XMPP: The Unkillable Protocol That Refuses to Sell Out</div><div class=post-related-excerpt>A detailed technical look at XMPP: how the protocol works, its XML streams, …</div></a></div></section><nav class=post-nav aria-label="Post navigation"><div class=post-nav-inner><a href=/en/posts/chatrix-one-android/ class="post-nav-item post-nav-prev"><span class=post-nav-label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+Older
+</span><span class=post-nav-title>Chatrix.One for Android: What's Different</span>
+</a><a href=/en/posts/xmpp-communication/ class="post-nav-item post-nav-next"><span class=post-nav-label>Newer
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+</span><span class=post-nav-title>XMPP - Communicate Freely!</span></a></div></nav></div></article></main><footer class=site-footer><div class=footer-inner><div class=footer-cols><div class="footer-col footer-col-brand"><a href=https://chatrix.one class=brand><span class=brand-mark aria-hidden=true><svg width="32" height="35" viewBox="0 0 1198 1200" fill="none"><path d="M6e2 90C6e2 40.2944 559.483-.691048 510.335 6.73717 423.523 19.8582 340.267 51.9344 266.658 101.118 167.988 167.047 91.0849 260.754 45.6723 370.39.259702 480.026-11.6223 600.666 11.5288 717.054 34.68 833.443 91.8244 940.353 175.736 1024.26 259.647 1108.18 366.557 1165.32 482.946 1188.47 599.334 1211.62 719.974 1199.74 829.61 1154.33 939.246 1108.92 1032.95 1032.01 1098.88 933.342 1148.07 859.733 1180.14 776.477 1193.26 689.665 1200.69 640.517 1159.71 6e2 1110 6e2H990c-49.706.0-88.71 41.172-103.399 88.657C878.09 716.171 865.615 742.464 849.441 766.671 816.476 816.006 769.623 854.458 714.805 877.164c-54.818 22.706-115.138 28.647-173.332 17.072-58.194-11.576-111.649-40.148-153.605-82.104C345.912 770.176 317.34 716.721 305.764 658.527 294.189 600.333 300.13 540.013 322.836 485.195c22.706-54.818 61.158-101.671 110.493-134.636 24.207-16.174 50.5-28.649 78.014-37.16C558.828 298.71 6e2 259.706 6e2 210V90z" fill="var(--accent)"/><circle cx="900" cy="300" r="150" fill="var(--accent)"/></svg>
+</span><span class=brand-wordmark>chatrix<span class=brand-dot>.</span>one</span></a><p class=footer-tagline>A free, decentralized, privacy-friendly XMPP service. Made with <svg style="display:inline;vertical-align:middle;margin:0 2px;position:relative;top:-1px" width="13" height="13" viewBox="0 0 24 24" fill="#00c896" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5.0 00-7.78.0L12 5.67l-1.06-1.06a5.5 5.5.0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5.0 000-7.78z"/></svg> in Sofia. Hosted in Switzerland.</p><div class=footer-badges><span class=footer-badge>DNSSEC · A</span>
+<span class=footer-badge>CRYPT · A+</span>
+<span class=footer-badge>XMPP · A</span>
+<span class=footer-badge>100% COMPLIANT</span></div></div><div class=footer-col><div class=footer-heading>LINKS</div><ul class=footer-links-list><li><a href=https://chatrix.one>Main site</a></li><li><a href=https://docs.chatrix.one/en target=_blank rel="noopener noreferrer">Documentation</a></li><li><a href=https://docs.chatrix.one/en/status/ target=_blank rel="noopener noreferrer">Status</a></li></ul></div><div class=footer-col><div class=footer-heading>CONTACT</div><ul class=contact-list><li class=contact-item><span class="contact-icon xmpp-icon" aria-hidden=true><img class=xmpp-icon-dark src=/images/xmpp-dark.png alt width=14 height=14>
+<img class=xmpp-icon-light src=/images/xmpp-light.png alt width=14 height=14>
+</span><a href=xmpp:admin@chatrix.one>admin@chatrix.one</a></li><li class=contact-item><svg class="contact-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1.0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1.0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+<a href=mailto:admin@chatrix.one>admin@chatrix.one</a></li><li class=contact-item><svg class="contact-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482.0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943.0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647.0.0.84-.269 2.75 1.025A9.578 9.578.0 0112 6.836a9.59 9.59.0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683.0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852.0 1.336-.012 2.415-.012 2.744.0.267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+<a href=https://github.com/ChatrixOne target=_blank rel="noopener noreferrer">GitHub</a></li></ul></div></div><div class=footer-bottom><span>&copy; 2018&ndash;2026 Chatrix.One &#183;
+Made with
+<svg class="footer-heart" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5.0 00-7.78.0L12 5.67l-1.06-1.06a5.5 5.5.0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5.0 000-7.78z"/></svg>
+in
+<a href=https://en.wikipedia.org/wiki/Sofia class=footer-city target=_blank rel="noopener noreferrer">Sofia</a>.</span><div class=xmr-donate-wrap><span class=xmr-donate-trigger id=xmrTrigger tabindex=0 role=button aria-label="Donate with Monero">Donate with Monero</span><div class=xmr-donate-popup id=xmrPopup aria-hidden=true><div class=xmr-popup-inner><div class=xmr-popup-top-line></div><div class=xmr-qr-wrap><img src=/images/xmr-qr.png alt="Monero QR code" width=180 height=180 loading=lazy></div><div class=xmr-popup-label>Monero (XMR)</div><div class=xmr-popup-note>Anonymous. No fees. No third party.</div><div class=xmr-address-wrap><code class=xmr-address id=xmrAddress>49r9YTbTKNP1ekK8EffAhvVCxEGo9dZqDYtGccGLS1GZNYsK1Wy2AQxB7k1gGhRNuHTTsAf9A8gWYej9ConhkteA72fSmJD</code>
+<button type=button class=xmr-copy-btn id=xmrCopy aria-label="Copy address">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+<span id=xmrCopyLabel>Copy</span></button></div></div><div class=xmr-popup-arrow></div></div></div><span style="font-family:ibm plex mono,monospace;font-size:13px">v2.0 &#183; 2026 &#183;
+Updated:
+Dec 24, 2026</span></div></div></footer><script src=/js/blog.js></script><script src=/js/mermaid.min.js></script><script>mermaid.initialize({startOnLoad:!0,theme:"default"})</script></body></html>
