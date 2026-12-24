@@ -2,14 +2,14 @@
 title: "XMPP: The Unkillable Protocol That Refuses to Sell Out"
 date: 2026-06-12
 draft: false
-tags: ["XMPP", "Networking", "Privacy", "Open Source"]
+tags: ["xmpp", "Networking", "privacy", "Open Source"]
 image: "/images/posts/xmpp-unkillable-protocol/xmpp-network-header.jpg"
-description: "A technical deep dive into XMPP: how the protocol works, its XML streams, stanzas, federation model, encryption, and why it has survived for 25+ years."
+description: "A detailed technical look at XMPP: how the protocol works, its XML streams, stanzas, federation model, encryption, and why it has survived for 25+ years."
 ---
 
 You have probably never heard of XMPP, yet there is a good chance you have indirectly encountered it. Google Talk was built on it. WhatsApp's early infrastructure ran on ejabberd, one of the most widely deployed XMPP servers. Cisco, Nokia, and dozens of enterprise vendors shipped products built entirely on XMPP internals. Countless chat systems, collaboration platforms, and real-time communication tools borrowed directly from its architecture over the last two decades.
 
-> **Note:** This article is a technical deep dive into how XMPP works at the protocol level. If you are looking for a lighter introduction without the XML and RFCs, there is a [non-technical version here](https://blog.chatrix.one/en/posts/xmpp-communication/) that covers the same topic in plain language.
+> **Note:** This article is a detailed technical look at how XMPP works at the protocol level. If you are looking for a lighter introduction without the XML and RFCs, there is a [non-technical version here](https://blog.chatrix.one/en/posts/xmpp-communication/) that covers the same topic in plain language.
 
 Today, messaging is dominated by walled gardens. A WhatsApp user cannot directly message someone on Signal. A Signal user cannot chat with an iMessage user. A Telegram user lives inside Telegram's ecosystem. Every platform exists as its own island, complete with its own accounts, clients, and rules. Most people accept this arrangement because the applications are polished, convenient, and familiar.
 

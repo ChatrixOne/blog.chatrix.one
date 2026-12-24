@@ -3,7 +3,7 @@ title:        "Как да защитите XMPP сървър: Практиче�
 date:         2026-05-19
 draft:        false
 tags:         ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
-categories:   ["Guides"]
+categories:   ["guides"]
 description:  "Практическо ръководство за защита на self-hosted XMPP сървър, включващо OS hardening, firewall правила, TLS конфигурация, настройки на ejabberd и защита на PostgreSQL."
 image:        "/images/posts/xmpp-server-hardening/xmpp-server-hardening.jpg"
 ---

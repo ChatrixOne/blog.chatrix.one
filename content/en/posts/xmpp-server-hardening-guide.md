@@ -3,7 +3,7 @@ title:          "How to Harden an XMPP Server: A Practical Step-by-Step Guide"
 date:           2026-05-19
 draft:          false
 tags:           ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
-categories:     ["Guides"]
+categories:     ["guides"]
 description:   "A practical guide to securing a self-hosted XMPP server, covering OS hardening, firewall rules, TLS configuration, ejabberd settings, and PostgreSQL security."
 image:        "/images/posts/xmpp-server-hardening/xmpp-server-hardening.jpg"
 

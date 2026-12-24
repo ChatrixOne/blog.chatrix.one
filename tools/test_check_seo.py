@@ -53,6 +53,13 @@ class CheckSeo(unittest.TestCase):
         self.assertEqual(c.check_sitemap(sitemap("bg")), [])
         self.assertTrue(c.check_sitemap(sitemap("en-us")))
 
+    def test_one_spelling_per_tag(self):
+        inline = '---\ntags: ["xmpp", "chat"]\n---\n'
+        block = '---\ntags:\n  - {}\n---\n'
+        self.assertEqual(c.check_terms([inline, block.format("xmpp")]), [])
+        self.assertEqual(len(c.check_terms([inline, block.format("XMPP")])), 1)
+        self.assertEqual(len(c.check_terms([inline, inline.replace("chat", "Chat")])), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

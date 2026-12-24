@@ -4,7 +4,8 @@
     hugo --minify && python3 -I tools/check_seo.py [public]
 
 Found once, checked always: Bulgarian pages marked en-us in the sitemap,
-an English description on the Bulgarian home page, posts without preview tags.
+an English description on the Bulgarian home page, posts without preview tags,
+tags written both XMPP and xmpp (the tag page then changes address at random).
 """
 import json
 import re
@@ -14,6 +15,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 BASE = "https://blog.chatrix.one/"
+CONTENT = Path(__file__).resolve().parent.parent / "content"
 LANGS = {"bg": "", "en": "en/"}  # language -> folder of its pages
 SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 XHTML = "{http://www.w3.org/1999/xhtml}"
@@ -106,9 +108,25 @@ def check_sitemap(xml):
     return bad
 
 
+def check_terms(posts):
+    """Tags and categories of one language that differ only in letter case."""
+    spellings = {}
+    for text in posts:
+        front = text.split("---", 2)[1] if text.startswith("---") else ""
+        for key, block in re.findall(r"^(tags|categories):(.*(?:\n\s*-.*)*)", front, re.M):
+            for quoted, plain in re.findall(r'"([^"]+)"|-[ \t]+([^"\n]+)', block):
+                term = (quoted or plain).strip()
+                spellings.setdefault((key, term.lower()), set()).add(term)
+    return [f"{key} written in several ways: {', '.join(sorted(terms))}"
+            for (key, _), terms in spellings.items() if len(terms) > 1]
+
+
 def main(root):
     problems, posts = [], 0
     for lang, folder in LANGS.items():
+        sources = sorted((CONTENT / lang / "posts").glob("*.md"))
+        problems += [(f"content/{lang}", b)
+                     for b in check_terms(p.read_text("utf-8") for p in sources)]
         sitemap = root / lang / "sitemap.xml"
         problems += [(str(sitemap), b) for b in check_sitemap(sitemap.read_text("utf-8"))]
         home = root / folder / "index.html"
