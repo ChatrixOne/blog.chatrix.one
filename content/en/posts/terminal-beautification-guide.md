@@ -310,19 +310,21 @@ Back up your current config first:
 cp ~/.zshrc ~/.zshrc.bak
 ```
 
+If you already had a `.zshrc` before you installed Oh My Zsh, its installer has kept that file as `~/.zshrc.pre-oh-my-zsh`.
+
 Then replace it. Open `~/.zshrc` in your editor and paste the full config below. It is long, but every section is commented so you know what each part does.
 
 {{< code-file src="/files/terminal-glow.sh" lang="bash" heredoc="ZSHRC_EOF" >}}
 
 ### Configure the Prompt
 
-The easiest way is to run the built-in wizard:
+Load the new config first:
 
 ```bash
-p10k configure
+exec zsh
 ```
 
-It walks you through a series of visual choices and builds the config for you. Pick the options you like and it writes `~/.p10k.zsh` automatically.
+The built-in wizard starts by itself, because there is no prompt config yet. You can run it again at any time with `p10k configure`. It walks you through a series of visual choices and builds the config for you. Pick the options you like and it writes `~/.p10k.zsh` automatically.
 
 If you prefer a pre-made config that gives you a clean, minimal, two-line prompt with full git info, take the part between the two `P10K_EOF` lines of the install script below and save it as `~/.p10k.zsh`. The key things it sets up:
 
@@ -362,11 +364,11 @@ Here is what changes in your day-to-day work.
 | `ll` | Detailed file list with git status and relative timestamps |
 | `lt` | Tree view, two levels deep |
 | `gs` | Short git status |
-| `gl` | Pretty git log, last 20 commits with graph |
+| `gl` | Pretty git log, last 20 commits with graph (press `q` to close it) |
 | `catf some-file` | View file with syntax highlighting and line numbers |
 | `Ctrl+R` | Fuzzy search command history |
 | `Ctrl+T` | Fuzzy search files |
-| `reload` | Reload .zshrc after editing it |
+| `reload` | Start a fresh Zsh after you edit `.zshrc` |
 | `p10k configure` | Re-run the prompt wizard |
 | `ESC ESC` | Prepend sudo to current command |
 
@@ -396,7 +398,7 @@ If you don't want to go through all the server steps manually, here is the compl
 install script that does Step 5 in one go. [Download terminal-glow.sh](/files/terminal-glow.sh),
 upload it to your server and run it with `sudo bash terminal-glow.sh`. It keeps a
 backup of your old `.zshrc` and `.p10k.zsh`. I tested this version on clean
-Debian 13 and Ubuntu 24.04 in December 2026.
+Debian 12, Debian 13 and Ubuntu 24.04 in December 2026.
 
 **A word of caution though.** Never blindly paste scripts from the internet 
 into your terminal. Not this one, not any other. Take a few minutes to read 
