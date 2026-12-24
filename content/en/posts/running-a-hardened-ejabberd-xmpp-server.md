@@ -1,6 +1,6 @@
 ---
 title: "Running a Hardened ejabberd XMPP Server with Bot-Proof Registration"
-date: "2026-12-24"
+date: "2026-05-21"
 author: "Chatrix.One"
 tags: ["ejabberd", "xmpp", "self-hosting", "privacy", "linux", "nginx", "security", "hardening"]
 description: "A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha."
