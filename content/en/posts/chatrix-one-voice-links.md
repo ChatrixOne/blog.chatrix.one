@@ -34,7 +34,7 @@ The voice message is end-to-end encrypted, like your text messages. The first ti
     alt="Ivan's voice message shown as a sound wave, 12 seconds long, with the speed button set to 2x" >}}
 Every voice message shows its sound as a wave, so you can see at a glance how long it is and where the pauses are. Tap the play button to listen. While it plays, tap or drag along the wave to jump to another part.
 
-The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. The app remembers your choice for all voice messages. This way, it takes you less time to listen to a friend who talks slowly.
+The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. The app remembers your choice for all voice messages. This way, it takes you less time to listen to voice messages from a friend who talks slowly.
 {{< /feature >}}
 
 ---
