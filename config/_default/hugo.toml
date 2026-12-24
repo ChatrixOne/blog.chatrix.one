@@ -7,12 +7,21 @@ defaultContentLanguageInSubdir = false
 [languages]
   [languages.bg]
     label = "Български"
+    # Language code in sitemap.xml and RSS (hreflang); without it: en-us
+    locale       = "bg"
     weight       = 1
     contentDir   = "content/bg"
+    [languages.bg.params]
+      description = "Chatrix.One Блог — XMPP, Комуникация, Софтуер, Сигурност, Поверителност."
+      og_locale   = "bg_BG"
   [languages.en]
     label = "English"
+    locale       = "en"
     weight       = 2
     contentDir   = "content/en"
+    [languages.en.params]
+      description = "Chatrix.One Blog — XMPP, Communication, Software, Security, Privacy."
+      og_locale   = "en_US"
 
 [pagination]
   pagerSize = 6
@@ -26,8 +35,6 @@ defaultContentLanguageInSubdir = false
       disable = true
 
 [params]
-  description    = "Chatrix.One Blog — XMPP, Communication, Software, Security, Privacy."
-  description_bg = "Chatrix.One Блог — XMPP, Комуникация, Софтуер, Сигурност, Поверителност."
   author         = "Chatrix.One"
   github         = "https://github.com/ChatrixOne"
   mainsite       = "https://chatrix.one"

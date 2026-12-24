@@ -4,7 +4,7 @@
 
     <div class="blog-header">
       <h1 class="blog-page-title">{{ if eq .Site.Language.Lang "bg" }}Блог{{ else }}Blog{{ end }}</h1>
-      <p class="blog-page-sub">{{ if eq .Site.Language.Lang "bg" }}{{ .Site.Params.description_bg }}{{ else }}{{ .Site.Params.description }}{{ end }}</p>
+      <p class="blog-page-sub">{{ .Site.Params.description }}</p>
     </div>
 
     {{ $paginator := .Paginate (.Pages.ByWeight) }}

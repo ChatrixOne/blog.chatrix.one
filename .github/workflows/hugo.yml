@@ -29,6 +29,11 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      - name: Search engine check (whole site)
+        run: |
+          python3 -I tools/test_check_seo.py
+          python3 -I tools/check_seo.py public
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:

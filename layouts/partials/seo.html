@@ -1,0 +1,50 @@
+{{- /* Everything search engines and link previews read, in one place.
+       Home title and description: content/<lang>/_index.md. Checked after
+       every build by tools/check_seo.py. */ -}}
+{{- $title := .Title -}}
+{{- $desc := .Description | default .Site.Params.description -}}
+{{- $image := "" -}}
+{{- /* Link previews do not show SVG, so those posts get the logo as PNG */ -}}
+{{- with .Params.image -}}
+  {{- if not (strings.HasSuffix (lower .) ".svg") -}}
+    {{- $image = cond (strings.HasPrefix . "http") . (absURL (strings.TrimPrefix "/" .)) -}}
+  {{- end -}}
+{{- end -}}
+  <title>{{ $title }}{{ if not .IsHome }} | {{ .Site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ $desc }}">
+  <meta property="og:site_name" content="{{ .Site.Title }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:locale" content="{{ .Site.Params.og_locale }}">
+  <meta property="og:image" content="{{ $image | default (absURL "favicons/web-app-manifest-512x512.png") }}">
+  <meta name="twitter:card" content="{{ if $image }}summary_large_image{{ else }}summary{{ end }}">
+{{- /* Posts only: page 2, 3... of a list have the Permalink of page 1 */ -}}
+{{- if .IsPage }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{- if .IsTranslated }}
+  {{- range .AllTranslations }}
+  <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
+  {{- if eq .Language.Lang "en" }}
+  <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+  {{- end }}
+  {{- end }}
+  {{- end }}
+  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02" }}">
+  <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02" }}">
+  {{- $org := dict "@type" "Organization" "name" .Site.Params.author "url" .Site.Params.mainsite "logo" (absURL "favicons/web-app-manifest-512x512.png") }}
+  {{- $ld := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" $title
+    "description" $desc
+    "inLanguage" .Language.Lang
+    "url" .Permalink
+    "datePublished" (.Date.Format "2006-01-02")
+    "dateModified" (.Lastmod.Format "2006-01-02")
+    "author" $org
+    "publisher" $org }}
+  {{- with $image }}{{ $ld = merge $ld (dict "image" .) }}{{ end }}
+  <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- end }}
