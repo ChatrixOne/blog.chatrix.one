@@ -276,3 +276,7 @@ other = "Home"
 # ── POST FEATURE BLOCKS (shortcode feature) ──────────────────
 [feature_more]
 other = "Read more"
+
+# ── POSTS: the note about the welcome bot (shortcode welcome-bot) ──
+[welcome_bot]
+other = "**Answer the welcome bot.** Every new Chatrix.One account gets a short message from `welcome@chatrix.one` with one word in it. Reply with that word within 24 hours to unlock file sharing and group chats. Without an answer, the account is suspended and deleted 7 days later. The bot cannot read encrypted messages, so send this one reply unencrypted."

@@ -1,0 +1,16 @@
+{{- /* One picture inside {{< shots >}}. A missing file stops the build. */ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- if or (not $src) (not $alt) (not $caption) -}}
+  {{- errorf "shot: src, alt and caption are required (%s)" .Position -}}
+{{- end -}}
+{{- $file := printf "static%s" $src -}}
+{{- if not (fileExists $file) -}}
+  {{- errorf "shot: missing %s (%s)" $file .Position -}}
+{{- end -}}
+{{- $img := imageConfig $file -}}
+<figure class="shot">
+  <img src="{{ $src }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+  <figcaption>{{ $caption }}</figcaption>
+</figure>

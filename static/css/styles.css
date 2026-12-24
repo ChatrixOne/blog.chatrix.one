@@ -430,6 +430,21 @@ ul, ol { margin: 0; padding: 0; }
 .prose th { background: var(--bg-elev); color: var(--ink); font-weight: 600; }
 .prose img { max-width: 100%; border-radius: 10px; margin: 8px 0; }
 .android-frame-screen img { max-width: 100%; border-radius: 0; margin: 0; width: 100%; }
+/* Picture + description in one frame, so the description is not read as the next
+   paragraph. For the figure shortcode (no class) and for .shot; the feature
+   phones have their own class and no description. */
+.prose figure:not([class]), .prose .shot { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
+.prose figure:not([class]) { width: fit-content; max-width: 100%; margin: 28px auto 36px; }
+.prose figure:not([class]) img, .prose .shot img { display: block; margin: 0 auto; border-radius: 0; }
+.prose figcaption, .android-frame-caption { box-sizing: border-box; padding: 12px 20px; border-top: 3px solid var(--accent); text-align: center; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+/* width 0 + min-width 100%: a long description wraps and never widens the frame */
+.prose figure:not([class]) figcaption { width: 0; min-width: 100%; }
+.prose figcaption p { margin: 0; }
+/* A row of phone screenshots (shortcode shots) */
+.shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 28px 0 36px; }
+.prose .shot { flex: 0 1 220px; min-width: 140px; margin: 0; }
+.prose .shot img { width: 100%; height: auto; }
+.prose .shot figcaption { padding: 10px 12px; font-size: 14px; }
 .prose hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
 .prose sup { font-size: 11px; }
 .prose .footnotes { font-size: 13px; color: var(--ink-mute); border-top: 1px solid var(--line); padding-top: 20px; margin-top: 48px; }
@@ -759,12 +774,13 @@ ul, ol { margin: 0; padding: 0; }
   object-fit: cover;
   display: block;
 }
+/* text look: shared with figcaption, see "Picture + description in one frame" */
 .android-frame-caption {
-  text-align: center;
-  font-size: 14px;
-  color: var(--ink-mute);
-  line-height: 1.5;
-  max-width: 280px;
+  width: 320px;
+  max-width: 100%;
+  background: var(--bg-card);
+  border-radius: 0 0 12px 12px;
+  box-shadow: var(--shadow-sm);
 }
 .android-frame-step {
   display: inline-flex;

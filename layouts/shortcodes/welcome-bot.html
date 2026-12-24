@@ -1,0 +1,12 @@
+{{- /*
+  The "answer the welcome bot" note for guides that create a chatrix.one
+  account. The rules live only here; source: docs.chatrix.one/en/terms
+  (Bot or Not test). The inner text says how to switch encryption off in the
+  app of the guide, because the bot cannot read encrypted replies.
+
+    {{< welcome-bot >}}Click the lock icon and choose **Unencrypted**.{{< /welcome-bot >}}
+*/ -}}
+<blockquote>
+{{- $rules := i18n "welcome_bot" -}}
+{{ printf "%s %s" $rules .Inner | .Page.RenderString (dict "display" "block") }}
+</blockquote>
