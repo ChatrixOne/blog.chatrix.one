@@ -21,7 +21,7 @@ This post takes about five minutes to read.
 
 Most messaging apps use Google's push notification service to wake your phone when a new message arrives. This means Google can learn when you receive a message and which app it came from.
 
-Chatrix.One doesn't use Google push notifications at all. Like Conversations from F-Droid, it keeps its own connection to your server, and new messages arrive directly from there.
+Chatrix.One doesn't use Google push notifications at all. Like Conversations from F-Droid, it keeps its own connection to your server, and new messages arrive directly, with no third party involved.
 
 {{< feature shot="01-connection"
     alt="Settings, Notifications, with the explanation of Connection status notification at the bottom" >}}
@@ -78,6 +78,18 @@ Chatrix.One isn't available on Google Play, so Google Play doesn't manage its up
 Nothing is downloaded or installed automatically. The app sends no personal data, but chatrix.eu sees your IP address, as with any visit to a website. Tapping the notification opens the download page on GitHub, where you decide whether to download the update.
 {{< /feature >}}
 
+This is what the file [version.json](https://chatrix.eu/download/version.json) contains as of December 2026:
+
+```json
+{
+  "versionCode": 4218811,
+  "versionName": "2.21.5-cx1.11",
+  "url": "https://github.com/ChatrixOne/Chatrix.One-android/releases"
+}
+```
+
+The app compares `versionCode` with the number of the installed version, and `versionName` is the name you see in the notification.
+
 The update check is off when you use Tor, or when the app was installed through Obtainium, F-Droid or another app store that manages updates itself. You can also turn it off under **Settings > Privacy > Check for updates**.
 
 ---
@@ -96,7 +108,7 @@ The complete source code is on [GitHub](https://github.com/ChatrixOne/Chatrix.On
 
 - **Your messages are end-to-end encrypted.** The small lock icon next to a message shows that its contents are encrypted. The server simply passes the message along and cannot read it.
 - **Your server can still see some information.** To deliver messages, it needs to know who is communicating with whom and when. Reactions are not end-to-end encrypted, so the server can see them too, as explained in [part 1](/en/posts/chatrix-one-gestures-reactions/). This is how almost all messaging services work, and it's another good reason to choose a server you trust.
-- **No ads, no tracking.** The Chatrix.One app has none, and neither does chatrix.one.
+- **No ads, no tracking.** The Chatrix.One app has none, and neither does the website <https://chatrix.one>.
 
 ---
 
