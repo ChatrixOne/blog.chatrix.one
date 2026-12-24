@@ -26,6 +26,9 @@ jobs:
           python3 -I tools/test_style_check.py
           python3 -I tools/style_check.py --changed "${{ github.event.before }}"
 
+      - name: Test the script that readers download
+        run: tools/test_terminal_glow.sh
+
       - name: Build
         run: hugo --minify
 
