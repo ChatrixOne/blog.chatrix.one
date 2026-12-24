@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  terminal-glow.sh (v1.2)
+#  terminal-glow.sh (v1.3)
 #  Transform a boring black-and-white terminal into something you actually
 #  enjoy staring at for 10 hours a day.
 #
@@ -18,7 +18,7 @@
 #    - Custom .zshrc with a hand-tuned aesthetic config
 #    - Pre-configured Powerlevel10k prompt (no wizard needed)
 #
-#  Tested on: Debian 13, Ubuntu 24.04
+#  Tested on: Debian 12, Debian 13, Ubuntu 24.04
 #
 #  Usage:
 #    As your normal user with sudo access:
@@ -48,7 +48,7 @@ TARGET_GROUP=$(id -gn "$TARGET_USER")
 banner() {
     echo ""
     echo -e "${C}  ╔══════════════════════════════════════════════╗${RESET}"
-    echo -e "${C}  ║${W}      terminal-glow installer v1.2            ${C}║${RESET}"
+    echo -e "${C}  ║${W}      terminal-glow installer v1.3            ${C}║${RESET}"
     echo -e "${C}  ║${DIM}     making your CLI beautiful since today    ${C}║${RESET}"
     echo -e "${C}  ╚══════════════════════════════════════════════╝${RESET}"
     echo ""
@@ -128,6 +128,20 @@ if [[ "$EZA_FROM_APT" == false ]] && ! command -v eza &>/dev/null; then
     fi
 fi
 
+# ── Back up the old settings before anything can change them ──
+
+step "Backing up your settings"
+
+STAMP=$(date +%Y%m%d%H%M%S)
+for f in .zshrc .p10k.zsh; do
+    if [[ -f "${TARGET_HOME}/${f}" ]]; then
+        cp -p "${TARGET_HOME}/${f}" "${TARGET_HOME}/${f}.bak.${STAMP}"
+        ok "Saved ${f} as ${f}.bak.${STAMP}"
+    else
+        ok "No old ${f}"
+    fi
+done
+
 # ── Step 2: Oh My Zsh ──
 
 step "Installing Oh My Zsh"
@@ -140,7 +154,7 @@ else
     [[ -d "$OMZ_DIR" ]] && rm -rf "$OMZ_DIR"
 
     info "Installing Oh My Zsh for ${TARGET_USER}..."
-    run_as_user "export ZSH='${OMZ_DIR}' && export RUNZSH=no && export CHSH=no && \
+    run_as_user "export ZSH='${OMZ_DIR}' && export RUNZSH=no && export CHSH=no && export KEEP_ZSHRC=yes && \
         sh -c \"\$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\" \"\" --unattended"
 
     if [[ -f "${OMZ_DIR}/oh-my-zsh.sh" ]]; then
@@ -200,11 +214,6 @@ install_plugin "zsh-completions"         "https://github.com/zsh-users/zsh-compl
 step "Configuring .zshrc"
 
 ZSHRC="${TARGET_HOME}/.zshrc"
-
-if [[ -f "$ZSHRC" ]]; then
-    cp "$ZSHRC" "${ZSHRC}.bak.$(date +%Y%m%d%H%M%S)"
-    ok "Backed up existing .zshrc"
-fi
 
 cat > "$ZSHRC" << 'ZSHRC_EOF'
 # Powerlevel10k instant prompt (keep at the very top)
@@ -345,7 +354,7 @@ alias du='du -h'
 alias free='free -h'
 alias ports='ss -tulnp'
 alias myip='curl -s ifconfig.me && echo'
-alias reload='source ~/.zshrc && echo "Reloaded .zshrc"'
+alias reload='exec zsh'
 alias cls='clear'
 
 alias diff='diff --color=auto'
@@ -371,11 +380,6 @@ ok ".zshrc written"
 # ── Step 6: Powerlevel10k config ──
 
 step "Writing Powerlevel10k prompt configuration"
-
-if [[ -f "${TARGET_HOME}/.p10k.zsh" ]]; then
-    cp "${TARGET_HOME}/.p10k.zsh" "${TARGET_HOME}/.p10k.zsh.bak.$(date +%Y%m%d%H%M%S)"
-    ok "Backed up existing .p10k.zsh"
-fi
 
 cat > "${TARGET_HOME}/.p10k.zsh" << 'P10K_EOF'
 () {
