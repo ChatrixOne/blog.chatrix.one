@@ -1,109 +1,135 @@
 ---
-title: "How to Install Monal on iPhone and Start Chatting on Chatrix.One"
+title: "Monal on iPhone: Encrypted Chat Without a Phone Number"
 date: 2026-06-05
-description: "A step-by-step guide to installing Monal on iOS, creating a free Chatrix.One account, and sending your first encrypted message."
+description: "Install the Monal chat app on your iPhone, create a free XMPP account on Chatrix.One and send your first encrypted message. A step-by-step guide with screenshots."
 tags: ["ios", "iphone", "xmpp", "monal", "privacy", "chat", "tutorial"]
 image: "/images/posts/monal-tutorial/monal-xmpp-tutorial.jpg"
 ---
 
-Monal is a free, open-source XMPP chat app for iPhone and iPad. This guide walks you through everything: creating an account on Chatrix.One, setting up Monal, and sending your first message. Takes about 5 minutes.
+Elena's friends chat on Chatrix.One and want her to join them. They use Conversations, but that app is only for Android, and Elena has an iPhone.
+
+Nobody needs a new phone. Monal is a free, open-source chat app for iPhone and iPad that uses the same network, XMPP (Jabber). Elena can chat with her friends even though their apps are different.
+
+In this guide we will create an account on Chatrix.One, a free Bulgarian XMPP server, install Monal and send the first encrypted message. You will not need a phone number or an email address. It takes about five minutes.
 
 ---
 
-## Step 1 - Go to chatrix.one and start registration
+## Step 1 - Get an Invite from the Website
 
-Open your browser, go to **[chatrix.one](https://chatrix.one)** and tap **Create an account**. You will be asked to confirm you are human: tick the **I am human** box and tap **Continue**.
+Registration on Chatrix.One starts on the website, not in the app. Open [chatrix.one](https://chatrix.one) on your iPhone and tap **Create an account**.
+
+On the next page, tick **I am human** and tap **Continue**. By doing this you agree to the [Chatrix.One rules](https://docs.chatrix.one/en/terms/), so read them first.
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/02-chatrix-homepage.png" alt="Chatrix.One homepage" caption="Tap Create an account" >}}
-{{< shot src="/images/posts/monal-tutorial/03-captcha-unchecked.png" alt="hCaptcha without a tick" caption="Read the short rules" >}}
-{{< shot src="/images/posts/monal-tutorial/04-captcha-checked.png" alt="hCaptcha with a tick" caption="Tick the box, then Continue" >}}
+{{< shot src="/images/posts/monal-tutorial/site-home-en.webp" alt="The Chatrix.One home page with the Create an account button" caption="Use the browser on your iPhone, because the invite opens the app." >}}
+{{< shot src="/images/posts/monal-tutorial/site-verify.webp" alt="The Chatrix.One verification page with the I am human box and the Continue button" caption="This check stops bots that create accounts for spam." >}}
 {{< /shots >}}
+
+> **Using a VPN or Tor?** Turn it off while you create the account. The rules do not allow registration from such addresses, because almost all spam bots come from there, and your account may be suspended.
+
+> **Already have an XMPP account?** Install [Monal from the App Store](https://apps.apple.com/us/app/monal-xmpp-chat/id317711500), go through the intro and log in with your full address and password. Then continue from Step 6.
 
 ---
 
-## Step 2 - Select Monal and install it
+## Step 2 - Install Monal and Accept the Invite
 
-On the invite page, find **Monal** and tap **Select**. You will be taken to a two-step guide: first install the app from the App Store, then come back and accept the invite.
+The page with your invite opens. Find **Monal** in the list of apps and tap **Select**. Then:
 
-{{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/05-invite-page-monal.png" alt="Invite page showing Monal" caption="Find Monal on the list" >}}
-{{< shot src="/images/posts/monal-tutorial/06-monal-select.png" alt="Monal card with a Select button" caption="Tap Select" >}}
-{{< shot src="/images/posts/monal-tutorial/07-join-chatrix-with-monal.png" alt="Page with the two steps for joining Chatrix.One with Monal" caption="Two steps: install, then accept" >}}
-{{< /shots >}}
-
-Tap **Download on the App Store**, install Monal, then come back to the browser and tap **Accept invite using Monal**.
+1. Tap **Download on the App Store** and install Monal.
+2. Go back to the browser **without opening Monal** from the App Store.
+3. Tap the green button **Accept invite using Monal**.
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/08-appstore-downloading.png" alt="Monal in the App Store with a cloud icon" caption="Tap the cloud icon to download" >}}
-{{< shot src="/images/posts/monal-tutorial/09-appstore-installed.png" alt="Monal in the App Store with an Open button" caption="The Open button means it is ready" >}}
-{{< shot src="/images/posts/monal-tutorial/10-accept-invite.png" alt="Invite page with the button Accept invite using Monal" caption="Back in the browser: accept the invite" >}}
+{{< shot src="/images/posts/monal-tutorial/06-monal-select.png" alt="Monal in the list of apps with a blue Select button" caption="There are other apps in the list. For iPhone, choose Monal, the app with the dove." >}}
+{{< shot src="/images/posts/monal-tutorial/10-accept-invite.png" alt="The invite page with an App Store button and a green Accept invite using Monal button" caption="Both buttons are on the same page, so keep it open." >}}
 {{< /shots >}}
+
+The green button hands your invite to Monal. Without it, the server will not accept the registration.
 
 ---
 
-## Step 3 - Allow notifications and go through the intro
+## Step 3 - Decide What Others Can See
 
-Monal opens and asks for notification permission. Tap **Allow** so you do not miss messages. Then read the short welcome screens and tap **Next**.
+Monal asks for permission to send you notifications. Tap **Allow**, otherwise you will not know when a new message arrives.
+
+A short intro follows. Tap **Next** until you reach the **Settings** screens. Every switch there is on, and you decide which ones stay on:
+
+- **Send message receipts**: your contacts see that their message has arrived.
+- **Send read receipts**: they see that you have read it.
+- **Send typing notifications**: they see that you are typing.
+- **Send last interaction time**: they see when you last opened the app.
+- **Accept incoming calls from strangers**: people who are not in your contacts can call you.
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/10-notifications-permission.png" alt="Notification permission dialog" caption="Tap Allow" >}}
-{{< shot src="/images/posts/monal-tutorial/11-welcome-screen.png" alt="Monal welcome screen" caption="Welcome to Monal" >}}
-{{< shot src="/images/posts/monal-tutorial/13-features-screen.png" alt="Monal features screen" caption="Tap Next through the intro" >}}
+{{< shot src="/images/posts/monal-tutorial/14-privacy-settings-1-scrolled.png" alt="The Settings screen in Monal with four activity switches turned on" caption="If you turn any of these off, your messages will still arrive as usual." >}}
+{{< shot src="/images/posts/monal-tutorial/15-privacy-settings-2.png" alt="The Settings screen in Monal with the switches for messages and calls from strangers" caption="Keep the upper switch on until you finish Step 5." >}}
 {{< /shots >}}
+
+> **Important:** do not turn off **Accept incoming messages from strangers** yet. Without it, Monal will not show you the message from our welcome bot, and if you do not answer the bot, your account will be suspended.
+
+On the last screen, tap **Close**.
 
 ---
 
-## Step 4 - Review privacy settings
+## Step 4 - Choose an Address and a Password
 
-Monal shows a few privacy switches. They control read receipts, typing notifications and who can write to you or call you. Set them to your liking and tap **Next** through each screen. Tap **Close** on the last one.
+Monal opens the **Register** form with the server **chatrix.one** already filled in. Type a username, then your password twice, and tap **Register with chatrix.one**.
+
+The username becomes part of your address. If you choose `elena`, your friends will write to `elena@chatrix.one`.
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/14-privacy-settings-1.png" alt="Settings screen with the activity indications" caption="What your contacts can see" >}}
-{{< shot src="/images/posts/monal-tutorial/15-privacy-settings-2.png" alt="Settings screen with the interactions" caption="Who can write to you and call you" >}}
-{{< shot src="/images/posts/monal-tutorial/16-customize-screen.png" alt="Last intro screen with a Close button" caption="Tap Close to continue" >}}
+{{< shot src="/images/posts/monal-tutorial/18-register-form.png" alt="The Register form in Monal with the server chatrix.one and the username monal" caption="Type only the name, without the @ and the server." >}}
+{{< shot src="/images/posts/monal-tutorial/20-success.png" alt="The Success! message with the new address monal@chatrix.one" caption="This is the address to give to your friends." >}}
 {{< /shots >}}
+
+When you see **Success!**, your account is ready. Tap **Close**.
+
+> **Keep your password in a safe place**, for example in a password manager. You did not give an email or a phone number, so the password is the only proof that the account is yours. If you forget it, you will have to create a new account.
+
+**Do you see a login screen instead of the form?** Go back to the invite page in your browser and tap **Accept invite using Monal** once more.
 
 ---
 
-## Step 5 - Register your account
+## Step 5 - Answer the Welcome Bot
 
-Because you came from the invite, Monal opens the **Register** form with **chatrix.one** already filled in. Pick a username and a strong password, type the password twice, then tap **Register with chatrix.one**.
+On the **Chats** screen, look for the message from `welcome@chatrix.one`. Do not leave it for later:
 
-> Do you see a Welcome screen with a login form instead? Go back to the invite page in your browser and tap **Accept invite using Monal** once more. Chatrix.One accepts new accounts only through an invite.
+{{< welcome-bot >}}In Monal, open the chat with the bot and look at the lock at the top right. If it is closed, tap it and choose **Yes, deactivate encryption**.{{< /welcome-bot >}}
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/18-register-form.png" alt="Register form with chatrix.one filled in" caption="The server is filled in, choose a username" >}}
-{{< shot src="/images/posts/monal-tutorial/20-success.png" alt="Success message with the new address" caption="Success! Remember your address" >}}
+{{< shot src="/images/posts/monal-tutorial/24-welcome-message-1.png" alt="A message with useful links from chatrix.one in Monal and an open lock at the top right" caption="This is what an open lock looks like. This message is from the server itself and needs no answer." >}}
 {{< /shots >}}
 
-A **Success!** popup confirms your new address, something like `yourname@chatrix.one`. Tap **Close**. Save the password in a safe place: you did not give an email or phone number, so nobody can prove the account is yours if you forget it.
+Once you have answered the bot, you can turn off messages from strangers if you like.
 
 ---
 
-## Step 6 - Add a contact and start chatting
+## Step 6 - Add a Friend and Send Your First Message
 
-You land on the **Chats** screen. Tap the contacts icon (top right), then the icon of a person with a small **+** to add someone. Type their XMPP address in the format `name@server.tld` and tap **Add**. Monal sends a contact request, and once they accept it, you are ready to chat.
-
-{{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/21-chats-empty.png" alt="Empty Chats screen with a contacts icon at the top right" caption="Your Chats screen" >}}
-{{< shot src="/images/posts/monal-tutorial/22-contacts-empty.png" alt="Empty Contacts screen" caption="Your contacts, still empty" >}}
-{{< shot src="/images/posts/monal-tutorial/23-add-contact.png" alt="Add contact screen with an address typed in" caption="Enter their XMPP address" >}}
-{{< shot src="/images/posts/monal-tutorial/25-permission-requested.png" alt="Message saying that the contact request was sent" caption="The request is on its way" >}}
-{{< shot src="/images/posts/monal-tutorial/26-first-message.png" alt="Chat with a first message and a closed lock at the top" caption="The closed lock means end-to-end encrypted" >}}
-{{< shot src="/images/posts/monal-tutorial/27-chats-list.png" alt="Chats list with two chats" caption="Your chats, all in one place" >}}
-{{< /shots >}}
-
-You will also find a welcome message from Chatrix.One in your chats, with useful links and contact info.
-
-{{< welcome-bot >}}In Monal, open the chat with the bot and look at the lock at the top. If it is closed, tap it and choose **Yes, deactivate encryption**.{{< /welcome-bot >}}
+1. On the **Chats** screen, tap the icon with two people at the top right. The **Contacts** list opens.
+2. Tap the icon of a person with a small **+**.
+3. Type your friend's address, for example `ivan@chatrix.one`, and tap **Add**.
 
 {{< shots >}}
-{{< shot src="/images/posts/monal-tutorial/24-welcome-message-1.png" alt="Welcome message from Chatrix.One" caption="The welcome message from Chatrix.One" >}}
+{{< shot src="/images/posts/monal-tutorial/21-chats-empty.png" alt="The empty Chats screen in Monal with the contacts icon at the top right" caption="Your contacts are behind the small icon at the top right." >}}
+{{< shot src="/images/posts/monal-tutorial/23-add-contact.png" alt="The screen for adding a contact in Monal with the address dino@chatrix.one" caption="Your friend can be on any XMPP server, not only on Chatrix.One." >}}
+{{< shot src="/images/posts/monal-tutorial/26-first-message.png" alt="A chat in Monal with one sent message and a closed lock at the top right" caption="Every encrypted message has a small lock of its own." >}}
 {{< /shots >}}
+
+**Permission Requested** means that your request is on its way. Your friend has to accept it.
+
+Before you write your first message, look at the lock at the top right. When it is closed, the chat is end-to-end encrypted and only you and your friend can read it. Monal turns encryption on by default. If the lock is open, tap it to close it.
+
+If you want to know what encryption protects and what it does not, read [XMPP encryption explained](/en/posts/xmpp-encryption-explained/).
 
 ---
 
-That is it. You now have a free encrypted account on Chatrix.One and Monal running on your iPhone. No phone number, no email, no ads, and nobody but you and your contacts can read your encrypted messages. If someone you know wants to join, send them to **[chatrix.one](https://chatrix.one)**.
+## Good to Know
 
-*Questions? Reach the team at admin@chatrix.one*
+- **You can use the same account on a computer.** [Gajim](/en/posts/gajim-tutorial/) and [Dino](/en/posts/dino-tutorial/) are good choices on Linux. Older encrypted messages will stay only on your phone, and new ones will arrive on both devices.
+- **You have voice and video calls.** Start one with the phone icon at the top of the chat.
+- **The contact request and encryption are separate things.** Accepting the request lets you both see when the other is online. The lock shows whether the chat is encrypted.
+
+---
+
+*The app screenshots were taken with Monal 6.4.20 on an iPhone, and the website ones in December 2026. At that time we also compared the labels in the app with the source code of version 6.4.24, and they are the same. Questions? Write to us at admin@chatrix.one.*
