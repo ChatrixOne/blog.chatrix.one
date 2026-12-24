@@ -43,7 +43,7 @@ KbdInteractiveAuthentication no
 
 ### Make PermitRootLogin explicit
 
-The default compiled value varies between distributions. Don't rely on it. Set it explicitly.
+OpenSSH itself defaults to `prohibit-password`, but distributions and VPS images sometimes ship a different value. Don't rely on it. Set it explicitly.
 
 ```bash
 PermitRootLogin prohibit-password
@@ -75,6 +75,12 @@ Always test the config before reloading, so a typo does not lock you out.
 sshd -t && systemctl reload ssh
 ```
 
+Many VPS images also put settings in `/etc/ssh/sshd_config.d/`. Those files are read first, and the first value wins, so a file there can quietly turn passwords back on. Ask SSH which values it really uses:
+
+```bash
+sshd -T | grep -Ei "^(passwordauthentication|kbdinteractive|permitrootlogin|maxauthtries|x11forwarding)"
+```
+
 Then confirm you can still log in from a second terminal before closing your current session.
 
 ---
@@ -83,31 +89,23 @@ Then confirm you can still log in from a second terminal before closing your cur
 
 A good firewall has a default deny policy and only opens exactly what is needed. Anything not listed is blocked.
 
-### Set default DROP policy
-
-The difference between DROP and ACCEPT as a default policy is the difference between a locked door and an open one.
-
-```bash
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT ACCEPT
-```
+The order matters. Add the rules that let you in first, and switch the default policy to DROP last. If you do it the other way around over SSH, you cut off your own connection. Before you start, also find out where your provider offers a rescue console.
 
 ### Allow only what you need
 
 For a typical ejabberd server:
 
-```
+```bash
 # Loopback (always allow)
 iptables -A INPUT -i lo -j ACCEPT
 
 # Established connections
-iptables -A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 
 # ICMP with rate limiting
-iptables -A INPUT -p icmp --icmp-type any -m limit --limit 10/s -j ACCEPT
+iptables -A INPUT -p icmp -m limit --limit 10/s --limit-burst 20 -j ACCEPT
 
-# SSH - from your trusted IP only
+# SSH - from your trusted IP only (leave out "-s YOUR_IP/32" if your address changes)
 iptables -A INPUT -s YOUR_IP/32 -p tcp --dport 22 -j ACCEPT
 
 # Web
@@ -119,37 +117,38 @@ iptables -A INPUT -p tcp -m multiport --dports 5222,5223 -j ACCEPT
 # XMPP server-to-server (federation)
 iptables -A INPUT -p tcp -m multiport --dports 5269,5270 -j ACCEPT
 
-# XMPP HTTPS API and file upload
+# File upload, BOSH and WebSocket (not needed if nginx passes them on from port 443)
 iptables -A INPUT -p tcp --dport 5443 -j ACCEPT
 
 # STUN/TURN for voice and video
 iptables -A INPUT -p udp --dport 3478 -j ACCEPT
 iptables -A INPUT -p tcp --dport 5349 -j ACCEPT
-iptables -A INPUT -p udp --dport 5349 -j ACCEPT
 
 # TURN relay ports
-iptables -A INPUT -p tcp -m multiport --dports 49152:65535 -j ACCEPT
-iptables -A INPUT -p udp -m multiport --dports 49152:65535 -j ACCEPT
-
-# Final deny
-iptables -A INPUT -j REJECT --reject-with icmp-host-prohibited
+iptables -A INPUT -p udp --dport 49152:65535 -j ACCEPT
 ```
 
-### Explicitly block dangerous ports
+### Set default DROP policy
 
-Even if your default policy is DROP, add explicit blocks for ports that should never be reachable. This protects you if the default policy is ever accidentally reset.
+The difference between DROP and ACCEPT as a default policy is the difference between a locked door and an open one. Now that your own access is allowed, close the rest:
 
 ```bash
-# Erlang Port Mapper - never expose this
-iptables -A INPUT -p tcp --dport 4369 -j DROP
-
-# MQTT plaintext - block unless you specifically need it
-iptables -A INPUT -p tcp --dport 1883 -j DROP
-
-# RPC portmapper - unneeded on an XMPP server
-iptables -A INPUT -p tcp --dport 111 -j DROP
-iptables -A INPUT -p udp --dport 111 -j DROP
+iptables -P INPUT DROP
+iptables -P FORWARD DROP
+iptables -P OUTPUT ACCEPT
 ```
+
+If the server also runs Docker or routes traffic for other machines, check what the FORWARD rule does to them.
+
+### Check the dangerous ports from outside
+
+Some ports should never be reachable: 4369 and 5210 (Erlang), 1883 (MQTT without encryption), 111 (RPC portmapper) and 5432 (PostgreSQL). The DROP policy already blocks them. Don't take that on trust, and check from another computer, not from the server itself:
+
+```bash
+nmap -Pn -p 111,1883,4369,5210,5432 yourdomain.tld
+```
+
+Every one of them should show as `filtered`.
 
 ### Check IPv6
 
@@ -160,17 +159,28 @@ ip -6 addr show
 ip6tables -L INPUT -n
 ```
 
-If you have public IPv6 addresses, apply equivalent rules with ip6tables. If you only have link-local addresses (fe80::) then you have no public IPv6 exposure.
+If you have public IPv6 addresses, add the same rules with ip6tables. One of them is different: IPv6 does not work without ICMPv6, so allow it in full:
+
+```bash
+ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+```
+
+If you only have link-local addresses (fe80::), the server cannot be reached over IPv6 from the internet. Set the rules anyway, because your provider may turn IPv6 on later.
 
 ### Save and persist the rules
 
-Rules in memory are lost on reboot. Save them and restore on startup.
+Rules in memory are lost on reboot. The `iptables-persistent` package saves them in `/etc/iptables/` and loads them early at startup, for IPv4 and IPv6:
 
 ```bash
-iptables-save > /opt/iptables-rules
+apt install iptables-persistent
+netfilter-persistent save
+```
 
-# In root crontab:
-@reboot /usr/sbin/iptables-restore < /opt/iptables-rules
+Run the second command again after every change. Then reboot once and check that the rules are there:
+
+```bash
+iptables -L INPUT -n
+ip6tables -L INPUT -n
 ```
 
 ---
@@ -189,6 +199,8 @@ systemctl disable --now ModemManager
 systemctl disable --now avahi-daemon
 ```
 
+If a command says that the unit does not exist, it is not installed, and that is fine.
+
 Check what is running:
 
 ```bash
@@ -204,12 +216,17 @@ Add these to `/etc/sysctl.d/99-hardening.conf`:
 ```ini
 # Disable IP source routing - prevents path manipulation attacks
 net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
 net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
 
 # Disable ICMP redirects - prevents man-in-the-middle via fake router messages
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
 net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 
 # Log packets with impossible source addresses
 net.ipv4.conf.all.log_martians = 1
@@ -223,10 +240,10 @@ net.ipv4.icmp_echo_ignore_broadcasts = 1
 # Full ASLR
 kernel.randomize_va_space = 2
 
-# No core dumps from SUID programs - prevents memory leaks of credentials
+# No core dumps from SUID programs - they may contain passwords
 fs.suid_dumpable = 0
 
-# Restrict ptrace - prevents processes from reading each other's memory
+# Restrict ptrace - a process can only debug its own children
 kernel.yama.ptrace_scope = 1
 ```
 
@@ -241,16 +258,19 @@ sysctl -p /etc/sysctl.d/99-hardening.conf
 Check who has a login shell and who has sudo:
 
 ```bash
-grep -v "nologin\|false" /etc/passwd | grep -v "^#"
+awk -F: '$7 !~ /(nologin|false)$/ {print $1, $7}' /etc/passwd
 getent group sudo
 ```
+
+The first list also shows system users such as `sync`, `postgres` and `ejabberd`. Leave those as they are.
 
 Remove sudo from any account that does not need it. Lock accounts that are not used:
 
 ```bash
-usermod -s /usr/sbin/nologin unused_account
-passwd -l unused_account
+usermod --lock --expiredate 1 --shell /usr/sbin/nologin unused_account
 ```
+
+Locking only the password is not enough, because SSH keys keep working. The expiry date stops them too.
 
 Check for files with no valid owner (leftover from deleted users):
 
@@ -262,8 +282,10 @@ find / -xdev -nouser 2>/dev/null
 
 ```bash
 apt install unattended-upgrades
-systemctl enable --now unattended-upgrades
+dpkg-reconfigure -plow unattended-upgrades   # answer Yes
 ```
+
+This covers the packages of your distribution. If you installed ejabberd from ProcessOne's own repository or from a .deb file, update it yourself.
 
 ---
 
@@ -271,24 +293,21 @@ systemctl enable --now unattended-upgrades
 
 ### Use ECC certificates
 
-Elliptic curve (ECC/ECDSA) certificates are smaller, faster, and equally secure compared to RSA at equivalent strength. Use acme.sh or certbot to issue an EC-384 certificate.
+Elliptic curve (ECC/ECDSA) certificates are smaller, faster, and equally secure compared to RSA at equivalent strength. Use acme.sh or certbot to issue an EC-384 certificate. The example assumes that all these names point to your server and that nginx serves `/var/www/html` on port 80.
 
 ```bash
 acme.sh --issue -d yourdomain.tld --keylength ec-384 \
   -d conference.yourdomain.tld \
   -d upload.yourdomain.tld \
-  -d proxy.yourdomain.tld
+  -d proxy.yourdomain.tld \
+  --webroot /var/www/html --server letsencrypt
 ```
 
 If you are also issuing an RSA cert for compatibility, 2048-bit is the minimum and 4096-bit is preferred. But for a new server, ECC-only is cleaner.
 
-### Generate strong DH parameters
+### You do not need DH parameters
 
-```bash
-openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
-```
-
-This takes a few minutes. Do it once and reuse the file across nginx and ejabberd.
+Many guides tell you to generate a `dhparam.pem` file, which takes minutes. It is used only by the old DHE ciphers. The list below has only ECDHE ciphers, which use elliptic curves, so you can skip that step.
 
 ### nginx TLS configuration
 
@@ -300,15 +319,12 @@ ssl_protocols TLSv1.2 TLSv1.3;
 ssl_ciphers   ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256;
 ssl_prefer_server_ciphers off;
 
-ssl_ecdh_curve secp384r1;
-ssl_dhparam /etc/ssl/certs/dhparam.pem;
-
 ssl_session_cache shared:SSL:10m;
 ssl_session_timeout 1d;
 ssl_session_tickets off;
 ```
 
-`ssl_prefer_server_ciphers off` is correct for TLS 1.3. `ssl_session_tickets off` is important for forward secrecy.
+`ssl_prefer_server_ciphers off` is fine because every cipher in the list is strong, so the client can pick the one that is fastest on its device. `ssl_session_tickets off` is important for forward secrecy, because nginx before 1.23.2 encrypts all session tickets with one key until it is restarted. Newer versions change the key by themselves, but without tickets there is no key to steal. Leave `ssl_ecdh_curve` at its default. Setting it to `secp384r1` alone turns off X25519, which is faster and just as good a choice.
 
 ---
 
@@ -321,9 +337,11 @@ add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" alway
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "no-referrer" always;
-add_header Permissions-Policy "interest-cohort=()" always;
-add_header Content-Security-Policy "default-src 'self'; ..." always;
+add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
+add_header Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" always;
 ```
+
+Two of these can break things. With `includeSubDomains`, browsers refuse plain HTTP for every subdomain for two years, so add it only when all of them have HTTPS. The Content-Security-Policy blocks everything loaded from other sites, so test your pages and add only the addresses you need. Also remember that a `location` block with its own `add_header` line does not inherit the ones above it.
 
 Do not add `X-XSS-Protection`. It was deprecated years ago and removed from Chrome. Modern browsers ignore it, and old IE versions can actually behave worse with it enabled. Your Content-Security-Policy does the actual work.
 
@@ -338,8 +356,16 @@ server_tokens off;
 ```nginx
 server {
     listen 80 default_server;
+    listen [::]:80 default_server;
     server_name _;
-    return 301 https://$host$request_uri;
+
+    # Certificate renewals
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 ```
 
@@ -389,7 +415,6 @@ listen:
     ip: "::"
     module: ejabberd_s2s_in
     protocol_options:
-      - no_sslv2
       - no_sslv3
       - no_tlsv1
       - no_tlsv1_1
@@ -403,11 +428,14 @@ s2s_use_starttls: required
 
 ### Use SCRAM password storage
 
-Never store passwords in plaintext. Use SCRAM, which stores a salted hash that cannot be reversed to recover the original password.
+Never store passwords in plaintext. Use SCRAM, which stores a salted hash instead of the password. If the database is stolen, the attacker has to guess the passwords one by one. Weak passwords can still be guessed this way.
 
 ```yaml
 auth_password_format: scram
+auth_scram_hash: sha256
 ```
+
+Set both on a new server. If you already have users, their passwords stay stored as they are, so read the ejabberd documentation before you change these options.
 
 ### Disable weak SASL mechanisms
 
@@ -417,9 +445,9 @@ disable_sasl_mechanisms:
   - "X-OAUTH2"
 ```
 
-DIGEST-MD5 requires reversible password storage, which defeats the purpose of SCRAM. Disable it.
+DIGEST-MD5 is obsolete and does not work with passwords stored as SCRAM. Disable it.
 
-### Configure fail2ban
+### Configure mod_fail2ban
 
 ejabberd has a built-in brute force protection module. Use it.
 
@@ -433,7 +461,7 @@ Five failed attempts results in a six-hour ban from connecting.
 
 ### Bind admin ports to internal IP only
 
-The admin web panel and API ports should not be accessible from the public internet, even if your firewall restricts them. Bind them to your internal interface.
+The admin web panel and API ports should not be accessible from the public internet, even if your firewall restricts them. Bind them to your internal interface, or to `127.0.0.1` and reach them through an SSH tunnel.
 
 ```yaml
   -
@@ -453,7 +481,7 @@ If you are not using MQTT, comment it out:
 # mod_mqtt: {}
 ```
 
-If you are not using ejabberd's built-in ACME (because you use acme.sh instead), comment out the port 5280 listener entirely:
+If you are not using ejabberd's built-in ACME (because you use acme.sh instead), comment out the port 5280 listener. In the default configuration it also serves the admin panel, so check first that you have another way to reach it:
 
 ```yaml
 # -
@@ -468,12 +496,11 @@ Every module that is loaded is code that runs. Keep only what you actually use.
 
 This is one of the most overlooked issues on ejabberd servers. Erlang uses a port mapper daemon (epmd) and a separate distribution port for inter-node communication. By default these listen on all interfaces.
 
-In `/opt/ejabberd/conf/ejabberdctl.cfg`, uncomment:
+In `/opt/ejabberd/conf/ejabberdctl.cfg`, remove the `#` in front of these two settings and give them these values (with the package from Debian or Ubuntu the file is `/etc/ejabberd/ejabberdctl.cfg`):
 
 ```bash
 INET_DIST_INTERFACE=127.0.0.1
 ERL_DIST_PORT=5210
-ERL_EPMD_ADDRESS=127.0.0.1
 ```
 
 Then restart ejabberd (not just reload):
@@ -482,14 +509,16 @@ Then restart ejabberd (not just reload):
 systemctl restart ejabberd
 ```
 
-After this, epmd is no longer needed and will not start. The distribution port will be on localhost only at a fixed port, which is much easier to audit.
+With a fixed `ERL_DIST_PORT`, ejabberd does not need epmd and does not start it. The distribution port will be on localhost only at a fixed port, which is much easier to audit.
 
 Verify:
 
 ```bash
 ss -tlnp | grep -E "4369|5210"
-# Should only show 127.0.0.1:5210 or nothing at all
+# Should only show 127.0.0.1:5210
 ```
+
+If port 4369 is still in the list, that is the old epmd process from before the change. It is gone after a reboot.
 
 ---
 
@@ -507,17 +536,19 @@ Verify it is not exposed externally:
 
 ```bash
 ss -tlnp | grep postgres
-# Should show 127.0.0.1:5432 only
+# Should show only 127.0.0.1:5432 and [::1]:5432
 ```
 
 ### Use scram-sha-256 authentication
 
 In `pg_hba.conf`, use scram-sha-256 instead of md5 for all TCP connections. md5 is weak and has been deprecated.
 
-```
+```text
 host    all    all    127.0.0.1/32    scram-sha-256
 host    all    all    ::1/128         scram-sha-256
 ```
+
+If the password was stored as md5 until now, set it again before you change this file, with `\password ejabberd` in `psql`. Otherwise ejabberd can no longer log in.
 
 Never use `trust` authentication. Trust means no password is required.
 
@@ -527,10 +558,11 @@ The ejabberd database user should only be able to access the ejabberd database. 
 
 ```sql
 CREATE USER ejabberd WITH PASSWORD 'strong_password';
-GRANT CONNECT ON DATABASE ejabberd TO ejabberd;
-GRANT USAGE ON SCHEMA public TO ejabberd;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ejabberd;
+CREATE DATABASE ejabberd OWNER ejabberd;
+REVOKE CONNECT ON DATABASE ejabberd FROM PUBLIC;
 ```
+
+The user owns this one database and nothing else. ejabberd needs that to create its tables and to update them after an upgrade.
 
 ### Remove unused pg_hba entries
 
@@ -542,22 +574,16 @@ If you are not running a PostgreSQL replica, remove the replication entries from
 
 ### Install CrowdSec
 
-CrowdSec is a modern replacement for fail2ban with a community threat intelligence feed. It detects attacks in your logs and blocks attackers automatically, while also sharing anonymized attack data with the CrowdSec network.
+CrowdSec is a modern replacement for fail2ban with a community threat intelligence feed. It detects attacks in your logs and blocks attackers automatically, while also sharing data about the attacks, such as the attacking IP address, with the CrowdSec network.
 
 ```bash
 curl -s https://install.crowdsec.net | bash
-apt install crowdsec-firewall-bouncer-iptables
+apt install crowdsec crowdsec-firewall-bouncer-iptables
 ```
 
-CrowdSec will automatically detect common attacks on SSH, nginx, and ejabberd if you configure the right parsers.
+The first command adds the CrowdSec package repository. Read the script before you run it, as with any script from the internet.
 
-### Backup your firewall rules
-
-Your firewall rules should survive a reboot. Test this by rebooting and verifying the rules are loaded:
-
-```bash
-iptables -L INPUT -n | head -5
-```
+During the installation CrowdSec looks for services it knows, such as SSH and nginx, and turns on the rules for them. `cscli collections list` shows which ones. It has no ready rules for ejabberd, which is why `mod_fail2ban` from step 6 matters.
 
 ---
 
@@ -569,17 +595,19 @@ Once the server is running, set aside time every few months to go through these:
 
 ```bash
 acme.sh --list
-openssl x509 -in /path/to/fullchain.pem -noout -enddate
+openssl s_client -connect yourdomain.tld:5223 -servername yourdomain.tld </dev/null 2>/dev/null | openssl x509 -noout -enddate
 ```
+
+The second command asks the running server. A renewed file on the disk does not help if ejabberd still uses the old one.
 
 **Failed login attempts.** Look at what CrowdSec or fail2ban has been blocking. Patterns in the source IPs and timing can tell you if someone is specifically targeting your server.
 
 ```bash
 cscli decisions list
-journalctl -u ssh | grep "Failed"
+journalctl -u ssh | grep -E "Failed|Invalid user"
 ```
 
-**Listening ports.** Run `ss -tlnp` occasionally and compare against what you expect. A new port appearing is worth investigating.
+**Listening ports.** Run `ss -tulnp` occasionally and compare against what you expect. A new port appearing is worth investigating.
 
 **Users and sudo.** After any team changes, verify the sudo group is still correct. Accounts for people who no longer have access should be locked or deleted.
 
@@ -597,12 +625,13 @@ For ejabberd specifically, here is what each port is for so you know what to ope
 | 5223 | TCP | XMPP client connections (Direct TLS) | Everyone |
 | 5269 | TCP | Federation inbound (STARTTLS) | Everyone |
 | 5270 | TCP | Federation inbound (Direct TLS) | Everyone |
-| 5443 | TCP | BOSH, WebSocket, file upload | Everyone |
+| 5443 | TCP | BOSH, WebSocket, file upload | Everyone, or localhost only behind nginx |
 | 5280 | TCP | HTTP admin / ACME challenge | Trusted IP or localhost only |
 | 6443 | TCP | Admin web panel | Trusted IP only |
 | 8444 | TCP | Registration, invites (proxied) | Localhost only |
-| 3478 | UDP | STUN | Everyone |
-| 5349 | TCP/UDP | TURN over TLS | Everyone |
+| 3478 | UDP | STUN/TURN | Everyone |
+| 5349 | TCP | STUN/TURN over TLS | Everyone |
+| 49152-65535 | UDP | TURN relay ports | Everyone |
 | 4369 | TCP | Erlang epmd | Block completely |
 | 1883 | TCP | MQTT (plaintext) | Block unless needed |
 | 5210 | TCP | Erlang distribution (fixed) | Localhost only |
@@ -615,6 +644,6 @@ None of these steps is a magic solution on its own. The goal is to make every la
 
 For example: bind ejabberd's admin port to localhost AND restrict it in iptables. If someone accidentally modifies the ejabberd config, iptables still blocks it. If someone accidentally removes the iptables rule, the bind address still restricts it. Two independent controls for one sensitive port.
 
-The same applies to registration. Use hCaptcha at the nginx layer AND configure rate limiting AND use ejabberd's fail2ban module. Bots that get past one layer will hit the next.
+The same applies to registration. Put a captcha in front of the registration page AND configure rate limiting in nginx AND use ejabberd's fail2ban module. Bots that get past one layer will hit the next.
 
 Self-hosting XMPP is worth the effort. With a properly configured server you get genuinely private communications under your own control. The hardening steps above are not optional extras. They are part of what it means to run a server responsibly.

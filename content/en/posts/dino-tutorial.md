@@ -128,7 +128,7 @@ Dino will ask for your password next. Type it in and click **Login** again.
 
 ### Step 8 - You're in
 
-If the credentials are correct, Dino shows a little party popper and says **All set up!**. Click **Finish**.
+If the address and password are correct, Dino shows a little party popper and says **All set up!**. Click **Finish**.
 
 {{< figure src="/images/posts/dino-tutorial/14-signin-success.png" alt="Dino all set up success screen" caption="That's the good screen. Click Finish and you're in." >}}
 
@@ -141,6 +141,8 @@ If you just created a new account, you'll probably have one message waiting from
 {{< figure src="/images/posts/dino-tutorial/15-welcome-message.png" alt="Dino main window with a welcome message from chatrix.one" caption="The server sends a welcome message with handy info. Worth reading." >}}
 
 {{< figure src="/images/posts/dino-tutorial/16-welcome-message-content.png" alt="Welcome message content with links and server info" caption="FAQ, privacy policy, and an admin contact are all in there." >}}
+
+{{< welcome-bot >}}In Dino, open the chat with the bot, click the lock at the bottom right and choose **Unencrypted**.{{< /welcome-bot >}}
 
 ---
 
@@ -156,9 +158,9 @@ Preferences has three tabs:
 
 {{< figure src="/images/posts/dino-tutorial/18-preferences-accounts.png" alt="Dino Preferences showing Accounts tab with dino@chatrix.one listed" caption="You can add multiple accounts here if you need to." >}}
 
-Click your account to see more options including avatar and account removal.
+Click your account to see more options including avatar and account removal. **Remove account** only removes it from Dino, the account itself stays on the server.
 
-{{< figure src="/images/posts/dino-tutorial/19-account-management.png" alt="Dino account management screen with avatar and disable/remove options" caption="Disable pauses the account. Remove deletes it from Dino entirely." >}}
+{{< figure src="/images/posts/dino-tutorial/19-account-management.png" alt="Dino account management screen with avatar and disable/remove options" caption="Disable pauses the account. Remove takes it out of Dino." >}}
 
 **Encryption** - shows your OMEMO key and lets you toggle encryption defaults. It's on by default, which is exactly what you want.
 
@@ -180,15 +182,15 @@ Dino has a clean set of shortcuts that make navigation faster. You can find them
 
 ## Step 12 - Start a conversation
 
-To chat with someone, click the **+** button in the top-left corner. Type their XMPP address (JID) and click **Start**. You can also join a group chat (called a MUC) the same way, just enter the group address instead.
+To chat with someone, click the **+** button in the top-left corner. Choose **Start Conversation**, type their XMPP address (JID) and click **Start**. To join a group chat (called a MUC), choose **Join Channel** from the same **+** menu and enter the address of the group.
 
-{{< figure src="/images/posts/dino-tutorial/23-start-conversation.png" alt="Start Conversation dialog with a JID typed in" caption="Enter someone's JID and hit Start. It works for both direct messages and group chats." >}}
+{{< figure src="/images/posts/dino-tutorial/23-start-conversation.png" alt="Start Conversation dialog with a JID typed in" caption="Enter someone's JID and hit Start. Group chats have their own entry in the + menu: Join Channel." >}}
 
 ---
 
 ## Step 13 - Chat away
 
-That's it. Messages, images, emoji, everything works as you'd expect. Messages are encrypted end-to-end by default with OMEMO, and you'll see a small lock icon to confirm it.
+That's it. Messages, images, emoji, everything works as you'd expect. One-to-one messages are encrypted end-to-end by default with OMEMO, and you'll see a small lock icon to confirm it. If the lock at the bottom right is open, your contact's app does not support OMEMO, or the encryption for this chat is off.
 
 {{< figure src="/images/posts/dino-tutorial/24-chat-window.png" alt="Dino chat window with a conversation in progress" caption="Clean, fast, private. Enjoy." >}}
 
@@ -196,6 +198,6 @@ That's it. Messages, images, emoji, everything works as you'd expect. Messages a
 
 ## That's all
 
-You now have a working XMPP setup with a free account on Chatrix.one and Dino installed on your Linux machine. Your messages are encrypted and no company owns the network you're on.
+You now have a working XMPP setup with a free account on Chatrix.One and Dino installed on your Linux machine. Your messages are encrypted and no company owns the network you're on.
 
 If you want to find more public servers, our documentation site [docs.chatrix.one](https://docs.chatrix.one/en/faq/#lists-of-free-xmpp-servers) has some for you. And if your friends are on other XMPP servers, you can still message them, that's the whole point of a federated network.

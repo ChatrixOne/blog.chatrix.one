@@ -35,46 +35,47 @@ At this point, if you haven't already done so, you'll need to choose an XMPP cli
 
 | Client    | Free | Open Source | Link |
 | :-------- | :--: | :---------: | :--: |
-| **Gajim** | ✅ | ✅ | [**Gajim.org**](https://gajim.org/download) |
+| **Gajim** | Yes | Yes | [**Gajim.org**](https://gajim.org/download) |
 
 ### Linux
 
 | Client    | Free | Open Source | Link |
 | :-------- | :--: | :---------: | :--: |
-| **Gajim** | ✅ | ✅ | [**Gajim.org**](https://gajim.org/download) |
-| **Dino**  | ✅ | ✅ | [**Dino.im**](https://dino.im/#download) |
+| **Gajim** | Yes | Yes | [**Gajim.org**](https://gajim.org/download) |
+| **Dino**  | Yes | Yes | [**Dino.im**](https://dino.im/#download) |
 
 ### macOS
 
 | Client        | Free | Open Source | Link |
 | :------------ | :--: | :---------: | :--: |
-| **Gajim**     | ✅ | ✅ | [**Gajim.org**](https://dev.gajim.org/gajim/gajim/-/wikis/help/Gajim-on-macOS) |
-| **Beagle IM** | ✅ | ✅ | [**Mac App Store**](https://apps.apple.com/us/app/beagleim-by-tigase-inc/id1445349494) |
+| **Gajim**     | Yes | Yes | [**Gajim.org**](https://gitlab.com/gajim/gajim/-/wikis/help/Gajim-on-macOS) |
+| **Beagle IM** | Yes | Yes | [**Mac App Store**](https://apps.apple.com/us/app/beagle-im/id1445349494) |
+| **Monal**     | Yes | Yes | [**Mac App Store**](https://apps.apple.com/us/app/monal-xmpp-chatting/id1637078500) |
 
 ### Android
 
 | Client            | Free | Open Source | Link |
 | :---------------- | :--: | :---------: | :--: |
-| **Conversations** | ✅ | ✅ | [**F-Droid**](https://f-droid.org/packages/eu.siacs.conversations/) |
-| **Conversations** | **€4.99** | ✅ | [**Google Play**](https://play.google.com/store/apps/details?id=eu.siacs.conversations) |
+| **Conversations** | Yes | Yes | [**F-Droid**](https://f-droid.org/packages/eu.siacs.conversations/) |
+| **Conversations** | Paid | Yes | [**Google Play**](https://play.google.com/store/apps/details?id=eu.siacs.conversations) |
 
 ### iOS
 
 | Client    | Free | Open Source | Link |
 | :-------- | :--: | :---------: | :--: |
-| **Monal** | ✅ | ✅ | [**App Store**](https://apps.apple.com/us/app/monal-xmpp-chat/id317711500) |
+| **Monal** | Yes | Yes | [**App Store**](https://apps.apple.com/us/app/monal-xmpp-chat/id317711500) |
 
 ### Web-Based
 
 | Client          | Free | Open Source | Link |
 | :-------------- | :--: | :---------: | :--: |
-| **Converse.js** | ✅ | ✅ | [**Conversejs.org**](https://conversejs.org/fullscreen.html) |
+| **Converse.js** | Yes | Yes | [**Conversejs.org**](https://conversejs.org/fullscreen.html) |
 
 ### Terminal / CLI
 
 | Client        | Free | Open Source | Link |
 | :------------ | :--: | :---------: | :--: |
-| **Profanity** | ✅ | ✅ | [**Profanity-IM**](https://profanity-im.github.io/) |
+| **Profanity** | Yes | Yes | [**Profanity-IM**](https://profanity-im.github.io/) |
 
 ### I Installed a Client. Now What?
 
@@ -129,7 +130,7 @@ Centralized services come with many conveniences. It's easy to find contacts, ev
 - What happens to metadata?
 - What happens to shared files and photos?
 
-One thing is certain. The data will be processed. Analyzed repeatedly, carefully labeled, and sold countless times to marketing companies eager to profit from it. And nobody will ask whether you agree.
+On platforms that live from advertising, one thing is certain. The data will be processed. Analyzed repeatedly, carefully labeled, and used to sell you to marketing companies eager to profit from it. And nobody will ask whether you agree.
 
 Or perhaps they already did.
 
@@ -147,13 +148,15 @@ You can read more about this at [biggestlieonline.com](https://www.biggestlieonl
 >
 > If you use Viber, tap the three dots labeled `More`, then go to `Settings`, `Privacy`, `Personal data`, and finally `Manage ad preferences`.
 >
+> The names of the menus can change with newer versions.
+>
 > You'll discover a seemingly endless list of marketing companies receiving your data every day, perhaps every minute.
 >
 > *I can already imagine your eyes widening. Welcome to the real world.*
 
 With XMPP, things work very differently. Nobody can stop you from creating an XMPP account, just as nobody can stop you from using email. There are no ads, promotional offers, or marketing companies. There are no endless end-user license agreements either.
 
-If usage rules exist, they are usually published on the provider's website and can often be read in less than a minute. As an example, you can review the terms provided by [Chatrix.One](https://docs.chatrix.one/terms/).
+If usage rules exist, they are usually published on the provider's website and can often be read in less than a minute. As an example, you can review the terms provided by [Chatrix.One](https://docs.chatrix.one/en/terms/).
 
 ### Flexibility and Freedom of Choice
 

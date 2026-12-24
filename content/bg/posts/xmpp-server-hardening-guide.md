@@ -4,31 +4,31 @@ date:         2026-05-19
 draft:        false
 tags:         ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
 categories:   ["guides"]
-description:  "Практическо ръководство за защита на self-hosted XMPP сървър, включващо OS hardening, firewall правила, TLS конфигурация, настройки на ejabberd и защита на PostgreSQL."
+description:  "Практическо ръководство за защита на собствен XMPP сървър: операционна система, защитна стена, TLS, настройки на ejabberd и PostgreSQL."
 image:        "/images/posts/xmpp-server-hardening/xmpp-server-hardening.jpg"
 ---
 
-Да поддържате собствен XMPP сървър е едно от най-добрите решения, които можете да вземете, ако държите на личната комуникация. Няма реклами, няма телеметрия, няма компания, която да чете съобщенията ви. Но лошо конфигуриран сървър може да е по-опасен от комерсиална услуга, защото вече Вие носите отговорност за сигурността.
+Да поддържате собствен XMPP сървър е едно от най-добрите решения, които можете да вземете, ако държите на личната комуникация. Няма реклами, няма телеметрия, няма компания, която да чете съобщенията Ви. Но лошо конфигуриран сървър може да е по-опасен от комерсиална услуга, защото вече Вие носите отговорност за сигурността.
 
-Това ръководство покрива нещата, които наистина имат значение при защитата на XMPP сървър. Базирано е на реален одит на production ejabberd сървър върху Ubuntu 22.04 с nginx, PostgreSQL и Let's Encrypt сертификати. Стъпките са подредени по важност, така че ако нямате време за всичко, поне критичните неща ще бъдат направени първо.
+Това ръководство покрива нещата, които наистина имат значение при защитата на XMPP сървър. Базирано е на реален одит на работещ ejabberd сървър върху Ubuntu 22.04 с nginx, PostgreSQL и Let's Encrypt сертификати. Стъпките са подредени по важност, така че ако нямате време за всичко, поне критичните неща ще бъдат направени първо.
 
 ## Преди да започнете
 
-Ще Ви трябва root или sudo достъп до сървъра. Работете от две SSH сесии едновременно, когато правите промени по firewall-а или SSH. Ако едната сесия прекъсне, ще имате резервна за възстановяване.
+Ще Ви е необходим root или sudo достъп до сървъра. Работете от две SSH сесии едновременно, когато правите промени по защитната стена или по SSH. Ако едната сесия прекъсне, ще имате резервна за възстановяване.
 
-Винаги правете backup на конфигурационните файлове преди редакция:
+Винаги правете резервно копие на конфигурационните файлове, преди да ги промените:
 
 ```bash
 cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
 ```
 
-## Стъпка 1: Заключете SSH
+## Стъпка 1: Защитете SSH
 
-SSH е входната врата към сървъра ви. Всичко останало зависи от това той да е добре защитен.
+SSH е входната врата към сървъра Ви. Всичко останало зависи от това той да е добре защитен.
 
-### Изключете password authentication
+### Изключете влизането с парола
 
-Ако атакуващ може да пробва пароли през SSH, сървърът Ви постоянно ще бъде подложен на brute-force опити. Използвайте само key-based authentication.
+Ако SSH приема пароли, сървърът Ви постоянно ще бъде подложен на опити за отгатването им. Влизайте само с SSH ключ.
 
 ```bash
 # /etc/ssh/sshd_config
@@ -38,17 +38,17 @@ KbdInteractiveAuthentication no
 
 ### Задайте PermitRootLogin изрично
 
-Стойността по подразбиране варира между различните дистрибуции. Не разчитайте на нея. Задайте я ръчно.
+Стойността по подразбиране в OpenSSH е `prohibit-password`, но някои дистрибуции и готови VPS образи идват с друга. Не разчитайте на нея. Задайте я изрично.
 
 ```bash
 PermitRootLogin prohibit-password
 ```
 
-Това позволява root login чрез SSH ключове, но не и с парола. Ако никога не влизате директно като root, задайте `no`.
+Така root може да влиза с SSH ключ, но не и с парола. Ако никога не влизате директно като root, задайте `no`.
 
 ### Намалете MaxAuthTries
 
-По подразбиране има 6 опита на връзка. Намалете ги, за да забавите brute-force атаките.
+По подразбиране са разрешени 6 опита на връзка. Намалете ги, за да забавите отгатването.
 
 ```bash
 MaxAuthTries 3
@@ -56,35 +56,33 @@ MaxAuthTries 3
 
 ### Изключете X11 forwarding
 
-X11 forwarding не е нужен на сървър и може да бъде използван за кражба на credentials чрез xauth cookie hijacking.
+X11 forwarding не е необходим на сървър, а може да бъде използван за кражба на данни за достъп (xauth cookie).
 
 ```bash
 X11Forwarding no
 ```
 
-### Валидирайте и презаредете
+### Проверете и презаредете
 
-Винаги тествайте конфигурацията преди reload, за да не се заключите навън заради печатна грешка.
+Винаги проверявайте конфигурацията, преди да я презаредите, за да не загубите достъп до сървъра поради печатна грешка.
 
 ```bash
 sshd -t && systemctl reload ssh
 ```
 
-След това потвърдете, че все още можете да влезете от втори терминал, преди да затворите текущата сесия.
-
-## Стъпка 2: Защитете firewall-а
-
-Добрият firewall има default deny policy и отваря само това, което реално е нужно. Всичко останало се блокира.
-
-### Задайте default DROP policy
-
-Разликата между DROP и ACCEPT като default policy е разликата между заключена и отворена врата.
+Много VPS образи имат настройки и в `/etc/ssh/sshd_config.d/`. Тези файлове се четат първи и важи първата прочетена стойност, така че файл оттам може незабелязано да разреши паролите отново. Проверете кои стойности използва SSH в действителност:
 
 ```bash
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT ACCEPT
+sshd -T | grep -Ei "^(passwordauthentication|kbdinteractive|permitrootlogin|maxauthtries|x11forwarding)"
 ```
+
+След това се уверете от втори терминал, че все още можете да влезете, преди да затворите текущата сесия.
+
+## Стъпка 2: Настройте защитната стена
+
+Добрата защитна стена забранява всичко по подразбиране и отваря само това, което наистина е необходимо.
+
+Редът е важен. Първо добавете правилата, които пускат Вас, и чак накрая сменете политиката по подразбиране на DROP. Ако го направите обратно през SSH, ще прекъснете собствената си връзка. Преди да започнете, проверете и къде Вашият доставчик предлага аварийна конзола.
 
 ### Разрешете само необходимото
 
@@ -94,85 +92,97 @@ iptables -P OUTPUT ACCEPT
 # Loopback (винаги разрешен)
 iptables -A INPUT -i lo -j ACCEPT
 
-# Established connections
-iptables -A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+# Вече установени връзки
+iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 
-# ICMP с rate limiting
-iptables -A INPUT -p icmp --icmp-type any -m limit --limit 10/s -j ACCEPT
+# ICMP (ping) с ограничение
+iptables -A INPUT -p icmp -m limit --limit 10/s --limit-burst 20 -j ACCEPT
 
-# SSH - само от trusted IP
+# SSH - само от Вашия адрес (махнете "-s YOUR_IP/32", ако адресът Ви се променя)
 iptables -A INPUT -s YOUR_IP/32 -p tcp --dport 22 -j ACCEPT
 
 # Web
 iptables -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
 
-# XMPP client-to-server
+# XMPP клиенти
 iptables -A INPUT -p tcp -m multiport --dports 5222,5223 -j ACCEPT
 
-# XMPP server-to-server (federation)
+# Връзки с други XMPP сървъри
 iptables -A INPUT -p tcp -m multiport --dports 5269,5270 -j ACCEPT
 
-# XMPP HTTPS API и file upload
+# Качване на файлове, BOSH и WebSocket (не е нужно, ако nginx ги препраща от порт 443)
 iptables -A INPUT -p tcp --dport 5443 -j ACCEPT
 
-# STUN/TURN за voice и video
+# STUN/TURN за гласови и видео разговори
 iptables -A INPUT -p udp --dport 3478 -j ACCEPT
 iptables -A INPUT -p tcp --dport 5349 -j ACCEPT
-iptables -A INPUT -p udp --dport 5349 -j ACCEPT
 
-# TURN relay ports
-iptables -A INPUT -p tcp -m multiport --dports 49152:65535 -j ACCEPT
-iptables -A INPUT -p udp -m multiport --dports 49152:65535 -j ACCEPT
-
-# Финален deny
-iptables -A INPUT -j REJECT --reject-with icmp-host-prohibited
+# Портове, през които TURN препраща разговорите
+iptables -A INPUT -p udp --dport 49152:65535 -j ACCEPT
 ```
 
-### Блокирайте опасните портове изрично
+### Забранете всичко останало
 
-Дори default policy-то Ви да е DROP, добавете изрични блокове за портове, които никога не трябва да бъдат достъпни. Това Ви пази, ако policy-то случайно бъде reset-нато.
+Разликата между DROP и ACCEPT като политика по подразбиране е разликата между заключена и отворена врата. Вашият достъп вече е разрешен, така че затворете останалото:
 
 ```bash
-# Erlang Port Mapper - никога не го expose-вайте
-iptables -A INPUT -p tcp --dport 4369 -j DROP
-
-# MQTT plaintext - блокирайте го, освен ако не Ви трябва
-iptables -A INPUT -p tcp --dport 1883 -j DROP
-
-# RPC portmapper - ненужен за XMPP сървър
-iptables -A INPUT -p tcp --dport 111 -j DROP
-iptables -A INPUT -p udp --dport 111 -j DROP
+iptables -P INPUT DROP
+iptables -P FORWARD DROP
+iptables -P OUTPUT ACCEPT
 ```
+
+Ако на сървъра работи и Docker или той препраща трафик за други машини, проверете как им влияе правилото за FORWARD.
+
+### Проверете опасните портове отвън
+
+Някои портове никога не трябва да бъдат достъпни: 4369 и 5210 (Erlang), 1883 (MQTT без криптиране), 111 (RPC portmapper) и 5432 (PostgreSQL). Политиката DROP вече ги блокира. Все пак проверете, и то от друг компютър, а не от самия сървър:
+
+```bash
+nmap -Pn -p 111,1883,4369,5210,5432 yourdomain.tld
+```
+
+Всички трябва да са отбелязани като `filtered`.
 
 ### Проверете IPv6
 
-Дори да нямате публичен IPv6 адрес, проверете дали ip6tables правилата са настроени. Честа грешка е да има добри IPv4 правила и IPv6 да бъде забравен напълно.
+Дори да нямате публичен IPv6 адрес, проверете дали ip6tables правилата са настроени. Честа грешка е правилата за IPv4 да са добри, а IPv6 да бъде напълно забравен.
 
 ```bash
 ip -6 addr show
 ip6tables -L INPUT -n
 ```
 
-Ако имате публични IPv6 адреси, приложете еквивалентни правила с ip6tables. Ако имате само link-local адреси (`fe80::`), нямате публичен IPv6 exposure.
-
-### Запазете и направете правилата persistent
-
-Правилата в паметта се губят след reboot. Запазете ги и ги restore-вайте при стартиране.
+Ако имате публични IPv6 адреси, добавете същите правила с ip6tables. Едно от тях е различно: IPv6 не работи без ICMPv6, затова го разрешете изцяло:
 
 ```bash
-iptables-save > /opt/iptables-rules
+ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+```
 
-# В root crontab:
-@reboot /usr/sbin/iptables-restore < /opt/iptables-rules
+Ако имате само link-local адреси (`fe80::`), сървърът не е достъпен от интернет през IPv6. Задайте правилата въпреки това, защото доставчикът Ви може да включи IPv6 по-късно.
+
+### Запазете правилата
+
+След рестартиране правилата в паметта се губят. Пакетът `iptables-persistent` ги записва в `/etc/iptables/` и ги зарежда рано при стартиране, за IPv4 и за IPv6:
+
+```bash
+apt install iptables-persistent
+netfilter-persistent save
+```
+
+Изпълнявайте втората команда след всяка промяна. После рестартирайте сървъра веднъж и проверете дали правилата са заредени:
+
+```bash
+iptables -L INPUT -n
+ip6tables -L INPUT -n
 ```
 
 ## Стъпка 3: Защитете операционната система
 
-Тези промени отнемат няколко минути и значително намаляват attack surface-а.
+Тези промени отнемат няколко минути и оставят много по-малко възможности за атака.
 
 ### Изключете ненужните услуги
 
-Услугите, които не използвате, са услуги, които могат да бъдат exploit-нати. На XMPP сървър обикновено не са Ви нужни:
+Всяка услуга, която не използвате, е излишна възможност за атака. На XMPP сървър обикновено не са Ви необходими:
 
 ```bash
 systemctl disable --now rpcbind rpcbind.socket
@@ -180,44 +190,51 @@ systemctl disable --now ModemManager
 systemctl disable --now avahi-daemon
 ```
 
-Проверете какво работи:
+Ако някоя команда отговори, че услугата не съществува, значи тя не е инсталирана и всичко е наред.
+
+Проверете кои услуги работят:
 
 ```bash
 systemctl list-units --type=service --state=running
 ```
 
-Поставяйте под въпрос всичко непознато.
+Проучете всичко, което не Ви е познато.
 
-### Kernel hardening параметри
+### Настройки на ядрото
 
 Добавете това в `/etc/sysctl.d/99-hardening.conf`:
 
 ```ini
-# Изключва IP source routing - предотвратява path manipulation атаки
+# Изключва IP source routing - подателят не може да избира пътя на пакетите
 net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
 net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
 
-# Изключва ICMP redirects - предотвратява man-in-the-middle чрез фалшиви router съобщения
+# Изключва ICMP redirects - предпазва от фалшиви съобщения от името на рутера
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
 net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 
-# Логва пакети с невъзможни source адреси
+# Записва в лога пакетите с невъзможен адрес на подателя
 net.ipv4.conf.all.log_martians = 1
 
-# SYN flood защита
+# Защита от SYN flood
 net.ipv4.tcp_syncookies = 1
 
-# Игнорира broadcast ping - предотвратява използване като DDoS amplifier
+# Не отговаря на broadcast ping - сървърът не може да бъде използван за усилване на DDoS атаки
 net.ipv4.icmp_echo_ignore_broadcasts = 1
 
 # Пълен ASLR
 kernel.randomize_va_space = 2
 
-# Без core dumps от SUID програми - предотвратява изтичане на credentials от паметта
+# Без core dumps от SUID програми - в тях може да има пароли
 fs.suid_dumpable = 0
 
-# Ограничен ptrace - предотвратява процесите да четат паметта си взаимно
+# Ограничава ptrace - един процес може да наблюдава само процесите, които сам е стартирал
 kernel.yama.ptrace_scope = 1
 ```
 
@@ -229,57 +246,59 @@ sysctl -p /etc/sysctl.d/99-hardening.conf
 
 ### Проверете потребителите и sudo достъпа
 
-Проверете кой има login shell и кой има sudo:
+Проверете кой може да влиза в системата и кой има sudo:
 
 ```bash
-grep -v "nologin\|false" /etc/passwd | grep -v "^#"
+awk -F: '$7 !~ /(nologin|false)$/ {print $1, $7}' /etc/passwd
 getent group sudo
 ```
 
-Премахнете sudo от акаунти, които не се нуждаят от него. Заключете неизползваните акаунти:
+В списъка ще видите и системни потребители като `sync`, `postgres` и `ejabberd`. Не ги променяйте.
+
+Премахнете sudo от потребителите, които не се нуждаят от него. Заключете тези, които вече не се използват:
 
 ```bash
-usermod -s /usr/sbin/nologin unused_account
-passwd -l unused_account
+usermod --lock --expiredate 1 --shell /usr/sbin/nologin unused_account
 ```
 
-Проверете за файлове без валиден owner:
+Не е достатъчно да заключите само паролата, защото SSH ключовете продължават да работят. Затова командата задава и изтекъл срок на профила, който спира и достъпа с ключ.
+
+Проверете за файлове без собственик (останали от изтрити потребители):
 
 ```bash
 find / -xdev -nouser 2>/dev/null
 ```
 
-### Активирайте автоматичните security updates
+### Включете автоматичните обновявания за сигурност
 
 ```bash
 apt install unattended-upgrades
-systemctl enable --now unattended-upgrades
+dpkg-reconfigure -plow unattended-upgrades   # отговорете с Yes
 ```
 
-## Стъпка 4: Конфигурирайте TLS правилно
+Това се отнася за пакетите от Вашата дистрибуция. Ако сте инсталирали ejabberd от хранилището на ProcessOne или от .deb файл, обновявайте го сами.
+
+## Стъпка 4: Настройте TLS правилно
 
 ### Използвайте ECC сертификати
 
-Elliptic curve (ECC/ECDSA) сертификатите са по-малки, по-бързи и също толкова сигурни спрямо RSA при еквивалентна сила. Използвайте acme.sh или certbot за EC-384 сертификат.
+Сертификатите с елиптични криви (ECC/ECDSA) са по-малки и по-бързи от RSA при същата сигурност. Използвайте acme.sh или certbot, за да издадете EC-384 сертификат. В примера всички имена сочат към Вашия сървър, а nginx показва `/var/www/html` на порт 80.
 
 ```bash
 acme.sh --issue -d yourdomain.tld --keylength ec-384 \
   -d conference.yourdomain.tld \
   -d upload.yourdomain.tld \
-  -d proxy.yourdomain.tld
+  -d proxy.yourdomain.tld \
+  --webroot /var/www/html --server letsencrypt
 ```
 
-Ако издавате и RSA сертификат за съвместимост, 2048-bit е минимумът, а 4096-bit е за предпочитане. Но за нов сървър ECC-only е по-чистият вариант.
+Ако издавате и RSA сертификат за съвместимост, 2048 бита е минимумът, а 4096 бита е за предпочитане. За нов сървър е по-просто да използвате само ECC.
 
-### Генерирайте силни DH параметри
+### DH параметри не са необходими
 
-```bash
-openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
-```
+Много ръководства препоръчват да създадете файл `dhparam.pem`, което отнема минути. Този файл е необходим само за старите DHE шифри. В списъка по-долу има само ECDHE шифри, които работят с елиптични криви, така че можете да пропуснете тази стъпка.
 
-Това отнема няколко минути. Прави се веднъж и файлът може да се използва както от nginx, така и от ejabberd.
-
-### nginx TLS конфигурация
+### TLS настройки в nginx
 
 ```nginx
 ssl_certificate     /path/to/fullchain_ecc.pem;
@@ -289,32 +308,31 @@ ssl_protocols TLSv1.2 TLSv1.3;
 ssl_ciphers   ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256;
 ssl_prefer_server_ciphers off;
 
-ssl_ecdh_curve secp384r1;
-ssl_dhparam /etc/ssl/certs/dhparam.pem;
-
 ssl_session_cache shared:SSL:10m;
 ssl_session_timeout 1d;
 ssl_session_tickets off;
 ```
 
-`ssl_prefer_server_ciphers off` е правилната настройка за TLS 1.3. `ssl_session_tickets off` е важно за forward secrecy.
+`ssl_prefer_server_ciphers off` е подходящо, защото всички шифри в списъка са силни и всяко устройство може да избере най-бързия за него. `ssl_session_tickets off` е важно за forward secrecy, защото nginx преди версия 1.23.2 криптира всички (session tickets) с един и същ ключ, докато не бъде рестартиран. По-новите версии сменят ключа сами, но когато няма session tickets, няма и ключ, който да бъде откраднат. Не променяйте `ssl_ecdh_curve`. Ако зададете само `secp384r1`, изключвате X25519, който е по-бърз и също толкова добър избор.
 
 ## Стъпка 5: Защитете nginx
 
-### Security headers
+### Защитни HTTP заглавки
 
 ```nginx
 add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "no-referrer" always;
-add_header Permissions-Policy "interest-cohort=()" always;
-add_header Content-Security-Policy "default-src 'self'; ..." always;
+add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
+add_header Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" always;
 ```
 
-Не добавяйте `X-XSS-Protection`. Той беше deprecated преди години и премахнат от Chrome. Модерните браузъри го игнорират, а старите версии на IE дори могат да се държат по-зле с него. Реалната защита идва от Content-Security-Policy.
+Две от тях могат да създадат проблеми. С `includeSubDomains` браузърите отказват обикновен HTTP за всички поддомейни в продължение на две години, затова го добавете само ако всички имат HTTPS. Content-Security-Policy спира всичко, което се зарежда от други сайтове, затова проверете страниците си и добавете само адресите, които са Ви необходими. Имайте предвид и че блок `location` със собствен ред `add_header` не наследява редовете над него.
 
-### Скрийте nginx версията
+Не добавяйте `X-XSS-Protection`. Тази заглавка е остаряла от години и е премахната от Chrome. Модерните браузъри я пренебрегват, а със старите версии на IE може дори да навреди. Истинската защита идва от Content-Security-Policy.
+
+### Скрийте версията на nginx
 
 ```nginx
 server_tokens off;
@@ -325,14 +343,22 @@ server_tokens off;
 ```nginx
 server {
     listen 80 default_server;
+    listen [::]:80 default_server;
     server_name _;
-    return 301 https://$host$request_uri;
+
+    # Подновяване на сертификатите
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 ```
 
-### Добавете rate limiting за чувствителни endpoints
+### Ограничете заявките към чувствителните страници
 
-Ако имате registration или invite endpoints, защитете ги от ботове с rate limiting в nginx. Това стои пред application logic-а и е много по-евтино като натоварване.
+Ако имате страници за регистрация или покани, защитете ги от ботове с ограничение на заявките в nginx. То действа преди самото приложение и почти не натоварва сървъра.
 
 ```nginx
 # В http {} блока:
@@ -346,12 +372,12 @@ location /invites/ {
 }
 ```
 
-### Не expose-вайте internal портове през nginx
+### Не отваряйте вътрешните портове към интернет
 
-Ако nginx proxy-ва към ejabberd на порт 8444 или подобен, backend портът трябва да бъде bind-нат само към localhost. Всеки порт, към който nginx proxy-ва, не трябва да е публично достъпен.
+Ако nginx препраща заявките към ejabberd на порт 8444 или друг подобен, този порт трябва да слуша само на localhost. Нито един порт, към който nginx препраща, не трябва да е публично достъпен.
 
 ```yaml
-# ejabberd - bind-вайте internal HTTP listeners само към localhost
+# ejabberd - вътрешните HTTP портове слушат само на localhost
 port: 8444
 ip: "127.0.0.1"
 ```
@@ -360,7 +386,7 @@ ip: "127.0.0.1"
 
 ### Изисквайте TLS за всички връзки
 
-Client-to-server връзките трябва задължително да използват STARTTLS. Plain връзките трябва да бъдат отказвани.
+Връзките от клиентите трябва задължително да използват STARTTLS. Некриптираните връзки трябва да бъдат отказвани.
 
 ```yaml
 listen:
@@ -374,13 +400,12 @@ listen:
     ip: "::"
     module: ejabberd_s2s_in
     protocol_options:
-      - no_sslv2
       - no_sslv3
       - no_tlsv1
       - no_tlsv1_1
 ```
 
-Изисквайте TLS и за server-to-server federation:
+Изисквайте TLS и за връзките с други сървъри:
 
 ```yaml
 s2s_use_starttls: required
@@ -388,11 +413,14 @@ s2s_use_starttls: required
 
 ### Използвайте SCRAM за съхранение на пароли
 
-Никога не съхранявайте пароли в plaintext. Използвайте SCRAM, който пази salted hash, от който оригиналната парола не може да бъде възстановена.
+Никога не съхранявайте паролите в открит вид. Използвайте SCRAM, който вместо паролата пази хеш със сол. Ако базата бъде открадната, нападателят трябва да отгатва паролите една по една. Слабите пароли все пак могат да бъдат отгатнати.
 
 ```yaml
 auth_password_format: scram
+auth_scram_hash: sha256
 ```
+
+Задайте и двете настройки на нов сървър. Ако вече имате потребители, техните пароли остават записани както досега, затова прочетете документацията на ejabberd, преди да променяте тези опции.
 
 ### Изключете слабите SASL механизми
 
@@ -402,11 +430,11 @@ disable_sasl_mechanisms:
   - "X-OAUTH2"
 ```
 
-DIGEST-MD5 изисква reversible password storage, което обезсмисля SCRAM. Изключете го.
+DIGEST-MD5 е остарял и не работи с пароли, съхранени като SCRAM. Изключете го.
 
-### Конфигурирайте fail2ban
+### Настройте mod_fail2ban
 
-ejabberd има вграден brute-force protection модул. Използвайте го.
+ejabberd има вграден модул за защита от отгатване на пароли. Използвайте го.
 
 ```yaml
 mod_fail2ban:
@@ -414,31 +442,31 @@ mod_fail2ban:
   c2s_max_auth_failures: 5
 ```
 
-Пет неуспешни опита водят до шестчасова забрана за свързване.
+След пет неуспешни опита адресът е блокиран за шест часа.
 
-### Bind-нете admin портовете само към internal IP
+### Административните портове да слушат само на вътрешен адрес
 
-Admin web panel-ът и API портовете не трябва да бъдат достъпни от публичния интернет, дори firewall-ът да ги ограничава. Bind-нете ги към internal interface-а.
+Административният панел и портовете на API не трябва да бъдат достъпни от интернет, дори защитната стена да ги ограничава. Задайте им вътрешния адрес на сървъра или `127.0.0.1` и ги отваряйте през SSH тунел.
 
 ```yaml
   -
     port: 6443
-    ip: "172.16.x.x"   # internal IP на сървъра, не ::
+    ip: "172.16.x.x"   # вътрешният адрес на сървъра, не ::
     module: ejabberd_http
     tls: true
     request_handlers:
       /admin: ejabberd_web_admin
 ```
 
-### Изключете неизползваните модули и listeners
+### Изключете модулите и портовете, които не използвате
 
-Ако не използвате MQTT, коментирайте го:
+Ако не използвате MQTT, сложете `#` пред реда:
 
 ```yaml
 # mod_mqtt: {}
 ```
 
-Ако не използвате built-in ACME на ejabberd (защото използвате acme.sh например), коментирайте listener-а на порт 5280 изцяло:
+Ако не използвате вградения ACME на ejabberd (например защото използвате acme.sh), изключете порт 5280 по същия начин. В конфигурацията по подразбиране на него е и административният панел, затова първо се уверете, че имате друг достъп до панела:
 
 ```yaml
 # -
@@ -449,120 +477,120 @@ Admin web panel-ът и API портовете не трябва да бъдат
 
 Всеки зареден модул е код, който се изпълнява. Оставете само това, което реално използвате.
 
-### Заключете Erlang distribution порта
+### Затворете порта на Erlang
 
-Това е един от най-пренебрегваните проблеми при ejabberd сървърите. Erlang използва port mapper daemon (epmd) и отделен distribution порт за inter-node комуникация. По подразбиране слушат на всички interfaces.
+Това е един от най-често пропусканите проблеми при ejabberd сървърите. Erlang използва отделна програма (epmd) и още един порт (distribution port), през които сървърите в един клъстер се свързват помежду си. По подразбиране те слушат на всички мрежови адреси.
 
-В `/opt/ejabberd/conf/ejabberdctl.cfg` uncomment-нете:
+В `/opt/ejabberd/conf/ejabberdctl.cfg` махнете `#` пред тези две настройки и им задайте следните стойности (при пакета от Debian или Ubuntu файлът е `/etc/ejabberd/ejabberdctl.cfg`):
 
 ```bash
 INET_DIST_INTERFACE=127.0.0.1
 ERL_DIST_PORT=5210
-ERL_EPMD_ADDRESS=127.0.0.1
 ```
 
-След това рестартирайте ejabberd, не само reload:
+След това рестартирайте ejabberd. Презареждането не е достатъчно:
 
 ```bash
 systemctl restart ejabberd
 ```
 
-След тази промяна epmd вече няма да е нужен и няма да стартира. Distribution портът ще бъде само на localhost и на фиксиран порт, което е много по-лесно за одит.
+Когато `ERL_DIST_PORT` е зададен, ejabberd не се нуждае от epmd и не го стартира. Портът на Erlang ще бъде постоянен и достъпен само от самия сървър, което се проверява много по-лесно.
 
 Проверете:
 
 ```bash
 ss -tlnp | grep -E "4369|5210"
-# Трябва да виждате само 127.0.0.1:5210 или нищо
+# Трябва да виждате само 127.0.0.1:5210
 ```
+
+Ако порт 4369 все още е в списъка, това е старият процес epmd отпреди промяната. След рестартиране на сървъра няма да го има.
 
 ## Стъпка 7: Защитете PostgreSQL
 
-### Слушайте само на localhost
+### Само локален достъп
 
-По подразбиране PostgreSQL слуша на localhost. Направете го изрично в `postgresql.conf`:
+По подразбиране PostgreSQL слуша само на localhost. Задайте го изрично в `postgresql.conf`:
 
 ```ini
 listen_addresses = 'localhost'
 ```
 
-Проверете дали не е expose-нат externally:
+Проверете дали не е достъпен отвън:
 
 ```bash
 ss -tlnp | grep postgres
-# Трябва да показва само 127.0.0.1:5432
+# Трябва да показва само 127.0.0.1:5432 и [::1]:5432
 ```
 
-### Използвайте scram-sha-256 authentication
+### Използвайте scram-sha-256
 
-В `pg_hba.conf` използвайте scram-sha-256 вместо md5 за всички TCP връзки. md5 е слаб и deprecated.
+В `pg_hba.conf` използвайте scram-sha-256 вместо md5 за всички TCP връзки. md5 е слаб и остарял.
 
 ```text
 host    all    all    127.0.0.1/32    scram-sha-256
 host    all    all    ::1/128         scram-sha-256
 ```
 
-Никога не използвайте `trust` authentication. `trust` означава, че не се изисква парола.
+Ако досега паролата е била записана като md5, задайте я отново, преди да промените този файл, с `\password ejabberd` в `psql`. В противен случай ejabberd няма да може да се свърже с базата.
 
-### Дайте на ejabberd минимални database права
+Никога не използвайте `trust`. С него базата не изисква парола.
 
-Database user-ът на ejabberd трябва да има достъп само до ejabberd базата. Без superuser, без createdb, без replication права.
+### Дайте на ejabberd само необходимите права
+
+Потребителят на ejabberd трябва да има достъп само до базата на ejabberd, без права на superuser, createdb или replication.
 
 ```sql
 CREATE USER ejabberd WITH PASSWORD 'strong_password';
-GRANT CONNECT ON DATABASE ejabberd TO ejabberd;
-GRANT USAGE ON SCHEMA public TO ejabberd;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ejabberd;
+CREATE DATABASE ejabberd OWNER ejabberd;
+REVOKE CONNECT ON DATABASE ejabberd FROM PUBLIC;
 ```
 
-### Премахнете неизползваните pg_hba entries
+Потребителят притежава само тази база. Това е необходимо, за да може ejabberd да създаде таблиците си и да ги променя при обновяване.
 
-Ако не използвате PostgreSQL replica, премахнете replication entries от `pg_hba.conf`. Те са там по подразбиране и нямат никаква полза на standalone сървър.
+### Премахнете излишните редове от pg_hba.conf
 
-## Стъпка 8: Настройте intrusion detection
+Ако нямате PostgreSQL реплика, премахнете редовете с `replication` от `pg_hba.conf`. Те са там по подразбиране, но не са необходими, когато сървърът е само един.
+
+## Стъпка 8: Настройте засичане на атаки
 
 ### Инсталирайте CrowdSec
 
-CrowdSec е модерен заместител на fail2ban с community threat intelligence feed. Засича атаки в логовете Ви и автоматично блокира атакуващите, като същевременно споделя анонимизирани данни с CrowdSec мрежата.
+CrowdSec е модерен заместител на fail2ban със списък на опасните адреси, който се поддържа от общността. Той открива атаки в логовете Ви и автоматично блокира нападателите. Същевременно споделя с мрежата на CrowdSec данни за атаките, например IP адреса на нападателя.
 
 ```bash
 curl -s https://install.crowdsec.net | bash
-apt install crowdsec-firewall-bouncer-iptables
+apt install crowdsec crowdsec-firewall-bouncer-iptables
 ```
 
-CrowdSec автоматично ще разпознава често срещани атаки срещу SSH, nginx и ejabberd, ако настроите правилните parsers.
+Първата команда добавя хранилището с пакетите на CrowdSec. Прочетете скрипта, преди да го изпълните, както всеки скрипт от интернет.
 
-### Backup на firewall правилата
-
-Firewall правилата трябва да оцелеят след reboot. Тествайте това като рестартирате сървъра и проверите дали правилата са заредени:
-
-```bash
-iptables -L INPUT -n | head -5
-```
+При инсталирането CrowdSec открива познатите му услуги, например SSH и nginx, и включва правилата за тях. С `cscli collections list` ще видите кои са те. Готови правила за ejabberd няма, затова `mod_fail2ban` от стъпка 6 е важен.
 
 ## Неща, които си струва да проверявате периодично
 
 След като сървърът вече работи, отделяйте време на няколко месеца за следните проверки:
 
-**Изтичане на сертификати.** Дори с автоматично подновяване, проверявайте дали реално работи. Сървър с изтекъл сертификат прекъсва всички client връзки веднага.
+**Изтичане на сертификати.** Дори с автоматично подновяване, проверявайте дали реално работи. Ако сертификатът на сървъра изтече, приложенията веднага спират да се свързват с него.
 
 ```bash
 acme.sh --list
-openssl x509 -in /path/to/fullchain.pem -noout -enddate
+openssl s_client -connect yourdomain.tld:5223 -servername yourdomain.tld </dev/null 2>/dev/null | openssl x509 -noout -enddate
 ```
 
-**Неуспешни login опити.** Проверявайте какво блокират CrowdSec или fail2ban. Pattern-ите в source IP адресите и времето могат да покажат дали някой таргетира конкретно вашия сървър.
+Втората команда проверява работещия сървър. Подновеният файл на диска не помага, ако ejabberd все още използва стария.
+
+**Неуспешни опити за влизане.** Проверявайте какво блокират CrowdSec или fail2ban. По адресите и по времето на опитите може да се разбере дали някой атакува точно Вашия сървър.
 
 ```bash
 cscli decisions list
-journalctl -u ssh | grep "Failed"
+journalctl -u ssh | grep -E "Failed|Invalid user"
 ```
 
-**Listening портове.** Пускайте `ss -tlnp` от време на време и сравнявайте резултата с това, което очаквате. Нов порт винаги си струва да бъде проверен.
+**Отворени портове.** Изпълнявайте `ss -tulnp` от време на време и сравнявайте резултата с това, което очаквате. Нов порт винаги си струва да бъде проверен.
 
-**Потребители и sudo.** След промени в екипа проверявайте дали sudo групата все още е коректна. Акаунтите на хора, които вече нямат достъп, трябва да бъдат заключени или изтрити.
+**Потребители и sudo.** След промени в екипа проверявайте дали в групата sudo са само правилните хора. Профилите на хората, които вече не трябва да имат достъп, трябва да бъдат заключени или изтрити.
 
-**OS updates.** `unattended-upgrades` се грижи автоматично за security patches, но все пак проверявайте от време на време дали услугата още работи и дали няма package holds, които блокират критични updates.
+**Обновявания на системата.** `unattended-upgrades` инсталира автоматично поправките за сигурност, но все пак проверявайте от време на време дали услугата работи и дали няма задържани пакети (`apt-mark showhold`), които спират важни обновявания.
 
 ## Кратка справка: За какво служи всеки порт
 
@@ -570,26 +598,27 @@ journalctl -u ssh | grep "Failed"
 
 | Порт | Протокол | Предназначение | Отворен за |
 |------|----------|---------|---------|
-| 5222 | TCP | XMPP client връзки (STARTTLS) | Всички |
-| 5223 | TCP | XMPP client връзки (Direct TLS) | Всички |
-| 5269 | TCP | Federation inbound (STARTTLS) | Всички |
-| 5270 | TCP | Federation inbound (Direct TLS) | Всички |
-| 5443 | TCP | BOSH, WebSocket, file upload | Всички |
-| 5280 | TCP | HTTP admin / ACME challenge | Само trusted IP или localhost |
-| 6443 | TCP | Admin web panel | Само trusted IP |
-| 8444 | TCP | Registration, invites (proxied) | Само localhost |
-| 3478 | UDP | STUN | Всички |
-| 5349 | TCP/UDP | TURN over TLS | Всички |
+| 5222 | TCP | Връзки от клиенти (STARTTLS) | Всички |
+| 5223 | TCP | Връзки от клиенти (Direct TLS) | Всички |
+| 5269 | TCP | Връзки от други сървъри (STARTTLS) | Всички |
+| 5270 | TCP | Връзки от други сървъри (Direct TLS) | Всички |
+| 5443 | TCP | BOSH, WebSocket, качване на файлове | Всички или само localhost, ако е зад nginx |
+| 5280 | TCP | Административен панел, ACME | Само доверен адрес или localhost |
+| 6443 | TCP | Административен панел | Само доверен адрес |
+| 8444 | TCP | Регистрация и покани (през nginx) | Само localhost |
+| 3478 | UDP | STUN/TURN | Всички |
+| 5349 | TCP | STUN/TURN през TLS | Всички |
+| 49152-65535 | UDP | Препращане на разговори (TURN) | Всички |
 | 4369 | TCP | Erlang epmd | Напълно блокиран |
-| 1883 | TCP | MQTT (plaintext) | Блокиран, освен ако не е нужен |
-| 5210 | TCP | Erlang distribution (fixed) | Само localhost |
+| 1883 | TCP | MQTT (без криптиране) | Блокиран, освен ако не е необходим |
+| 5210 | TCP | Erlang distribution (постоянен) | Само localhost |
 
-## Бележка за **Defense in Depth**
+## Защита на няколко нива
 
-Нито една от тези стъпки не е магическо решение сама по себе си. Целта е всеки layer да бъде защитен независимо, така че ако едно нещо се провали или бъде грешно конфигурирано, друг слой да го компенсира.
+Нито една от тези стъпки не е достатъчна сама по себе си. Целта е всяко ниво да бъде защитено независимо от останалите, така че при пропуск на едно място следващото да спре атаката.
 
-Например: bind-нете admin порта на ejabberd към localhost И го ограничете през iptables. Ако някой случайно промени ejabberd конфигурацията, iptables пак ще го блокира. Ако някой случайно премахне iptables правилото, bind address-ът пак ще го ограничава. Две независими защити за един чувствителен порт.
+Например: нека административният порт на ejabberd слуша само на localhost И го ограничете през iptables. Ако някой случайно промени конфигурацията на ejabberd, iptables пак ще го блокира. Ако някой случайно премахне правилото в iptables, портът пак няма да е достъпен отвън. Две независими защити за един чувствителен порт.
 
-Същото важи и за registration-а. Използвайте hCaptcha на nginx layer-а И настройте rate limiting И използвайте fail2ban модула на ejabberd. Ботовете, които минат през един layer, ще ударят следващия.
+Същото важи и за регистрацията. Поставете captcha пред страницата за регистрация И ограничете заявките в nginx И използвайте модула mod_fail2ban на ejabberd. Ако някой бот премине през едната защита, следващата ще го спре.
 
-Self-hosting на XMPP си заслужава усилието. С правилно конфигуриран сървър получавате истински лична комуникация под ваш контрол. Hardening стъпките по-горе не са optional extras. Те са част от това да поддържате сървър отговорно.
+Собственият XMPP сървър си заслужава усилието. Когато е настроен правилно, той Ви дава наистина лична комуникация под Ваш контрол. Стъпките по-горе не са добавка по желание. Те са част от отговорното поддържане на сървър.

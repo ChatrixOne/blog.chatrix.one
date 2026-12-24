@@ -12,22 +12,13 @@ Monal is a free, open-source XMPP chat app for iPhone and iPad. This guide walks
 
 ## Step 1 - Go to chatrix.one and start registration
 
-Open your browser, go to **[chatrix.one](https://chatrix.one)** and tap **Create an account**. You will be asked to confirm you are human — tick the **I am human** box and tap **Continue**.
+Open your browser, go to **[chatrix.one](https://chatrix.one)** and tap **Create an account**. You will be asked to confirm you are human: tick the **I am human** box and tap **Continue**.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/02-chatrix-homepage.png" style="width:100%;border-radius:12px;" alt="Chatrix.One homepage">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Create an account</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/03-captcha-unchecked.png" style="width:100%;border-radius:12px;" alt="hCaptcha unchecked">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Read the short rules</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/04-captcha-checked.png" style="width:100%;border-radius:12px;" alt="hCaptcha checked">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tick the box, then Continue</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/02-chatrix-homepage.png" alt="Chatrix.One homepage" caption="Tap Create an account" >}}
+{{< shot src="/images/posts/monal-tutorial/03-captcha-unchecked.png" alt="hCaptcha without a tick" caption="Read the short rules" >}}
+{{< shot src="/images/posts/monal-tutorial/04-captcha-checked.png" alt="hCaptcha with a tick" caption="Tick the box, then Continue" >}}
+{{< /shots >}}
 
 ---
 
@@ -35,135 +26,84 @@ Open your browser, go to **[chatrix.one](https://chatrix.one)** and tap **Create
 
 On the invite page, find **Monal** and tap **Select**. You will be taken to a two-step guide: first install the app from the App Store, then come back and accept the invite.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/05-invite-page-monal.png" style="width:100%;border-radius:12px;" alt="Invite page showing Monal">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Find Monal on the list</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/06-monal-select.png" style="width:100%;border-radius:12px;" alt="Monal card with Select button">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Select</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/07-join-chatrix-with-monal.png" style="width:100%;border-radius:12px;" alt="Join Chatrix with Monal steps">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Two steps: install, then accept</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/05-invite-page-monal.png" alt="Invite page showing Monal" caption="Find Monal on the list" >}}
+{{< shot src="/images/posts/monal-tutorial/06-monal-select.png" alt="Monal card with a Select button" caption="Tap Select" >}}
+{{< shot src="/images/posts/monal-tutorial/07-join-chatrix-with-monal.png" alt="Page with the two steps for joining Chatrix.One with Monal" caption="Two steps: install, then accept" >}}
+{{< /shots >}}
 
 Tap **Download on the App Store**, install Monal, then come back to the browser and tap **Accept invite using Monal**.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/08-appstore-downloading.png" style="width:100%;border-radius:12px;" alt="Monal downloading in App Store">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap the cloud icon to download</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/09-appstore-installed.png" style="width:100%;border-radius:12px;" alt="Monal installed in App Store">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Open button means it is ready</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/08-appstore-downloading.png" alt="Monal in the App Store with a cloud icon" caption="Tap the cloud icon to download" >}}
+{{< shot src="/images/posts/monal-tutorial/09-appstore-installed.png" alt="Monal in the App Store with an Open button" caption="The Open button means it is ready" >}}
+{{< shot src="/images/posts/monal-tutorial/10-accept-invite.png" alt="Invite page with the button Accept invite using Monal" caption="Back in the browser: accept the invite" >}}
+{{< /shots >}}
 
 ---
 
 ## Step 3 - Allow notifications and go through the intro
 
-Monal opens and asks for notification permission. Tap **Allow** so you do not miss messages. Then swipe through the short welcome screens and tap **Next**.
+Monal opens and asks for notification permission. Tap **Allow** so you do not miss messages. Then read the short welcome screens and tap **Next**.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/10-notifications-permission.png" style="width:100%;border-radius:12px;" alt="Notification permission dialog">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Allow</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/11-welcome-screen.png" style="width:100%;border-radius:12px;" alt="Monal welcome screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Welcome to Monal</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/13-features-screen.png" style="width:100%;border-radius:12px;" alt="Monal features screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Next through the intro</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/10-notifications-permission.png" alt="Notification permission dialog" caption="Tap Allow" >}}
+{{< shot src="/images/posts/monal-tutorial/11-welcome-screen.png" alt="Monal welcome screen" caption="Welcome to Monal" >}}
+{{< shot src="/images/posts/monal-tutorial/13-features-screen.png" alt="Monal features screen" caption="Tap Next through the intro" >}}
+{{< /shots >}}
 
 ---
 
 ## Step 4 - Review privacy settings
 
-Monal shows a few privacy toggles. These control read receipts, typing notifications and who can contact you. Set them to your liking and tap **Next** through each screen. Tap **Close** on the last one.
+Monal shows a few privacy switches. They control read receipts, typing notifications and who can write to you or call you. Set them to your liking and tap **Next** through each screen. Tap **Close** on the last one.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/14-privacy-settings-1.png" style="width:100%;border-radius:12px;" alt="Privacy settings activity indications">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Activity settings</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/15-privacy-settings-2.png" style="width:100%;border-radius:12px;" alt="Privacy settings interactions">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Interaction settings</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/16-customize-screen.png" style="width:100%;border-radius:12px;" alt="Even more to customize screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Close to continue</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/14-privacy-settings-1.png" alt="Settings screen with the activity indications" caption="What your contacts can see" >}}
+{{< shot src="/images/posts/monal-tutorial/15-privacy-settings-2.png" alt="Settings screen with the interactions" caption="Who can write to you and call you" >}}
+{{< shot src="/images/posts/monal-tutorial/16-customize-screen.png" alt="Last intro screen with a Close button" caption="Tap Close to continue" >}}
+{{< /shots >}}
 
 ---
 
 ## Step 5 - Register your account
 
-You are now on the Welcome screen. Tap **Register a new account**. The server field is already set to **chatrix.one**. Pick a username and a strong password, then tap **Register with chatrix.one**.
+Because you came from the invite, Monal opens the **Register** form with **chatrix.one** already filled in. Pick a username and a strong password, type the password twice, then tap **Register with chatrix.one**.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/17-welcome-login.png" style="width:100%;border-radius:12px;" alt="Monal welcome login screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Tap Register a new account</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/18-register-form.png" style="width:100%;border-radius:12px;" alt="Register form with chatrix.one">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Server is pre-filled, choose your username</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/20-success.png" style="width:100%;border-radius:12px;" alt="Success popup">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Success! Write down your address</figcaption>
-  </figure>
-</div>
+> Do you see a Welcome screen with a login form instead? Go back to the invite page in your browser and tap **Accept invite using Monal** once more. Chatrix.One accepts new accounts only through an invite.
 
-A **Success!** popup confirms your new address, something like `yourname@chatrix.one`. Tap **Close**.
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/18-register-form.png" alt="Register form with chatrix.one filled in" caption="The server is filled in, choose a username" >}}
+{{< shot src="/images/posts/monal-tutorial/20-success.png" alt="Success message with the new address" caption="Success! Remember your address" >}}
+{{< /shots >}}
+
+A **Success!** popup confirms your new address, something like `yourname@chatrix.one`. Tap **Close**. Save the password in a safe place: you did not give an email or phone number, so nobody can prove the account is yours if you forget it.
 
 ---
 
 ## Step 6 - Add a contact and start chatting
 
-You land on the **Chats** screen. Tap the contacts icon (top right), then the **+** button to add someone. Type their XMPP address in the format `name@server.tld` and tap **Add**. A contact request is sent and once they accept it, you are ready to chat.
+You land on the **Chats** screen. Tap the contacts icon (top right), then the icon of a person with a small **+** to add someone. Type their XMPP address in the format `name@server.tld` and tap **Add**. Monal sends a contact request, and once they accept it, you are ready to chat.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/21-chats-empty.png" style="width:100%;border-radius:12px;" alt="Empty Chats screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Your Chats screen</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/23-add-contact.png" style="width:100%;border-radius:12px;" alt="Add contact screen">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Enter their XMPP address</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/26-first-message.png" style="width:100%;border-radius:12px;" alt="First message sent with lock icon">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Lock icon means end-to-end encrypted</figcaption>
-  </figure>
-</div>
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/21-chats-empty.png" alt="Empty Chats screen with a contacts icon at the top right" caption="Your Chats screen" >}}
+{{< shot src="/images/posts/monal-tutorial/22-contacts-empty.png" alt="Empty Contacts screen" caption="Your contacts, still empty" >}}
+{{< shot src="/images/posts/monal-tutorial/23-add-contact.png" alt="Add contact screen with an address typed in" caption="Enter their XMPP address" >}}
+{{< shot src="/images/posts/monal-tutorial/25-permission-requested.png" alt="Message saying that the contact request was sent" caption="The request is on its way" >}}
+{{< shot src="/images/posts/monal-tutorial/26-first-message.png" alt="Chat with a first message and a closed lock at the top" caption="The closed lock means end-to-end encrypted" >}}
+{{< shot src="/images/posts/monal-tutorial/27-chats-list.png" alt="Chats list with two chats" caption="Your chats, all in one place" >}}
+{{< /shots >}}
 
-You will also find a welcome message from Chatrix.One in your chats with useful links and contact info.
+You will also find a welcome message from Chatrix.One in your chats, with useful links and contact info.
 
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;">
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/27-chats-list.png" style="width:100%;border-radius:12px;" alt="Chats list with chatrix.one and dino">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Thre are even more settings</figcaption>
-  </figure>
-  <figure style="margin:0;text-align:center;flex:1;min-width:140px;max-width:220px;">
-    <img src="/images/posts/monal-tutorial/24-welcome-message-1.png" style="width:100%;border-radius:12px;" alt="Chatrix.One welcome message">
-    <figcaption style="font-size:13px;color:#888;margin-top:6px;">Welcome message from Chatrix.One</figcaption>
-  </figure>
-</div>
+{{< welcome-bot >}}In Monal, open the chat with the bot and look at the lock at the top. If it is closed, tap it and choose **Yes, deactivate encryption**.{{< /welcome-bot >}}
+
+{{< shots >}}
+{{< shot src="/images/posts/monal-tutorial/24-welcome-message-1.png" alt="Welcome message from Chatrix.One" caption="The welcome message from Chatrix.One" >}}
+{{< /shots >}}
 
 ---
 
-That is it. You now have a free encrypted account on Chatrix.One and Monal running on your iPhone. No phone number, no email, no ads, no one reading your messages. If someone you know wants to join, send them to **[chatrix.one](https://chatrix.one)**.
+That is it. You now have a free encrypted account on Chatrix.One and Monal running on your iPhone. No phone number, no email, no ads, and nobody but you and your contacts can read your encrypted messages. If someone you know wants to join, send them to **[chatrix.one](https://chatrix.one)**.
 
 *Questions? Reach the team at admin@chatrix.one*

@@ -19,11 +19,11 @@ Almost.
 
 There is one protocol that stubbornly refused to follow that path. A protocol that has survived the rise and fall of instant messaging networks, social media empires, and countless startup chat applications. That protocol is XMPP. It is decentralized, open, extensible, and older than many of the developers using it today. Most importantly, it still works.
 
-Twenty-five years after its creation, people continue to build on it, extend it, and deploy it. There are currently over 3,000 publicly listed XMPP servers operating worldwide, with estimates suggesting the actual number including private deployments is significantly higher. While newer communication systems come and go, XMPP remains quietly operational, routing billions of XML stanzas daily. To understand why, we need to go back to the beginning.
+Twenty-five years after its creation, people continue to build on it, extend it, and deploy it. Nobody knows the exact number of XMPP servers, because anyone can run one without asking for permission, and many are private. While newer communication systems come and go, XMPP remains quietly operational. To understand why, we need to go back to the beginning.
 
 ## The Beginning: Jabber and the Open Internet
 
-The story starts in 1998. At the time, instant messaging was fragmented across several proprietary networks. AOL Instant Messenger dominated with over 50 million users, ICQ had roughly 40 million, Yahoo! Messenger and MSN Messenger were growing rapidly, and each operated as a completely closed ecosystem. If your friends used a different service, you were out of luck. There was no cross-platform messaging, no open API, and no interest from the companies involved in changing that.
+The story starts in 1998. At the time, instant messaging was fragmented across several proprietary networks. AOL Instant Messenger and ICQ had millions of users, Yahoo! had just launched its own messenger, MSN Messenger followed in 1999, and each operated as a completely closed ecosystem. If your friends used a different service, you were out of luck. There was no cross-platform messaging, no open API, and no interest from the companies involved in changing that.
 
 Jeremie Miller, a programmer from Iowa, found this situation frustrating. The internet itself was built around open protocols: SMTP for email, DNS for name resolution, HTTP for the web, IRC for group chat. Messaging seemed to be moving in the opposite direction, toward fragmentation and vendor control. His solution was a project called Jabber, with a simple goal: create an open protocol that anyone could implement and anyone could use.
 
@@ -74,7 +74,7 @@ Every XMPP user has a Jabber ID, commonly called a JID. The format is defined in
 
 The resource identifies a specific client session rather than the user in general. A single user can have multiple resources connected simultaneously, each representing a different device or client instance. For example, `alice@example.com/phone`, `alice@example.com/laptop`, and `alice@example.com/tablet` can all be active at the same time. When a message is addressed to the bare JID `alice@example.com`, the server applies a routing algorithm to decide which resource receives it, typically the one with the highest declared priority. When a message targets the full JID `alice@example.com/phone`, it is delivered specifically to that session and no other.
 
-This resource mechanism was XMPP's answer to multi-device messaging in 2004, years before the problem became mainstream. The localpart and domainpart are case-insensitive and must conform to the Nodeprep and Nameprep profiles of the Stringprep specification (RFC 3454). Resources are case-sensitive and subject to the Resourceprep profile. These rules exist to prevent ambiguity and ensure consistent address handling across different server implementations.
+This resource mechanism was XMPP's answer to multi-device messaging in 2004, years before the problem became mainstream. The localpart and domainpart are case-insensitive, while resources are case-sensitive. The first specifications checked addresses with the Stringprep rules (RFC 3454). Since RFC 7622 the newer PRECIS framework is used instead. These rules exist to prevent ambiguity and ensure consistent address handling across different server implementations.
 
 ## Presence: The Core That Makes XMPP Different
 
@@ -82,14 +82,14 @@ Most people think of messaging as sending text. XMPP was designed around a broad
 
 Presence answers questions that most protocols treat as secondary concerns: Is this user online? Are they away, busy, or in a meeting? Which device are they using? What capabilities does their current client support? The last question is handled by Entity Capabilities (XEP-0115), which allows clients to advertise a hash of their supported feature list inside every presence stanza. This means any contact who receives your presence update can immediately derive exactly which XEPs your client supports, without issuing a separate discovery query.
 
-When a user connects, their client sends a `<presence/>` stanza, which the server fans out to every authorized contact. Each contact's server then delivers the update to that contact's connected resources. This creates a subscription-based pub/sub graph at the core of every XMPP session. The server maintains a presence graph that is continuously updated as users connect, disconnect, and change status. At scale, a busy ejabberd cluster handling millions of users can process hundreds of thousands of presence stanzas per second. In the late 1990s, building this kind of real-time distributed awareness into a protocol standard was genuinely novel.
+When a user connects, their client sends a `<presence/>` stanza, which the server fans out to every authorized contact. Each contact's server then delivers the update to that contact's connected resources. This creates a subscription-based graph at the core of every XMPP session, continuously updated as users connect, disconnect, and change status. On large servers presence is often the biggest part of the traffic. In the late 1990s, building this kind of real-time distributed awareness into a protocol standard was genuinely novel.
 
 ## How a Message Travels Across the Network
 
 To understand XMPP at a technical level, it helps to trace the exact sequence of events that occurs when Alice sends a message to Bob on a different server.
 
 1. Alice's client opens a TCP connection to `example.com` on port 5222.
-2. The server sends an initial `<stream:stream>` header advertising available features.
+2. The client opens an XML stream. The server answers with its own `<stream:stream>` header and a list of the available features.
 3. The client initiates STARTTLS. The server upgrades the connection to TLS 1.2 or 1.3.
 4. The XML stream restarts over the encrypted connection.
 5. The server advertises SASL mechanisms. Alice authenticates using SCRAM-SHA-256.
@@ -103,7 +103,7 @@ To understand XMPP at a technical level, it helps to trace the exact sequence of
 13. `example.net` verifies the stanza, looks up Bob's active resources, and routes the message to the appropriate session.
 14. Bob's client receives the stanza.
 
-The full round trip from step 9 to step 14 typically completes in under 100 milliseconds on well-connected servers. Unlike HTTP where each request-response cycle involves connection setup overhead, XMPP connections remain open for the duration of the session. A client connected for hours sends thousands of stanzas over a single TCP connection, with TLS negotiation happening only once at session start.
+On well-connected servers steps 9 to 14 take a fraction of a second. XMPP connections remain open for the duration of the session. A client connected for hours sends all its stanzas over a single TCP connection, with TLS negotiation happening only once at session start.
 
 ## XML Streams: The Foundation of XMPP
 
@@ -150,20 +150,20 @@ graph LR
     ROOT --> PRES["presence"]
     ROOT --> IQ["iq"]
 
-    subgraph MSG_GROUP["message — content delivery"]
+    subgraph MSG_GROUP["message: content delivery"]
         MSG_1["Chat messages"]
         MSG_2["Group chat  (MUC)"]
         MSG_3["File transfer requests"]
         MSG_4["Encrypted payloads  (OMEMO)"]
     end
 
-    subgraph PRES_GROUP["presence — state propagation"]
+    subgraph PRES_GROUP["presence: state propagation"]
         PRES_1["Online / offline status"]
         PRES_2["Away / busy / DND"]
         PRES_3["Entity capabilities  (XEP-0115)"]
     end
 
-    subgraph IQ_GROUP["iq — request / response"]
+    subgraph IQ_GROUP["iq: request / response"]
         IQ_1["Roster management"]
         IQ_2["Service discovery  (XEP-0030)"]
         IQ_3["Room configuration"]
@@ -212,7 +212,7 @@ The `<c/>` element is the Entity Capabilities hash from XEP-0115. Any client rec
 
 ### iq
 
-IQ stands for Info/Query. These stanzas implement a synchronous request-response pattern, functioning as lightweight remote procedure calls over the XML stream. Every IQ request must receive exactly one IQ response. The `type` attribute has four values: `get` (request), `set` (write), `result` (success response), and `error` (failure response).
+IQ stands for Info/Query. These stanzas implement a strict request-response pattern, functioning as lightweight remote procedure calls over the XML stream. Every IQ request must receive exactly one IQ response. The `type` attribute has four values: `get` (request), `set` (write), `result` (success response), and `error` (failure response).
 
 A roster fetch looks like this:
 
@@ -238,9 +238,9 @@ The `id` attribute correlates requests and responses when multiple IQ exchanges 
 
 Most protocols become obsolete because they cannot adapt cleanly. The internet is littered with technologies that solved a problem well but became trapped by their own design as requirements shifted. XMPP avoided this fate through a deliberate architectural principle: keep the core protocol small and stable, and move all new functionality into independently versioned extensions.
 
-These extensions are called XMPP Extension Protocols, or XEPs. They are published, maintained, and advanced through a standards process run by the XMPP Standards Foundation (XSF), a non-profit organization founded in 2001. As of 2026, there are over 450 published XEPs covering topics ranging from basic file transfer to IoT sensor telemetry, social networking, real-time gaming, and enterprise workflow automation. Each XEP goes through a lifecycle: Experimental, Proposed, Draft, Final, and potentially Deprecated or Obsolete. This staged process means implementations have stable targets to build against, and the community can deprecate outdated extensions without breaking the core.
+These extensions are called XMPP Extension Protocols, or XEPs. They are published, maintained, and advanced through a standards process run by the XMPP Standards Foundation (XSF), a non-profit organization founded in 2001. As of December 2026, there are over 500 numbered XEPs covering topics ranging from basic file transfer to IoT sensor telemetry, social networking, real-time gaming, and enterprise workflow automation. Each XEP goes through a lifecycle: Experimental, Proposed, Stable (called Draft in the past), Final, and potentially Deferred, Deprecated or Obsolete. This staged process means implementations have stable targets to build against, and the community can deprecate outdated extensions without breaking the core.
 
-Think of the RFCs as the kernel. XEPs are the userspace. The kernel defines how stanzas are routed, streams are opened, and authentication works. Everything else lives in extensions. Not every server or client implements every XEP, and that is by design. A minimal embedded IoT client might implement only the core RFC plus XEP-0199 (ping) and XEP-0060 (PubSub). A full-featured desktop client like Gajim implements well over 50 XEPs. Both are valid XMPP implementations. Both interoperate on the stanza routing level regardless of their respective feature sets.
+Think of the RFCs as the kernel. XEPs are the userspace. The kernel defines how stanzas are routed, streams are opened, and authentication works. Everything else lives in extensions. Not every server or client implements every XEP, and that is by design. A minimal embedded IoT client might implement only the core RFC plus XEP-0199 (ping) and XEP-0060 (PubSub). A full-featured desktop client like Gajim implements dozens of XEPs. Both are valid XMPP implementations. Both interoperate on the stanza routing level regardless of their respective feature sets.
 
 ## Service Discovery: The Extension That Makes Extensions Work
 
@@ -275,33 +275,33 @@ The client now knows exactly which XEPs are available and can enable or disable 
 
 Every messaging platform needs contact management. In XMPP, this is called the roster, and it is more sophisticated than a simple address book. The roster is stored on the server and synchronized to all connected clients via IQ stanzas. It contains each contact's JID, a human-readable name, an optional group, and crucially, a subscription state.
 
-The subscription state tracks the mutual presence-sharing relationship between two users. There are four possible values: `none` (no presence sharing), `from` (the contact shares presence with you), `to` (you share presence with the contact), and `both` (mutual presence sharing). This model gives users explicit control over who can see their online status, unlike most modern messaging apps where presence sharing is binary and often automatic.
+The subscription state tracks the mutual presence-sharing relationship between two users. There are four possible values: `none` (no presence sharing), `to` (you see when the contact is online), `from` (the contact sees when you are online), and `both` (you see each other). This model gives users explicit control over who can see their online status, unlike most modern messaging apps where presence sharing is binary and often automatic.
 
 When Alice adds Bob as a contact, she sends a `<presence type="subscribe"/>` stanza to his JID. Bob receives a subscription request and can either approve it with `<presence type="subscribed"/>` or decline with `<presence type="unsubscribed"/>`. Only after Bob approves does Alice's server begin delivering his presence updates. This formal subscription model predates and anticipates the concept of follow/friend requests that became standard in social networks years later.
 
 ## Multi-User Chat: Group Messaging Before Group Messaging Was Cool
 
-XEP-0045, Multi-User Chat (MUC), is one of the oldest and most universally implemented XMPP extensions. It was published in 2002, three years before Slack existed as a concept and a decade before enterprise group messaging became a mainstream category. A MUC room is a persistent, server-hosted chat room with a full access control model.
+XEP-0045, Multi-User Chat (MUC), is one of the oldest and most universally implemented XMPP extensions. It was published in 2002, more than ten years before Slack launched in 2013. A MUC room is a persistent, server-hosted chat room with a full access control model.
 
 Each room has a bare JID identifying the room service and room name: `developers@conference.example.org`. Users join by sending a directed presence to a full JID that includes their chosen nickname: `developers@conference.example.org/alice`. The room then reflects messages to all occupants using the `groupchat` message type.
 
-MUC rooms support a four-tier role and affiliation system. Affiliations are persistent: owner (full administrative control), admin (can ban and kick), member (allowed in members-only rooms), and outcast (banned). Roles are session-scoped: moderator, participant, and visitor. This granular permission system allowed XMPP to host structured communities with proper governance years before Discord and Slack popularized the concept. The protocol continues to evolve in this area; XEP-0402 provides improved room bookmark management with server-side synchronization, and MUC Sub (XEP-0369) introduces subscription-based group messaging as an alternative to the traditional occupant model.
+MUC rooms use a system of affiliations and roles. Affiliations are persistent: owner (full administrative control), admin (can ban and kick), member (allowed in members-only rooms), and outcast (banned). Roles are session-scoped: moderator, participant, and visitor. This granular permission system allowed XMPP to host structured communities with proper governance years before Discord and Slack popularized the concept. The protocol continues to evolve in this area; XEP-0402 provides improved room bookmark management with server-side synchronization, MIX (XEP-0369) is an experimental redesign of group chat based on subscriptions, and ejabberd has its own extension called MUC/Sub, which lets a user receive room messages without being present in the room.
 
 ## PubSub: The Most Underrated Part of XMPP
 
 Most people associate XMPP with direct messaging. XEP-0060, Publish-Subscribe (PubSub), reveals a different dimension of the protocol entirely. PubSub transforms XMPP from a point-to-point messaging system into a real-time event distribution platform with a formal subscription model.
 
-The architecture is straightforward. A PubSub service hosts a tree of nodes. Publishers push items to nodes. Subscribers receive those items automatically without polling. A publisher has no knowledge of who is subscribed: it simply writes to the node and the service handles fan-out. This decoupling is architecturally identical to the broker model used by Apache Kafka, MQTT, and AMQP, except that XMPP PubSub delivers events over the same authenticated, federated stream that carries chat messages.
+The architecture is straightforward. A PubSub service hosts a collection of nodes. Publishers push items to nodes. Subscribers receive those items automatically without polling. A publisher has no knowledge of who is subscribed: it simply writes to the node and the service handles fan-out. This decoupling is similar to the broker model used by MQTT and AMQP, except that XMPP PubSub delivers events over the same authenticated, federated stream that carries chat messages.
 
-Practical deployments have used XMPP PubSub for SCADA telemetry (the XMPP-IoT initiative), location tracking in fleet management systems, social activity feeds (the original design of the now-defunct Buddycloud social network was built entirely on XMPP PubSub), operational monitoring pipelines, and software-defined networking control planes. The XSF published XEP-0235 and related IoT extensions precisely because XMPP PubSub is a natural fit for device-to-cloud telemetry at scale: authenticated, federated, real-time, and standards-based.
+PubSub is what modern clients use every day without showing it: avatars, bookmarks, and the public keys for OMEMO are all stored in PubSub nodes that belong to your account (this part is called PEP, XEP-0163). Whole social networks have been built on it too, such as Buddycloud, which no longer exists, and Movim, which does. The XSF also published extensions for the Internet of Things (XEP-0323, XEP-0324 and XEP-0325). They were later retracted, a good example that not every idea in the XMPP world survives.
 
 ## Jingle: Voice, Video, and File Transfers
 
 XEP-0166, Jingle, is XMPP's answer to the problem of establishing real-time media sessions between clients. It is not a media transport protocol. It is a signaling framework: its job is to negotiate the parameters of a direct connection between two endpoints, after which media flows peer-to-peer outside the XMPP stream entirely.
 
-Jingle uses ICE (Interactive Connectivity Establishment, RFC 8445) for NAT traversal, which is exactly the same mechanism that WebRTC uses. This is not a coincidence: the authors of the WebRTC specification drew directly on the experience of Jingle and related IETF work. ICE works by gathering address candidates from multiple sources: the local network interface, a STUN server, and optionally a TURN relay. Candidates are exchanged via XMPP signaling stanzas, and ICE performs connectivity checks to find a working path. In practice, direct peer-to-peer connections succeed in roughly 80-85% of cases on typical networks. The remaining cases fall back to TURN relay.
+Jingle uses ICE (Interactive Connectivity Establishment, RFC 8445) for NAT traversal, which is exactly the same mechanism that WebRTC uses. This is not a coincidence: the authors of the WebRTC specification drew directly on the experience of Jingle and related IETF work. ICE works by gathering address candidates from multiple sources: the local network interface, a STUN server, and optionally a TURN relay. Candidates are exchanged via XMPP signaling stanzas, and ICE performs connectivity checks to find a working path. In practice, most calls find a direct path. The rest fall back to the TURN relay.
 
-The media itself is carried over RTP (RFC 3550) with codec negotiation handled via SDP offer/answer embedded in Jingle stanzas (XEP-0167 for audio, XEP-0180 for video). The result is a complete, standards-based, peer-to-peer multimedia signaling system that predated WebRTC by several years and influenced its design.
+The media itself is carried over RTP (RFC 3550) and encrypted with DTLS-SRTP in modern clients. The codecs are negotiated in Jingle stanzas, as defined in XEP-0167 for both audio and video. It carries the same information as the SDP format used by WebRTC, but written in XML. The result is a complete, standards-based, peer-to-peer multimedia signaling system that predated WebRTC by several years and influenced its design.
 
 ## Modern Messaging Requires Synchronization
 
@@ -309,7 +309,7 @@ In 2004, most users had one device. In 2026, the average smartphone owner also o
 
 ### Message Archive Management
 
-XEP-0313, Message Archive Management (MAM), defines a server-side message store with a structured query interface. When MAM is enabled, the server archives every stanza passing through it. A client that was offline for six hours, or a newly installed client on a fresh device, issues a MAM query with a timestamp filter to retrieve everything it missed:
+XEP-0313, Message Archive Management (MAM), defines a server-side message store with a structured query interface. When MAM is enabled, the server keeps a copy of the messages of its users, encrypted ones included, for as long as its operator has configured. A client that was offline for six hours, or a newly installed client on a fresh device, issues a MAM query with a timestamp filter to retrieve everything it missed:
 
 ```xml
 <iq type="set" id="mam1">
@@ -338,15 +338,15 @@ Mobile networks drop connections constantly. A user moving between Wi-Fi and cel
 
 XEP-0198, Stream Management, solves this with a lightweight acknowledgment and resumption protocol layered on top of the XML stream. After enabling Stream Management, both client and server maintain a counter of stanzas received. The client periodically sends `<a h="N"/>` stanzas acknowledging receipt of N stanzas from the server, and the server does the same in the other direction. At any point, either side can send `<r/>` to request an immediate acknowledgment.
 
-When a connection drops, the client reconnects and sends a `<resume/>` stanza containing the last acknowledgment counter and a session token issued during the original session establishment. The server checks its outbound queue, identifies which stanzas were not acknowledged, and retransmits only those. The session resumes exactly where it left off, with guaranteed delivery semantics equivalent to TCP but operating at the XMPP stanza level rather than the byte level. In testing on high-latency mobile networks, Stream Management reduces message loss rates to near zero even under poor conditions. It also reduces reconnection overhead significantly: a resumed session avoids full TLS negotiation and SASL authentication, cutting reconnection time from several seconds to under 200 milliseconds on typical mobile connections.
+When a connection drops, the client reconnects and sends a `<resume/>` stanza containing the last acknowledgment counter and a session token issued during the original session establishment. The server checks its outbound queue, identifies which stanzas were not acknowledged, and retransmits only those. The session resumes exactly where it left off, so a dropped connection does not mean a lost message. It also makes reconnecting cheaper. The client still has to set up TLS and log in again, but it skips everything after that: binding a resource, downloading the roster, and sending presence to every contact. Newer extensions such as SASL2 (XEP-0388) and FAST (XEP-0484) shorten the login itself.
 
 ## Push Notifications and Mobile Reality
 
 One valid criticism of XMPP on mobile platforms has historically been battery consumption. Maintaining a persistent TCP connection on a smartphone requires keeping the radio active, which drains the battery. iOS and Android both have background process restrictions that make long-lived connections difficult to maintain.
 
-Modern XMPP deployments address this through XEP-0357, Push Notifications. The mechanism works as follows: the mobile client registers a push endpoint with the XMPP server (typically an Apple APNs or Google FCM token routed through an intermediary app server). When a message arrives for the user and no active XMPP connection exists, the server sends a push notification through the platform's native push infrastructure to wake the client. The client then re-establishes its XMPP connection, retrieves the message via MAM or Carbons, and presents it to the user.
+Modern XMPP deployments address this through XEP-0357, Push Notifications. The mechanism works as follows: the mobile client registers a push endpoint with the XMPP server (typically an Apple APNs or Google FCM token routed through an intermediary app server). When a message arrives for the user and no active XMPP connection exists, the server sends a push notification through the platform's native push infrastructure to wake the client. The client then re-establishes its XMPP connection, retrieves the waiting message, and presents it to the user.
 
-This approach adds latency of roughly one to three seconds compared to a persistent connection, but reduces background battery consumption to levels comparable to email clients. Applications like Conversations on Android and Monal on iOS have validated this approach in production, demonstrating that XMPP battery usage on modern smartphones is acceptable for typical messaging workloads. The claim that XMPP is inherently battery-inefficient on mobile reflects the state of the ecosystem circa 2012, not 2026.
+This approach adds a small delay compared to a persistent connection, but saves battery. Monal on iOS depends on it, because iOS does not let messaging apps stay connected in the background. Conversations on Android can work both ways: with push in the version from Google Play, or with its own open connection, which uses surprisingly little battery because an idle connection sends almost nothing. The claim that XMPP is inherently battery-inefficient on mobile reflects the state of the ecosystem circa 2012, not 2026.
 
 ## Security: The Foundation Matters
 
@@ -354,23 +354,23 @@ Security in a communication protocol is not a single feature. It is a stack of m
 
 ## TLS: Protecting Data in Transit
 
-Every production XMPP deployment encrypts transport using TLS. Client-to-server connections on port 5222 begin unencrypted and upgrade via STARTTLS (RFC 3207 adapted for XMPP in RFC 6120). Server-to-server connections on port 5269 follow the same pattern. There is also a direct TLS port (5223 for C2S) where the TLS handshake happens immediately on connection, which avoids the STARTTLS negotiation round-trip.
+Every production XMPP deployment encrypts transport using TLS. Client-to-server connections on port 5222 begin unencrypted and upgrade via STARTTLS, as defined in RFC 6120. Server-to-server connections on port 5269 follow the same pattern. There is also Direct TLS (XEP-0368, usually on port 5223 for clients and 5270 for servers), where the TLS handshake happens immediately on connection, which avoids the STARTTLS negotiation round-trip.
 
-Modern XMPP servers require TLS 1.2 as a minimum, with TLS 1.3 preferred. The XMPP Standards Foundation's Security Considerations document recommends cipher suite configurations that prioritize AEAD ciphers (AES-GCM, ChaCha20-Poly1305) and forward-secret key exchange (ECDHE). Certificate validation is mandatory. The `xmpp.net` compliance checker publicly tests servers and scores them on TLS configuration quality, and the majority of well-maintained public servers achieve A or A+ ratings.
+Modern XMPP servers require TLS 1.2 as a minimum, with TLS 1.3 preferred. RFC 7590 describes how XMPP should use TLS and points to the general TLS recommendations, now RFC 9325: AEAD ciphers (AES-GCM, ChaCha20-Poly1305) and forward-secret key exchange (ECDHE). Clients must check the server's certificate. The old `xmpp.net` test, which gave servers public grades, closed in October 2022. Today you can check a server's connections and certificates with [connect.xmpp.net](https://connect.xmpp.net/).
 
 ## SASL: Authentication Done Properly
 
 Authentication in XMPP is handled through SASL, the Simple Authentication and Security Layer (RFC 4422). SASL defines an abstraction layer that separates the authentication mechanism from the protocol that uses it, allowing XMPP to support multiple authentication methods without embedding any specific credential exchange into the core spec.
 
-The mechanisms available in a typical deployment are: SCRAM-SHA-256 and SCRAM-SHA-1 (Salted Challenge Response Authentication Mechanism, RFC 5802), which prove knowledge of a password using a cryptographic challenge-response exchange without transmitting the password or a reversible hash; PLAIN, which transmits the password in base64 and is only acceptable over a TLS-protected connection; and EXTERNAL, which uses a client certificate for authentication and is the standard approach for server-to-server authentication when mutual TLS is configured. SCRAM-SHA-256 is the current recommended mechanism for password-based client authentication. It provides mutual authentication (the client also verifies the server's identity during the exchange), which protects against credential theft in the event of DNS spoofing or certificate misissuance.
+The mechanisms available in a typical deployment are: SCRAM-SHA-256 and SCRAM-SHA-1 (Salted Challenge Response Authentication Mechanism, RFC 7677 and RFC 5802), which prove knowledge of a password using a cryptographic challenge-response exchange without transmitting the password or a reversible hash; PLAIN, which transmits the password in base64 and is only acceptable over a TLS-protected connection; and EXTERNAL, which uses a client certificate for authentication and is the standard approach for server-to-server authentication when mutual TLS is configured. SCRAM-SHA-256 is the current recommended mechanism for password-based client authentication. It provides mutual authentication: the server must also prove that it knows the credentials, and a fake server never receives the password itself. The variants whose names end in `-PLUS` additionally tie the login to the TLS connection, which exposes an attacker sitting in the middle even with a wrongly issued certificate.
 
 ## OMEMO: Modern End-to-End Encryption
 
-Transport encryption protects data in transit but does not protect messages from the server operator or anyone with access to the server. End-to-end encryption ensures that ciphertext is the only thing the server ever sees. The current standard for E2EE in XMPP is OMEMO, defined in XEP-0384.
+Transport encryption protects data in transit but does not protect messages from the server operator or anyone with access to the server. End-to-end encryption ensures that the server sees only ciphertext instead of your words. The current standard for E2EE in XMPP is OMEMO, defined in XEP-0384.
 
 OMEMO is built on two cryptographic primitives from the Signal Protocol. X3DH (Extended Triple Diffie-Hellman) is used for initial key establishment: each device publishes a set of public keys to the server (an identity key, a signed prekey, and a batch of one-time prekeys). When a sender wants to initiate an encrypted session with a recipient's device, it fetches the recipient's public keys and performs an X3DH exchange to derive a shared secret without any interaction. The Double Ratchet Algorithm then manages the ongoing session. The Double Ratchet maintains two ratchets: a Diffie-Hellman ratchet that generates new key material periodically, and a hash ratchet that derives per-message keys. The result is forward secrecy (compromise of current keys does not expose past messages) and break-in recovery (compromise of a key does not expose future messages after the next DH ratchet step).
 
-OMEMO handles multiple devices natively by encrypting a separate copy of the symmetric message key for each of the recipient's devices, plus each of the sender's own devices for Carbons compatibility. The actual message content is encrypted once with AES-256-GCM. Only the 32-byte AES key is encrypted per-device with the X3DH-derived secret. This means adding more devices has a linear cost in key operations but negligible cost in ciphertext size.
+OMEMO handles multiple devices natively by encrypting a separate copy of the symmetric message key for each of the recipient's devices, plus each of the sender's own devices for Carbons compatibility. The actual message content is encrypted once with AES. Only the short message key is encrypted separately for each device, through the Double Ratchet session with that device. This means each additional device adds only a small header, no matter how long the message is. The version most apps use today encrypts the content with AES-GCM. The newer version of the specification uses AES-256-CBC with HMAC-SHA-256.
 
 ```mermaid
 sequenceDiagram
@@ -389,7 +389,7 @@ sequenceDiagram
     AlicePhone->>Server: Fetch prekey bundles for Bob's devices
     Server-->>AlicePhone: BobPhone + BobTablet bundles
 
-    Note over AlicePhone: X3DH key exchange per device, then encrypt AES-256-GCM key
+    Note over AlicePhone: X3DH key exchange per device, then encrypt the message key
     AlicePhone->>Server: Message with per-device encrypted key headers
     Server->>BobPhone: Forward encrypted message
     Server->>BobTablet: Forward encrypted message
@@ -398,19 +398,19 @@ sequenceDiagram
     BobTablet->>BobTablet: X3DH derive shared secret, decrypt key, decrypt body
 ```
 
-When OMEMO is active, the XMPP server sees only the sender JID, recipient JID, timestamp, and an opaque encrypted blob. Message content, file attachments, and reactions are all indistinguishable ciphertext from the server's perspective.
+When OMEMO is active, the server cannot read the text of your messages or open the attached files. It still sees who writes to whom, when, and the approximate size. One detail is rarely mentioned: the version of OMEMO that most apps use today encrypts only the body of the message. Small extras, such as emoji reactions, read markers and "is typing" notices, travel unencrypted. The newer version of the specification can encrypt them too, but it is not yet widely supported.
 
 ## Before OMEMO: A Short History of XMPP Encryption
 
 End-to-end encryption in XMPP did not begin with OMEMO. The ecosystem went through three distinct approaches over two decades, each one solving the problems left by its predecessor.
 
-The first was OpenPGP, specified in XEP-0027. It worked by signing and encrypting message bodies using standard PGP keys, which users exchanged and managed manually. For technically sophisticated users already embedded in the PGP ecosystem, this was a natural fit. The problems were significant though: no forward secrecy (compromising a long-term private key exposed every past message encrypted to it), no multi-device support, complex key management, and a dependency on a web of trust model that most users found impractical. XEP-0027 is now officially deprecated. Its successor, XEP-0373 and XEP-0374 (collectively called OpenPGP for XMPP, or OX), modernizes the approach with better key handling and supports encrypting not just message bodies but also presence stanzas and PubSub payloads, which OMEMO does not cover. OX remains technically active and has a niche use case in automated systems and server-to-server encryption scenarios, but it never gained meaningful adoption in consumer clients.
+The first was OpenPGP, specified in XEP-0027. It worked by signing and encrypting message bodies using standard PGP keys, which users exchanged and managed manually. For technically sophisticated users already embedded in the PGP ecosystem, this was a natural fit. The problems were significant though: no forward secrecy (compromising a long-term private key exposed every past message encrypted to it), no multi-device support, complex key management, and a dependency on a web of trust model that most users found impractical. XEP-0027 is now officially obsolete. Its successor, XEP-0373 and XEP-0374 (collectively called OpenPGP for XMPP, or OX), modernizes the approach with better key handling and can encrypt more than the message body. It still has no forward secrecy, but in return old messages stay readable on a new device. OX is used by few clients, among them Fluux Messenger, described below.
 
 The second approach was OTR, Off-the-Record Messaging, published in the 2004 paper "Off-the-Record Communication, or, Why Not To Use PGP" by Borisov, Goldberg, and Brewer. The title was a direct reference to OpenPGP's shortcomings. OTR introduced two ideas that were genuinely novel at the time: forward secrecy through ephemeral Diffie-Hellman key exchange (each session generated a fresh DH key pair, so compromising long-term keys did not expose past sessions), and cryptographic deniability through MAC key publishing (at session end, OTR published the MAC keys used during the session, meaning anyone could have forged the message transcripts, making them inadmissible as cryptographic proof of authorship).
 
 OTR's fundamental limitation was its assumption of a single active session between two parties. The protocol's DH ratchet was designed for two endpoints synchronizing over a single connection. Adding a second device meant running a completely separate OTR session with incompatible state. A message sent from Alice's laptop would be unreadable on Alice's phone because the phone had never participated in that OTR session. As multi-device usage became the norm, this limitation made OTR increasingly impractical.
 
-OMEMO replaced both by making multi-device E2EE a first-class design requirement from the start, combining the forward secrecy that OTR introduced with the key distribution model needed to support multiple simultaneous device sessions.
+OMEMO replaced both in most clients by making multi-device E2EE a first-class design requirement from the start, combining the forward secrecy that OTR introduced with the key distribution model needed to support multiple simultaneous device sessions.
 
 ## The Metadata Problem
 
@@ -422,19 +422,19 @@ This is not a weakness unique to XMPP. Signal collects phone numbers, registrati
 
 A protocol can specify perfect security semantics, and a poorly administered deployment can still be insecure. This is true of every protocol. An XMPP server running an outdated version with unpatched CVEs, using a self-signed certificate that clients accept without validation, with accounts protected by weak passwords and no rate limiting on authentication attempts, is not a secure system regardless of what the RFC says.
 
-The XMPP community addresses this partly through the `xmpp.net` compliance checker and the XSF Security Considerations document, and partly through tools like Certbot integration guidance and fail2ban configurations that server administrators can apply. The protocol provides the right primitives. Deployment quality determines whether those primitives are actually protecting anyone.
+The XMPP community addresses this with safer default settings in the servers, public testing tools, and documentation that server administrators can apply. The protocol provides the right primitives. Deployment quality determines whether those primitives are actually protecting anyone.
 
 ## The Compliance Problem
 
-Because XMPP is a protocol with hundreds of optional extensions, a client implementing XEPs from 2008 and a server implementing XEPs from 2020 can fail to interoperate on features that both ostensibly support. The XMPP Standards Foundation addresses this through annual Compliance Suites, currently defined in XEP-0459.
+Because XMPP is a protocol with hundreds of optional extensions, a client implementing XEPs from 2008 and a server implementing XEPs from 2020 can fail to interoperate on features that both ostensibly support. The XMPP Standards Foundation addresses this through Compliance Suites. The newest one is from 2023 and is defined in XEP-0479.
 
-The 2024 Compliance Suite defines three tiers: Core (the minimum viable XMPP implementation covering basic messaging, TLS, SASL, service discovery, and entity capabilities), Advanced (adding MAM, Carbons, Stream Management, push notifications, HTTP file upload, and OMEMO), and a work-in-progress A/V tier covering Jingle voice and video. A client or server can claim compliance with a specific tier, and users can use those claims to assess whether two implementations will interoperate on the features they care about. The compliance suite does not eliminate all interoperability friction, but it significantly narrows the surface area of incompatibility for mainstream use cases.
+A suite is divided into categories: Core, Web, IM (instant messaging), Mobile, and A/V Calling. Most of them have two levels, Core and Advanced. For example, Mobile covers Stream Management and push notifications, and IM covers things like message archives, carbons, group chats and file sharing. A client or server can claim compliance with a specific category and level, and users can use those claims to assess whether two implementations will interoperate on the features they care about. The compliance suite does not eliminate all interoperability friction, but it significantly narrows the surface area of incompatibility for mainstream use cases.
 
 ## A Protocol That Never Stopped Evolving
 
-A common misconception is that XMPP is a 2004 protocol running unchanged in 2026. The core wire format and stanza model are indeed stable, by design. The XEP ecosystem is not. In 2023 alone, the XSF published or advanced over 30 XEPs. Active work in 2025 and 2026 includes MLS (Messaging Layer Security, RFC 9420) integration for XMPP group chats, improvements to the Jingle A/V stack to align more closely with current WebRTC practices, refined mobile optimization profiles, and ongoing work on reducing metadata exposure.
+A common misconception is that XMPP is a 2004 protocol running unchanged in 2026. The core wire format and stanza model are indeed stable, by design. The XEP ecosystem is not. New and updated XEPs appear every month, from faster login and message reactions to better moderation tools. The OMEMO specification itself was updated in April 2026.
 
-The stability of the core and the activity of the extensions layer are complementary rather than contradictory. A client written in 2010 can still connect to a modern ejabberd server and exchange basic messages. A client written in 2025 implementing the full compliance suite can do encrypted group chats, synchronized message history, push notifications, and peer-to-peer voice calls. The protocol accommodates both simultaneously.
+The stability of the core and the activity of the extensions layer are complementary rather than contradictory. A client written in 2010 can still connect to a modern ejabberd server and exchange basic messages. A modern client can do encrypted group chats, synchronized message history, push notifications, and peer-to-peer voice calls. The protocol accommodates both simultaneously.
 
 ## The Ecosystem: Servers, Clients, and the People Keeping XMPP Alive
 
@@ -446,7 +446,7 @@ There is no single official XMPP server implementation, and that is a strength. 
 
 ### ejabberd
 
-ejabberd is the most widely deployed production XMPP server. Originally released in 2002 by Alexey Shchepin and written in Erlang/OTP, it was designed explicitly for the fault-tolerance and concurrency requirements of telecommunications systems. Erlang's actor model maps naturally onto XMPP: each connected user session is a lightweight Erlang process, and the OTP supervision tree ensures that a crashed session never takes down the server. ejabberd clusters can scale horizontally across multiple nodes using Mnesia or an external database backend. Published benchmarks from ProcessOne (the company behind ejabberd) have demonstrated handling of over two million concurrent connections on a single well-tuned node, and clustered deployments at larger scale. WhatsApp ran a heavily modified fork of ejabberd before rewriting their messaging infrastructure in Erlang from scratch. The software is mature, actively maintained, and the dominant choice for high-traffic deployments.
+ejabberd is the most widely deployed production XMPP server. Originally released in 2002 by Alexey Shchepin and written in Erlang/OTP, it was designed explicitly for the fault-tolerance and concurrency requirements of telecommunications systems. Erlang's actor model maps naturally onto XMPP: each connected user session is a lightweight Erlang process, and the OTP supervision tree ensures that a crashed session never takes down the server. ejabberd clusters can scale horizontally across multiple nodes using Mnesia or an external database backend. Published benchmarks from ProcessOne (the company behind ejabberd) have demonstrated handling of over two million concurrent connections on a single well-tuned node, and clustered deployments at larger scale. WhatsApp started with ejabberd and modified it heavily over the years. The software is mature, actively maintained, and the dominant choice for high-traffic deployments.
 
 ### Prosody
 
@@ -466,7 +466,7 @@ The separation between protocol and application means users can choose their cli
 
 ### Gajim
 
-Gajim is the most feature-complete desktop client available, supporting the full XEP-0459 compliance suite including OMEMO, MAM, Carbons, MUC, and Jingle A/V. It runs on Linux, Windows, and macOS and is the reference client for users who want access to the full protocol surface. For administrators and power users who want to inspect stanzas, test server features, or manage multiple accounts with fine-grained control, Gajim is typically the first recommendation.
+Gajim is one of the most feature-complete desktop clients, with OMEMO, MAM, Carbons, MUC and much more. It runs on Linux, Windows, and macOS and is the reference client for users who want access to the full protocol surface. For administrators and power users who want to inspect stanzas, test server features, or manage multiple accounts with fine-grained control, Gajim is typically the first recommendation.
 
 ### Conversations
 
@@ -478,7 +478,7 @@ Dino is the cleanest desktop option for Linux users who find Gajim's feature den
 
 ### Profanity
 
-Profanity occupies a different corner of the ecosystem entirely. It is a terminal-based XMPP client inspired by irssi, designed for users who live in the command line. Despite its minimal interface, it supports OMEMO encryption, MUC, MAM, and a plugin system written in Python, Lua, Ruby, or C. For server administrators and developers who spend most of their time in SSH sessions, Profanity means never having to leave the terminal to send an encrypted message.
+Profanity occupies a different corner of the ecosystem entirely. It is a terminal-based XMPP client inspired by irssi, designed for users who live in the command line. Despite its minimal interface, it supports OMEMO encryption, MUC, MAM, and a plugin system for Python and C. For server administrators and developers who spend most of their time in SSH sessions, Profanity means never having to leave the terminal to send an encrypted message.
 
 ### Converse.js
 
@@ -496,11 +496,11 @@ Quicksy addresses XMPP's onboarding friction by using phone-number-based registr
 
 Fluux Messenger is the newest addition to the XMPP client landscape and one of the most interesting recent developments in the ecosystem. It was started in December 2025 by Mickaël Rémond, founder and CEO of ProcessOne, the company behind ejabberd, during a Christmas holiday coding session after his preferred client broke on the branch he was using. What began as a personal weekend project became a full company effort by January 2026 when his team saw the result.
 
-Built with TypeScript, React, and Tauri, Fluux Messenger runs as a native desktop application on Windows, macOS, and Linux, and also works as a web app. The current release implements over 40 XEPs including MAM, MUC with mentions and bookmarks, HTTP file upload, Message Carbons, and reactions. It ships with a built-in XMPP console for developers, local message caching via IndexedDB with automatic sync on reconnect, light and dark themes, and support for 8 languages.
+Built with TypeScript, React, and Tauri, Fluux Messenger runs as a desktop application on Windows, macOS, and Linux, and also works as a web app. As of December 2026 it implements over 50 XEPs, including MAM, MUC, HTTP file upload, Message Carbons, and reactions, and is translated into 34 languages. For end-to-end encryption it uses OpenPGP (OX) in one-to-one chats, not OMEMO, so encrypted chats with Conversations or Gajim users are not possible unless both sides support the same method.
 
 What makes it architecturally interesting is the Fluux SDK underneath. Rather than exposing raw XML stanzas to the UI layer, the SDK provides a typed TypeScript API with reactive state management. The client signals intent to the SDK (for example, that the user has become inactive) and the SDK handles the protocol details. This three-tier design (server, headless SDK, UI) reflects the same engineering philosophy ProcessOne applied to ejabberd on the server side.
 
-Fluux Messenger is open source under AGPL-3.0 and connects to any standard XMPP server. The roadmap includes mobile support via PWA and eventually native apps for Android and iOS. For a project that started as a holiday experiment, it has moved fast. Given that ProcessOne has been the backbone of XMPP server infrastructure for over two decades, having them now seriously invest in the client side is a meaningful signal for the ecosystem.
+Fluux Messenger is open source under AGPL-3.0 and connects to any standard XMPP server. Versions for iOS (through TestFlight) and Android are still experimental. For a project that started as a holiday experiment, it has moved fast. Given that ProcessOne has been the backbone of XMPP server infrastructure for over two decades, having them now seriously invest in the client side is a meaningful signal for the ecosystem.
 
 ## Federation in Practice
 
@@ -510,23 +510,23 @@ Server operators make their own policy decisions about which remote domains to f
 
 ## Why Google Left Federation
 
-Google Talk launched in August 2005 as the first major consumer application built on XMPP, and for a time it supported open federation. A Gmail user could message a non-Google XMPP user on any compliant server. This was the closest XMPP ever came to mainstream adoption: hundreds of millions of Gmail users were technically part of the federated XMPP network.
+Google Talk launched in August 2005 as the first major consumer application built on XMPP, and in January 2006 it opened up to federation. A Gmail user could message a non-Google XMPP user on any compliant server. This was the closest XMPP ever came to mainstream adoption: hundreds of millions of Gmail users were technically part of the federated XMPP network.
 
 Google began restricting and degrading federation support around 2012-2013 as Google Talk transitioned toward Hangouts. By 2015, federation was effectively non-functional. The publicly stated reasons involved spam and abuse, but product strategy clearly played a role: Hangouts was being integrated into Google's broader ecosystem, and open federation was incompatible with that direction. The lesson for open protocol advocates was harsh but important: technical architecture does not override business incentives. A company can adopt an open standard for its infrastructure advantages and abandon it when those advantages no longer outweigh the costs of openness.
 
 ## WhatsApp and XMPP: A Complicated Relationship
 
-WhatsApp's infrastructure history is a useful illustration of how a company can build on XMPP without remaining interoperable with it. WhatsApp's original backend was ejabberd, a practical choice given ejabberd's proven ability to handle very high message throughput on modest hardware. The WhatsApp engineering team published detailed post-mortems describing how they tuned ejabberd to handle their growth, including a significant Erlang rewrite to replace ejabberd's internal routing with custom code optimized for their specific patterns.
+WhatsApp's infrastructure history is a useful illustration of how a company can build on XMPP without remaining interoperable with it. WhatsApp's original backend was ejabberd, a practical choice given ejabberd's proven ability to handle very high message throughput on modest hardware. WhatsApp engineers have described in conference talks how they tuned Erlang and ejabberd to handle their growth, replacing more and more of the original code with their own.
 
-Over time, WhatsApp's XMPP diverged completely from the standard. They added proprietary message types, replaced the standard address format with phone numbers, removed federation entirely, and built a closed ecosystem on top of what was once an open protocol substrate. Modern WhatsApp speaks a protocol that shares historical roots with XMPP but is not interoperable with any standard XMPP server or client. This pattern, using open standards as a foundation and then building a proprietary moat on top, is common enough that it has a name in open source circles: embrace, extend, and eventually close.
+Over time, WhatsApp's XMPP diverged completely from the standard. They added proprietary message types, replaced the standard address format with phone numbers, removed federation entirely, and built a closed ecosystem on top of what was once an open protocol substrate. Modern WhatsApp speaks a protocol that shares historical roots with XMPP but is not interoperable with any standard XMPP server or client. This pattern, using open standards as a foundation and then building a proprietary moat on top, is common enough that it has a name: embrace, extend, and extinguish.
 
 ## XMPP vs Matrix
 
 Matrix is the most direct contemporary alternative to XMPP for federated messaging, and the comparison is worth examining carefully. Both support federation, end-to-end encryption, and open standards. The architectural differences are significant.
 
-XMPP is a stateless message routing protocol. An XMPP server's job is to receive stanzas and forward them to the appropriate destination. Message history is stored optionally via MAM. A server can be replaced or fail without loss of in-flight messages because the state lives in the clients and in the MAM archive.
+XMPP is first of all a message routing protocol. An XMPP server's job is to receive stanzas and forward them to the appropriate destination. Message history is stored optionally via MAM. A group chat lives on one server: if that server is down, the room is unavailable until it comes back.
 
-Matrix is a distributed state synchronization protocol. Every Matrix homeserver stores a complete copy of the room state for every room it participates in. This means Matrix rooms are highly resilient: as long as one participating homeserver is online, the room history is preserved. It also means Matrix homeservers consume significantly more storage and compute than XMPP servers handling equivalent traffic. Published figures from matrix.org suggest that a Matrix homeserver serving a few thousand users typically requires 10-50 GB of database storage and 2-4 GB of RAM. A Prosody installation serving the same number of users runs comfortably in under 1 GB of RAM with a few GB of MAM storage.
+Matrix is a distributed state synchronization protocol. Every Matrix homeserver keeps its own copy of the state and history of every room it participates in. This means Matrix rooms are highly resilient: as long as one participating homeserver is online, the room history is preserved. It also means Matrix homeservers consume significantly more storage and compute than XMPP servers handling equivalent traffic. A small XMPP server runs comfortably on the cheapest virtual machine, while a Matrix homeserver whose users join large public rooms can quickly need several gigabytes of memory and a large database.
 
 XMPP's advantages are lower operational overhead, more mature server software, a simpler mental model for administrators, and a more flexible extension mechanism. Matrix's advantages are stronger room persistence guarantees, better out-of-the-box experience for new users, more polished collaboration tooling in Element, and significant institutional adoption in European public sector organizations. The French government's decision to standardize on Matrix for inter-ministerial communications is frequently cited as a signal of Matrix's momentum. Both ecosystems continue to develop. The choice depends on whether you prioritize operational simplicity and protocol flexibility (XMPP) or collaborative features and room persistence guarantees (Matrix).
 
@@ -534,7 +534,7 @@ XMPP's advantages are lower operational overhead, more mature server software, a
 
 The "XMPP is dead" narrative resurfaces periodically, usually triggered by a high-profile company abandoning the protocol or by a comparison with faster-growing alternatives. The argument relies on conflating consumer mindshare with technical viability. By the consumer mindshare metric, XMPP has never been dominant. By the technical viability metric, it remains fully operational.
 
-As of 2026, the XMPP network includes over 3,000 publicly listed servers, active development on all major server implementations (ejabberd, Prosody, Openfire, MongooseIM), multiple well-maintained clients across all major platforms, an active XSF standards process with dozens of XEPs in active development, and significant deployments in enterprise, government, and embedded systems. The protocol has outlasted every major proprietary messaging network that existed when it was created: AIM shut down in 2017, ICQ was discontinued in 2024, MSN Messenger ended in 2013, Yahoo! Messenger in 2018. XMPP is still running. That is not the profile of a dead protocol.
+As of 2026, the XMPP world has servers in many countries, active development on all major server implementations (ejabberd, Prosody, Openfire, MongooseIM), multiple well-maintained clients across all major platforms, an active XSF standards process, and significant deployments in enterprise, government, and embedded systems. The protocol has outlasted every major proprietary messaging network that existed when it was created: AIM shut down in 2017, ICQ was discontinued in 2024, MSN Messenger ended in 2013, Yahoo! Messenger in 2018. XMPP is still running. That is not the profile of a dead protocol.
 
 ## The Real Challenge: User Experience
 
@@ -546,9 +546,9 @@ The irony is that the same properties that make XMPP technically superior for pr
 
 ## Conclusion: The Protocol That Refused to Die
 
-XMPP occupies a strange position in the history of the internet. It is old enough to be considered legacy infrastructure and modern enough to be actively developed. It has been declared obsolete repeatedly and continues to evolve. It has never dominated the consumer messaging market and has outlasted every competitor that existed at its creation.
+XMPP occupies a strange position in the history of the internet. It is old enough to be considered legacy infrastructure and modern enough to be actively developed. It has been declared obsolete repeatedly and continues to evolve. It has never dominated the consumer messaging market, yet it has outlasted AIM, ICQ, MSN Messenger and Yahoo! Messenger.
 
-The protocol's greatest achievement is not technical elegance, though there is plenty of that. Its greatest achievement is demonstrating, for twenty-five consecutive years, that open, federated, real-time communication is operationally viable at scale. Not in a research paper. Not as a startup pitch deck. As running software on thousands of servers processing billions of stanzas.
+The protocol's greatest achievement is not technical elegance, though there is plenty of that. Its greatest achievement is demonstrating, for twenty-five consecutive years, that open, federated, real-time communication is operationally viable at scale. Not in a research paper. Not as a startup pitch deck. As running software on servers all over the world.
 
 Will XMPP replace WhatsApp, Signal, Telegram, or iMessage? No. Network effects are real, and convenience usually wins in consumer markets. But that is the wrong question. Email never replaced social media. DNS never became fashionable. TCP never became a household name. All three remain essential infrastructure for the internet. XMPP occupies a similar role: quietly operational, depended upon by those who understand what it provides, ignored by everyone else.
 

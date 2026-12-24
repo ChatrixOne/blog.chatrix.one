@@ -1,16 +1,16 @@
 ---
 title:       "Online Tools for System Administrators"
 date:        2021-09-01
-description: "A collection of free online tools useful for system administrators — from diagnostics to archives."
+description: "A collection of free online tools useful for system administrators, from diagnostics to archives."
 tags:        ["tools", "sysadmin", "collection"]
 image:       "/images/posts/online_sysadmin_tools/online-sysadmin-tools.jpg"
 ---
 
 Although this article is titled *"Online Tools for System Administrators"*, many of the services listed here can be useful to a wider audience. The collection consists mainly of free services, though some offer a paid version with extra features.
 
-## KillrCoda
+## Killercoda
 
-KillrCoda provides a set of interactive environments for the technologies you are learning, teaching or presenting. It is great if you work with Linux, Kubernetes, containers, programming, DevOps or networking. You access it through a web browser and get immediate access to a real, ready-to-use Linux or Kubernetes environment. These environments are hosted remotely and accessed through the browser, so no local resources are used. As a learner you can work through existing scenarios, and as an instructor you can create scenarios for teaching any tool or technology.
+Killercoda provides a set of interactive environments for the technologies you are learning, teaching or presenting. It is great if you work with Linux, Kubernetes, containers, programming, DevOps or networking. You access it through a web browser and get immediate access to a real, ready-to-use Linux or Kubernetes environment. These environments are hosted remotely and accessed through the browser, so no local resources are used. As a learner you can work through existing scenarios, and as an instructor you can create scenarios for teaching any tool or technology.
 
 [killercoda.com](https://killercoda.com/)
 
@@ -35,37 +35,37 @@ Let's Debug is an online diagnostic tool that helps you figure out why a Let's E
 
 ## Crt.Sh
 
-A database storing the history of all SSL/TLS certificates ever issued for a domain.
+A searchable database of the SSL/TLS certificates issued for a domain. It collects them from the public Certificate Transparency logs. The site is often overloaded, so if it shows an error, try again a little later.
 
 [crt.sh](https://crt.sh/)
 
 ## Country IP Ranges
 
-This service shows the full ranges of IPv4 and IPv6 addresses organised by country. The lists are in plain text format, which makes them easy to work with. They are updated every few hours, so they are always current.
+This service shows the full ranges of IPv4 and IPv6 addresses organised by country. The lists are in plain text format, which makes them easy to work with. They are updated every few hours, so they stay close to the current state.
 
 [iwik.org](https://iwik.org/ipcountry/)
 
 ## Internet.NL
 
-Internet.nl analyses the traffic of your service. It shows whether your website, email server or internet connection uses modern and reliable internet standards, and if not, what you can do about it.
+Internet.nl tests your service from the outside. It shows whether your website, email server or internet connection uses modern and reliable internet standards, and if not, what you can do about it.
 
 [internet.nl](https://internet.nl/)
 
 ## Ad Block Test
 
-This tool lets you check how effective your ad-blocking solution is. With a simple interface you can see how many hosts you have blocked. The tool attempts to connect to the most commonly encountered domains across various categories — advertising, analytics, error tracking, social trackers, mixed and OEM.
+This tool lets you check how effective your ad-blocking solution is. With a simple interface you can see how many hosts you have blocked. The tool attempts to connect to the most commonly encountered domains across various categories: advertising, analytics, error tracking, social trackers, mixed and OEM. The page still works, but its author no longer maintains the project, so the list of domains is getting old.
 
 [d3ward.github.io](https://d3ward.github.io/toolz/adblock)
 
 ## MyIP.ms
 
-The number one worldwide source for live IP Whois data! Find the hosting company behind any website or the owner of any IP address.
+Whois data for IP addresses. Find the hosting company behind any website or the owner of any IP address.
 
 [myip.ms](https://myip.ms/)
 
 ## Wigle.Net
 
-Every network ever found! The information on this site is, to put it mildly, unsettling. You can see all WiFi networks that are or ever were available anywhere in the world.
+The information on this site is, to put it mildly, unsettling. It is a worldwide map of WiFi networks, recorded by volunteers who walk and drive around with a scanning app. Your own network may well be on it.
 
 [www.wigle.net](https://www.wigle.net/)
 
@@ -77,7 +77,7 @@ Scamalytics provides security products for businesses to help them detect and pr
 
 ## Composerize
 
-Say goodbye to long Docker run commands and hello to `docker-compose up`. Just paste your Docker run command into the field and you are done.
+Say goodbye to long Docker run commands and hello to `docker compose up`. Just paste your Docker run command into the field and you are done.
 
 [www.composerize.com](https://www.composerize.com/)
 
@@ -101,14 +101,7 @@ The Internet Archive is a digital library of web pages and other cultural artefa
 
 It has been archiving the internet since 1996. Today it holds decades of web history accessible through the Wayback Machine, and works with 1000+ libraries and other partners through the Archive-It programme to identify important web pages.
 
-The archive currently contains:
-
-- 735 billion web pages
-- 41 million books and texts
-- 14.7 million audio recordings (including 240,000 live concerts)
-- 8.4 million videos (including 2.4 million TV news programmes)
-- 4.4 million images
-- 890,000 software programmes
+In 2025 the archive passed **1 trillion** saved web pages. Besides them it holds millions of books and texts, audio recordings (including live concerts), videos, TV news programmes, images and old software.
 
 [archive.org](https://archive.org/)
 

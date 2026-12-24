@@ -1,5 +1,5 @@
 ---
-title:       "SSH-Audit — Security Checking Tool"
+title:       "SSH-Audit - Security Checking Tool"
 date:        2024-01-23
 description: "A poorly configured SSH server is a sure recipe for an upcoming disaster. How to use SSH-Audit to improve security."
 tags:        ["security", "linux", "tools", "ssh"]
@@ -18,7 +18,7 @@ Despite its secure design, misconfigured SSH settings can lead to vulnerabilitie
 
 ## What is SSH-Audit?
 
-**SSH-Audit** is an open source tool designed to audit SSH server configurations. It analyses the **OpenSSH** server configuration and identifies potential security issues or misconfigurations that could compromise system security. Written in **Python**, SSH-Audit is straightforward to use, providing a quick and effective way to assess the security state of your SSH servers.
+**SSH-Audit** is an open source tool designed to audit SSH server configurations. It connects to the server from the outside, just like an SSH client, looks at the algorithms the server offers and identifies potential security issues or misconfigurations that could compromise system security. Written in **Python**, SSH-Audit is straightforward to use, providing a quick and effective way to assess the security state of your SSH servers.
 
 ## Key features
 
@@ -40,8 +40,22 @@ Using SSH-Audit is straightforward. Simply install it and run it against the SSH
 
 ### Installation
 
+On Debian and Ubuntu it is in the standard repositories:
+
 ```bash
-pip3 install ssh-audit
+sudo apt install ssh-audit
+```
+
+For the newest version, use `pipx`. A plain `pip3 install` is refused on newer systems, because it could break the Python packages of the system.
+
+```bash
+pipx install ssh-audit
+```
+
+As a **Snap** package:
+
+```bash
+snap install ssh-audit
 ```
 
 Or directly from GitHub:
@@ -49,8 +63,33 @@ Or directly from GitHub:
 ```bash
 git clone https://github.com/jtesta/ssh-audit.git
 cd ssh-audit
-python3 ssh-audit.py <hostname>
+python3 ssh-audit.py example.com
 ```
+
+### Running it
+
+```bash
+ssh-audit example.com
+```
+
+If the server listens on another port, add it with `-p`, for example `ssh-audit -p 2222 example.com`. All options are listed by `ssh-audit --help`.
+
+> Replace `example.com` with the host name or **IP** address of your own server. Test only servers that you own or are allowed to test.
+
+### Reading the result
+
+Every algorithm is marked as `[info]`, `[warn]` or `[fail]`. At the end there is a list of recommendations:
+
+```text
+# algorithm recommendations (for OpenSSH 8.9)
+(rec) -ecdh-sha2-nistp256                   -- kex algorithm to remove
+(rec) -ecdsa-sha2-nistp256                  -- key algorithm to remove
+(rec) -hmac-sha1                            -- mac algorithm to remove
+```
+
+Before you change the configuration of a remote server, keep your current **SSH** session open and test the new settings with a second one. If something goes wrong, you can still undo it from the first.
+
+The ready-made [hardening guides](https://www.ssh-audit.com/hardening_guides.html) show the exact settings for the common distributions.
 
 ### Online version
 

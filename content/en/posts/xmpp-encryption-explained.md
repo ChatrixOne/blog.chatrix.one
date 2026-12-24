@@ -29,13 +29,15 @@ End-to-end encryption specifically means that the scrambling happens on your dev
 
 ## Text Messages
 
-XMPP uses a system called **OMEMO** for end-to-end encrypted text messages. Here is what happens when you send a message.
+XMPP uses a system called **OMEMO** for end-to-end encrypted text messages. Most modern apps turn it on by default, but not all of them: in Gajim, for example, you have to [switch it on yourself](/en/posts/gajim-tutorial/). Look for the closed lock before you write. If OMEMO is off, the message is protected on its way to the server, but the server can read it.
+
+Here is a simplified picture of what happens when you send a message with OMEMO.
 
 ### Setting up the keys
 
 Before any messages are exchanged, every device generates two things: a **public key** and a **private key**. These are a matched pair, mathematically linked to each other.
 
-Think of the public key as a padlock that you hand out freely to anyone who wants to send you something. Think of the private key as the only key in existence that can open that padlock. You keep the private key on your device and never share it with anyone.
+Think of the public key as a padlock that you hand out freely to anyone who wants to send you something. Think of the private key as the only key in the world that opens that padlock. You keep the private key on your device and never share it with anyone.
 
 When you start a conversation with someone, your app fetches their public key from the server. Their app fetches your public key. Neither of you had to meet in person or agree on a password. The key exchange happens automatically.
 
@@ -54,7 +56,7 @@ The server receives a package containing two things: an unreadable blob of scram
 
 When your friend's app receives the package:
 
-1. It uses their private key to unlock the padlock and retrieve the session key
+1. It uses their private key to open the padlock and take out the session key
 2. It uses the session key to unscramble the message
 3. Your original text appears on their screen
 
@@ -66,7 +68,7 @@ OMEMO handles the situation where someone uses the app on both a phone and a lap
 
 ### Forward secrecy
 
-OMEMO also has a property called **forward secrecy**. This means that even if someone somehow obtained your private key in the future, they still could not go back and decrypt old messages. Each conversation generates new session keys continuously, and the old ones are discarded after use. There is no master key that unlocks everything.
+OMEMO also has a property called **forward secrecy**. This means that even if someone somehow obtained your private key in the future, they still could not go back and decrypt old messages. Each conversation generates new session keys continuously, and the old ones are discarded after use. There is no master key that unlocks everything. The chat history saved on your device is a different matter: whoever can unlock your phone can read it there.
 
 ---
 
@@ -81,7 +83,7 @@ The challenge is doing this in a way that the server still cannot see what the f
 1. Your app generates a random encryption key on your device
 2. Your app encrypts the file locally, before uploading it. The result is a blob of unreadable data with no recognizable structure
 3. Your app uploads the encrypted blob to the server. The server stores it but cannot read it
-4. Your app sends a special message to your friend containing two things: the download address of the encrypted blob, and the encryption key
+4. Your app sends your friend a message, encrypted with OMEMO, containing two things: the download address of the encrypted blob, and the encryption key
 
 ### The clever part
 
@@ -97,7 +99,7 @@ This means the server that stores the file never receives the encryption key, ev
 
 ### What the server sees
 
-The server stores a blob of random-looking bytes. It does not know whether it is a photo, a document, an audio clip, or a video. It cannot open it, preview it, or read its contents. If someone broke into the server and stole the files, they would have a hard drive full of encrypted noise they could not use.
+The server stores a blob of random-looking bytes. It sees the size, and it may see a file ending such as `.jpg`, but it cannot open it, preview it, or read its contents. If someone broke into the server and stole the files, they would have a hard drive full of encrypted noise they could not use.
 
 A new random key is generated for every single file upload. There is no master key. Each file is independently encrypted with its own unique key that exists only in that one shared URL.
 
@@ -115,6 +117,8 @@ When you call someone, before any audio is exchanged, your two devices have a br
 
 Once the keys are agreed on, all the audio is encrypted on your device before it is sent, and decrypted on your friend's device when it arrives. Nobody in between, including the server, can listen to the call.
 
+The two devices recognise each other by the fingerprints of their call keys, which are exchanged through the server. A dishonest server could try to swap them. That is why Conversations also checks calls with OMEMO when you have an encrypted chat with the person, and shows it during the call.
+
 ### The role of TURN servers
 
 Voice and video calls ideally travel directly between the two devices without going through any server at all. This is called a **peer-to-peer** connection.
@@ -125,7 +129,7 @@ Even when going through a TURN server, the audio is still encrypted. The TURN se
 
 ### What this means in practice
 
-Nobody can listen to your calls. Not the people running the server, not your internet provider, not someone who has managed to intercept your network traffic. The audio is encrypted before it leaves your device and decrypted only on the other end.
+Nobody can listen in on the way: not your internet provider, and not someone who has managed to intercept your network traffic. With calls verified through OMEMO, even a dishonest server has no chance. The audio is encrypted before it leaves your device and decrypted only on the other end.
 
 ---
 
@@ -158,10 +162,10 @@ It is worth being specific about what the server running an XMPP service can and
 - The size of messages and files
 - Your account information and contact list
 
-**What the server cannot see:**
+**What the server cannot see when encryption is on:**
 
-- The content of any message
-- What any file contains
+- The content of messages encrypted with OMEMO
+- What files sent in an encrypted chat contain
 - What is said or shown in a voice or video call
 
 The metadata (who talked to whom and when) is genuinely sensitive information and worth being aware of. A server operator cannot read your messages but they can see patterns of communication. This is a known limitation of the current system and something the XMPP community continues to work on improving.
@@ -184,8 +188,8 @@ This is why running a self-hosted XMPP server with proper encryption is a fundam
 
 | What you send | How it is protected | Can the server read it? |
 |---------------|--------------------|-----------------------|
-| Text message | OMEMO end-to-end encryption | No |
-| File attachment | AES encryption, key never touches server | No |
+| Text message | OMEMO end-to-end encryption, when it is on | No |
+| File attachment | AES encryption, the server never gets the key | No |
 | Voice call | DTLS-SRTP, encrypted before leaving device | No |
 | Video call | DTLS-SRTP, encrypted before leaving device | No |
 

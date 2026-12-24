@@ -12,6 +12,8 @@ In this guide we will create a private group called **Sunday Hikes**, add three 
 
 It takes about two minutes.
 
+{{< welcome-bot >}}In Conversations, open the chat with the bot, tap the lock at the top and choose **Clear text**. If your account is older and you have already answered, you are ready to go.{{< /welcome-bot >}}
+
 ---
 
 ## Private Group or Public Channel?

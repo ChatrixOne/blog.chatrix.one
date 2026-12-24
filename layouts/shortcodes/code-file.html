@@ -1,0 +1,23 @@
+{{- /* Show a file from static/ as highlighted code, so both languages share one copy.
+       {{< code-file src="/files/x.sh" lang="bash" >}}                      whole file
+       {{< code-file src="/files/x.sh" lang="bash" heredoc="ZSHRC_EOF" >}}  only that heredoc
+       A missing file or heredoc stops the build. */ -}}
+{{- $src := .Get "src" -}}
+{{- $lang := .Get "lang" -}}
+{{- if or (not $src) (not $lang) -}}
+  {{- errorf "code-file: src and lang are required (%s)" .Position -}}
+{{- end -}}
+{{- $file := printf "static%s" $src -}}
+{{- if not (fileExists $file) -}}
+  {{- errorf "code-file: missing %s (%s)" $file .Position -}}
+{{- end -}}
+{{- $text := readFile $file -}}
+{{- with .Get "heredoc" -}}
+  {{- $parts := split $text (printf "<< '%s'\n" .) -}}
+  {{- if ne (len $parts) 2 -}}
+    {{- errorf "code-file: heredoc %s not found once in %s (%s)" . $file $.Position -}}
+  {{- else -}}
+    {{- $text = index (split (index $parts 1) (printf "\n%s\n" .)) 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- highlight $text $lang -}}

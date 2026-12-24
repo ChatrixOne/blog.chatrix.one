@@ -8,7 +8,7 @@ image:       "/images/posts/ssh_audit/ssh-audit.jpg"
 
 ## Въведение
 
-Във времена на непрестанно нарастваща киберпрестъпност, гарантирането на сигурността на сървърите е от първостепенно значение. Един критичен аспект от защитата на системите, е управлението и осигуряването на отдалечен достъп, а **SSH** (**Secure Shell**) е често използван протокол за тази цел. За да подобрите сигурността на вашите **SSH** конфигурации съществува безценен инструмент, наречен **SSH-Audit**. В тази статия ще разгледаме възможностите, функции и как може да използваме този софтуер за укрепване сигурността на комуникацията посредством **SSH** протокола за отдалечена връзка.
+Във времена на непрестанно нарастваща киберпрестъпност, гарантирането на сигурността на сървърите е от първостепенно значение. Един критичен аспект от защитата на системите е управлението и осигуряването на отдалечен достъп, а **SSH** (**Secure Shell**) е често използван протокол за тази цел. За да подобрите сигурността на вашите **SSH** конфигурации съществува безценен инструмент, наречен **SSH-Audit**. В тази статия ще разгледаме възможностите, функции и как може да използваме този софтуер за укрепване сигурността на комуникацията посредством **SSH** протокола за отдалечена връзка.
 
 ## Разбиране на **SSH** и неговото значение:
 
@@ -18,7 +18,7 @@ image:       "/images/posts/ssh_audit/ssh-audit.jpg"
 
 ## Какво е **SSH-Audit**?
 
-**SSH-Audit** представлява софтуер с отворен код, предназначен за проверка на конфигурацията на **SSH** сървъри. Той анализира конфигурацията на **OpenSSH** сървъра и идентифицира потенциални проблеми със сигурността или неправилни конфигурации, които биха могли да компрометират сигурността на системата. Разработен на програмния език **Python**, **SSH-Audit** е лесен за използване, предоставяйки бърз и ефективен начин за оценка на състоянието на сигурността на вашите **SSH** сървъри.
+**SSH-Audit** представлява софтуер с отворен код, предназначен за проверка на конфигурацията на **SSH** сървъри. Той се свързва със сървъра отвън, както го прави всеки **SSH** клиент, преглежда алгоритмите, които сървърът предлага, и идентифицира потенциални проблеми със сигурността или неправилни конфигурации, които биха могли да компрометират сигурността на системата. Разработен на програмния език **Python**, **SSH-Audit** е лесен за използване, предоставяйки бърз и ефективен начин за оценка на състоянието на сигурността на вашите **SSH** сървъри.
 
 ## Основни характеристики на **SSH-Audit**
 
@@ -45,10 +45,18 @@ image:       "/images/posts/ssh_audit/ssh-audit.jpg"
 
 ### Инсталация
 
-#### Посредством пакетния мениджър на **Python**
+#### От хранилищата на **Debian** и **Ubuntu**
 
 ```bash
-pip3 install ssh-audit
+sudo apt install ssh-audit
+```
+
+#### Посредством **pipx**
+
+Така получавате най-новата версия. На по-новите системи обикновеният `pip3 install` отказва, защото може да повреди системните **Python** пакети.
+
+```bash
+pipx install ssh-audit
 ```
 
 #### Под формата на **Snap** пакет
@@ -65,7 +73,7 @@ docker pull positronsecurity/ssh-audit
 
 ### Команди за изпълнение
 
-Стартирането на **SSH-Audit** зависи от това, по кой начин е инсталиран на нашата система. Стига да не е от хранилището **Dockerhub**, командата е:
+Стартирането на **SSH-Audit** зависи от това, по кой начин е инсталиран на вашата система. Стига да не е от хранилището **Dockerhub**, командата е:
 
 ```bash
 ssh-audit example.com
@@ -74,10 +82,10 @@ ssh-audit example.com
 За инсталация посредством хранилището **Dockerhub** командата е:
 
 ```bash
-docker run -it -p 2222:2222 positronsecurity/ssh-audit example.com
+docker run -it --rm positronsecurity/ssh-audit example.com
 ```
 
-> Заменете `example.com` с името на хоста или **IP** адреса на вашия **SSH** сървър.
+> Заменете `example.com` с името на хоста или **IP** адреса на вашия **SSH** сървър. Проверявайте само сървъри, които са ваши или за които имате разрешение.
 
 Ако желаете да се запознаете с възможните опции при изпълнение на програмата, можете да изпълните командата:
 
@@ -88,55 +96,39 @@ ssh-audit --help
 или
 
 ```bash
-docker run -it -p 2222:2222 positronsecurity/ssh-audit --help
+docker run -it --rm positronsecurity/ssh-audit --help
 ```
 
 Изходът изглежда по следния начин:
 
-```
-usage: ssh-audit.py [options] <host>
+```text
+usage: ssh-audit [options] [host]
 
-   -h,  --help             print this help
-   -1,  --ssh1             force ssh version 1 only
-   -2,  --ssh2             force ssh version 2 only
-   -4,  --ipv4             enable IPv4 (order of precedence)
-   -6,  --ipv6             enable IPv6 (order of precedence)
-   -b,  --batch            batch output
-   -c,  --client-audit     starts a server on port 2222 to audit client
-                               software config (use -p to change port;
-                               use -t to change timeout)
-   -d,  --debug            debug output
-   -g,  --gex-test=<x[,y,...]>  dh gex modulus size test
-                   <min1:pref1:max1[,min2:pref2:max2,...]>
-                   <x-y[:step]>
-   -j,  --json             JSON output (use -jj to enable indents)
-   -l,  --level=<level>    minimum output level (info|warn|fail)
-   -L,  --list-policies    list all the official, built-in policies
-        --lookup=<alg1,alg2,...>    looks up an algorithm(s) without
-                                    connecting to a server
-   -M,  --make-policy=<policy.txt>  creates a policy based on the target server
-                                    (i.e.: the target server has the ideal
-                                    configuration that other servers should
-                                    adhere to)
-   -m,  --manual           print the man page (Windows only)
-   -n,  --no-colors        disable colors
-   -p,  --port=<port>      port to connect
-   -P,  --policy=<policy.txt>  run a policy test using the specified policy
-   -t,  --timeout=<secs>   timeout (in seconds) for connection and reading
-                               (default: 5)
-   -T,  --targets=<hosts.txt>  a file containing a list of target hosts (one
-                                   per line, format HOST[:PORT]).  Use --threads
-                                   to control concurrent scans.
-        --threads=<threads>    number of threads to use when scanning multiple
-                                   targets (-T/--targets) (default: 32)
-   -v,  --verbose          verbose output
+  -4, --ipv4            enable IPv4 (order of precedence)
+  -6, --ipv6            enable IPv6 (order of precedence)
+  -b, --batch           batch output
+  -c, --client-audit    starts a server on port 2222 to audit client software
+                        config
+  -j, --json            enable JSON output
+  -l, --level {info,warn,fail}
+                        minimum output level (default: info)
+  -L, --list-policies   list all the official, built-in policies
+  -P, --policy          run a policy test using the specified policy
+  -p, --port N          the TCP port to connect to
+  -T, --targets targets.txt
+                        a file containing a list of target hosts
+  -t, --timeout N       timeout (in seconds) for connection and reading
+                        (default: 5)
+  -v, --verbose         enable verbose output
 ```
+
+Показани са само най-полезните опции от версия 3.9.0.
 
 ### Преглед на резултатите
 
 Анализирайте изхода, генериран от **SSH-Audit**, като обърнете внимание на всички идентифицирани уязвимости или области за подобрение.
 
-```
+```text
 # algorithm recommendations (for OpenSSH 8.9)
 (rec) !rsa-sha2-256                         -- key algorithm to change (increase modulus size to 3072 bits or larger)
 (rec) !rsa-sha2-512                         -- key algorithm to change (increase modulus size to 3072 bits or larger)
@@ -160,6 +152,10 @@ usage: ssh-audit.py [options] <host>
 ### Прилагане на препоръки
 
 Въз основа на резултатите от одита, направете необходимите корекции в конфигурацията на вашия **SSH** сървър, за да разрешите идентифицираните проблеми.
+
+> Преди да промените настройките на отдалечен сървър, оставете текущата си **SSH** сесия отворена и изпробвайте новите с втора. Ако нещо се обърка, ще можете да върнете промените от първата.
+
+Готовите [ръководства за втвърдяване](https://www.ssh-audit.com/hardening_guides.html) съдържат точните настройки за най-използваните дистрибуции.
 
 ## Заключение
 

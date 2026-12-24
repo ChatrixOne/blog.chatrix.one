@@ -32,11 +32,11 @@ Chatrix.One is a Bulgarian XMPP server for free, end-to-end encrypted communicat
 - Does NOT serve ads, banners or offers
 - Does NOT require consent to unreasonable policies
 - Runs on Ejabberd - an [open source](https://en.wikipedia.org/wiki/Open-source_software) platform
-- 100% compliance with available XEPs[^1]
+- Supports the XEPs[^1] that modern chat apps rely on
 - Decentralised architecture
 - Server located in Switzerland, accessible worldwide
 - Powered 100% by renewable energy!
 
 Instructions on how to use the service, FAQ, rules and privacy policy are available at the official documentation page: [docs.chatrix.one](https://docs.chatrix.one)
 
-[^1]: XMPP Extension Protocols. Compliance can be checked at any time at [compliance.conversations.im](https://compliance.conversations.im/server/chatrix.one/)
+[^1]: XMPP Extension Protocols, the building blocks of XMPP. The full list for our server is on the [status page](https://docs.chatrix.one/en/status/). In Conversations you can check it yourself: open your account details, tap the three dots and choose **Server info**.

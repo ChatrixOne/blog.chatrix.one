@@ -8,11 +8,11 @@ image:       "/images/posts/text_under_windows/windows-text-editors.jpg"
 
 ## What is MS Windows?
 
-Microsoft Windows, often simply called Windows, is a closed-source operating system developed by Microsoft. It gained popularity for its versatility and today is the most widely used desktop operating system, with a market share of over 88%.
+Microsoft Windows, often simply called Windows, is a closed-source operating system developed by Microsoft. It gained popularity for its versatility and is the most widely used desktop operating system. In 2020, when this article was written, its market share was over 88%.
 
 ## How do I choose software?
 
-When I have a choice, I always go with open source software. It usually comes with an extra bonus — it is free! Another important factor is whether it can be installed through a package manager. This saves a lot of time when you need to install several programs in a row. Package managers like Chocolatey let you update all your installed software with a single command.
+When I have a choice, I always go with open source software. It usually comes with an extra bonus: it is free! Another important factor is whether it can be installed through a package manager. This saves a lot of time when you need to install several programs in a row. Package managers like Chocolatey let you update all your installed software with a single command.
 
 ## Visual Studio Code
 
@@ -20,11 +20,11 @@ I am not a fan of Microsoft products, but this one is just fantastic. Whether yo
 
 ### Pros of Visual Studio Code
 
-- [x] Open source
+- [x] Open source code (MIT). The ready-made version from Microsoft adds telemetry and has its own licence. [VSCodium](https://vscodium.com/) is the same editor without these additions
 - [x] Huge range of extensions
 - [x] Actively developed
 - [x] Easy to connect to repositories like GitHub, GitLab etc.
-- [x] Low system requirements
+- [x] Runs well on most computers
 - [x] Free
 
 ### Cons of Visual Studio Code
@@ -32,7 +32,7 @@ I am not a fan of Microsoft products, but this one is just fantastic. Whether yo
 - [ ] Telemetry [^1]
 - [ ] Installing a large number of extensions can sometimes cause unexpected behaviour
 
-[^1]: Telemetry can be disabled in the settings: `File` -> `Preferences` -> `Settings`. Search for: telemetry. Then uncheck all the boxes and select `off` from the dropdown menu under **Crash Reports, Error Telemetry** and **Usage Data**.
+[^1]: Telemetry can be disabled in the settings: `File` -> `Preferences` -> `Settings`. Search for: telemetry. In **Telemetry: Telemetry Level** choose `off`. This turns off crash reports, error telemetry and usage data. Extensions can have their own telemetry settings.
 
 ### Installing Visual Studio Code
 
@@ -63,7 +63,7 @@ For heavier text editing, creating or editing spreadsheets, or putting together 
 
 ## Sumatra PDF
 
-For viewing documents in portable format — the so-called PDF files — I use Sumatra PDF. It is good for reading PDFs as well as ebooks in `epub` or `mobi` format. Comic book fans will also find it useful, as it supports `cbz`/`cbr` formats. Other supported formats include `DjVu`, `XPS` and `CHM`.
+For viewing documents in portable format, the so-called PDF files, I use Sumatra PDF. It is good for reading PDFs as well as ebooks in `epub` or `mobi` format. Comic book fans will also find it useful, as it supports `cbz`/`cbr` formats. Other supported formats include `DjVu`, `XPS` and `CHM`.
 
 ### Pros of Sumatra PDF
 
@@ -72,7 +72,7 @@ For viewing documents in portable format — the so-called PDF files — I use S
 
 ### Cons of Sumatra PDF
 
-- [ ] No editing capability
+- [ ] Made for reading. You can add notes and highlights to a PDF, but it is not a full PDF editor
 
 ### Installing Sumatra PDF
 

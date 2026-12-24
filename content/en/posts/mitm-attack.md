@@ -30,7 +30,7 @@ With the emergence of **ACME**-based certificate authorities like **Let's Encryp
 
 In general, it does not. We do not use **Hetzner** or **Linode** to host our servers. That said, this does not mean the service is completely immune. For that reason the service was subjected to a full audit.
 
-We found no unusual behaviour as reported by the **jabber.ru** team, confirming our belief that this was targeted only at their services.
+We found none of the signs described by the **jabber.ru** team, confirming our belief that this was targeted only at their services.
 
 To prevent similar attacks, the following measures have been taken:
 
@@ -42,7 +42,9 @@ To prevent similar attacks, the following measures have been taken:
   - **upload.chatrix.one**
 - [**DNSSEC**](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) has been enabled for additional protection
 - We use [**CertWatch**](https://certwatch.xmpp.net/) to monitor certificates
-- We use [**crt.sh**](https://crt.sh/) so we are notified immediately of any change to the certificate
+- We use [**crt.sh**](https://crt.sh/), a public log of issued certificates, to look for certificates that we did not request
+
+> **Update, December 2026:** The list above describes our setup in October 2023. Our certificates now come from **Let's Encrypt**, and the current **CAA** records allow several certificate authorities, so they no longer limit us to a single account. **DNSSEC** is still on, and the certificate's fingerprint is now published in DNS as well (**DANE**), so apps and servers that check it can spot a certificate that is not ours.
 
 ## Links
 

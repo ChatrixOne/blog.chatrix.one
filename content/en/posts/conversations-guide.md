@@ -50,7 +50,7 @@ Tap the **Search** tab at the bottom of the screen and type **Conversations**. T
   </div>
   <div class="android-frame-caption">
     <span class="android-frame-step">2</span><br>
-    Tap <strong>Conversations</strong>, the first result with the green icon and blue checkmark.
+    Tap <strong>Conversations</strong>, the first result with the green icon.
   </div>
 </div>
 
@@ -78,40 +78,38 @@ On the app page tap **Install**. Once the download finishes, the button changes 
 
 ### Step 4 - The Welcome Screen
 
-The first time you open Conversations you will see a welcome screen with a green logo. The app asks whether you want to create a new account or sign in with an existing one.
+The first time you open Conversations you will see a welcome screen with a green logo. You have two options:
 
-> **Important:** The app may suggest using **conversations.im** as your provider. To use Chatrix.One instead, tap **"Use my own provider"**.
+- **Create new account** - if you are new to Chatrix.One and do not have an address yet
+- **I already have an account** - if you have already registered on chatrix.one and just need to sign in. In that case go straight to Step 6.
 
 <div class="android-frame-wrap">
   <div class="android-frame">
     <div class="android-frame-screen">
-      <img src="/images/posts/conversations-guide/04.png" alt="Conversations welcome screen" loading="lazy">
+      <img src="/images/posts/conversations-guide/05.png" alt="Welcome screen of Conversations with the buttons Create new account and I already have an account" loading="lazy">
     </div>
   </div>
   <div class="android-frame-caption">
     <span class="android-frame-step">4</span><br>
-    The welcome screen. Choose whichever option applies to you.
+    Tap <strong>Create new account</strong> if you are new, or <strong>I already have an account</strong> if you registered before.
   </div>
 </div>
 
 ---
 
-### Step 5 - Choose Your Path
+### Step 5 - Choose Your Provider
 
-You have two options:
-
-- **Create new account** - if you are new to Chatrix.One and do not have an address yet
-- **I already have an account** - if you have already registered on chatrix.one and just need to sign in
+After **Create new account** the app suggests **conversations.im** as your provider. That is the service of the app's developer. To use Chatrix.One instead, tap **Use my own provider**.
 
 <div class="android-frame-wrap">
   <div class="android-frame">
     <div class="android-frame-screen">
-      <img src="/images/posts/conversations-guide/05.png" alt="Choice between new account or existing one" loading="lazy">
+      <img src="/images/posts/conversations-guide/04.png" alt="Screen Pick your XMPP provider with the buttons Use conversations.im and Use my own provider" loading="lazy">
     </div>
   </div>
   <div class="android-frame-caption">
     <span class="android-frame-step">5</span><br>
-    Tap <strong>Create new account</strong> if you are new, or <strong>I already have an account</strong> if you registered before.
+    Tap <strong>Use my own provider</strong> at the bottom.
   </div>
 </div>
 
@@ -139,29 +137,17 @@ You have two options:
 
 ## Part 3 - Creating a New Account
 
-### Step 7 - Choose a Username
+### Step 7 - Enter the Address You Want
 
-If you chose **Create new account**, you will be asked to enter your full XMPP address. You need to enter the whole address including the server, for example `maria@chatrix.one`. Do not enter just the username without `@chatrix.one`.
+The app opens the **Register new account** screen. Enter the whole address including the server, for example `maria@chatrix.one`, and not just the username. Fill in a password as well, then tap **Next**.
 
-Pick something you will be happy to share with others, as that is how people will find you. Then tap **Next**.
-
-<div class="android-frame-wrap">
-  <div class="android-frame">
-    <div class="android-frame-screen">
-      <img src="/images/posts/conversations-guide/07.jpg" alt="Screen for choosing a username" loading="lazy">
-    </div>
-  </div>
-  <div class="android-frame-caption">
-    <span class="android-frame-step">7</span><br>
-    Enter the username you have chosen and tap <strong>Next</strong>.
-  </div>
-</div>
+Pick a name you will be happy to share with others, as that is how people will find you.
 
 ---
 
 ### Step 8 - Open the Registration Website
 
-After tapping Next, the app will show a message saying **"The server requires registration on a website"** along with a red warning icon. This is completely normal. Chatrix.One asks you to finish registration in your browser as a security measure.
+After tapping Next, the app will show a message saying **Server requires registration on website** along with a red warning icon. This is completely normal. Chatrix.One asks you to finish registration in your browser as a security measure.
 
 Tap the **Open website** button in the bottom right corner.
 
@@ -217,9 +203,9 @@ Once the tick turns green, tap the **Continue** button to move on to the registr
 
 ### Step 11 - Fill In the Registration Form
 
-The Chatrix.One registration page opens in your browser. Fill in your username and password.
+If the page first shows a list of apps, tap **Select** under **Conversations** and continue to the registration form. Then fill in your username and password.
 
-1. Check that the username looks right, for example: peter@chatrix.one
+1. Enter only the username, for example `peter`. The page adds `@chatrix.one` for you
 2. Enter a strong password that you do not use anywhere else
 3. Tap **Submit**
 
@@ -233,7 +219,7 @@ Done! Your account has been created. Go back to the Conversations app.
   </div>
   <div class="android-frame-caption">
     <span class="android-frame-step">11</span><br>
-    Confirm your username, enter a strong password and tap <strong>Submit</strong>.
+    Enter your username, a strong password and tap <strong>Submit</strong>.
   </div>
 </div>
 
@@ -241,9 +227,11 @@ Done! Your account has been created. Go back to the Conversations app.
 
 ## After Step 11 - Back in the App
 
-Now that your account has been created in the browser, go back to the Conversations app. You will see the same screen from Step 4. This time follow **Steps 4, 5 and 6**, but choose **"I already have an account"** and sign in with the username and password you just created.
+Now that your account has been created in the browser, go back to the Conversations app. You will see the welcome screen from Step 4 again. This time choose **I already have an account** and sign in as shown in **Step 6**, with your full address and the password you just created.
 
 After a successful login the app connects to Chatrix.One and you land on the main screen.
+
+{{< welcome-bot >}}In Conversations, open the chat with the bot, tap the lock at the top and choose **Clear text**.{{< /welcome-bot >}}
 
 ---
 
@@ -251,7 +239,7 @@ After a successful login the app connects to Chatrix.One and you land on the mai
 
 ### Step 12 - The Main Screen
 
-You are now logged in, but the conversation list is empty. That is perfectly normal for a new account. To start a chat, tap the green **"Start chat"** button in the bottom right corner.
+You are now logged in. Apart from the messages from Chatrix.One, the conversation list is empty. That is perfectly normal for a new account. To start a chat, tap the green **"Start chat"** button in the bottom right corner.
 
 <div class="android-frame-wrap">
   <div class="android-frame">
@@ -331,6 +319,6 @@ Tap **Add** when you are ready.
 
 ---
 
-A contact request has been sent and as soon as it is accepted you can start writing. All messages are encrypted end-to-end automatically.
+A contact request has been sent and as soon as it is accepted you can start writing. Your private chats are encrypted end-to-end by default. The lock at the top of the chat shows it.
 
 **You are all set. Welcome to private and open communication.**

@@ -1,12 +1,12 @@
 ---
 title:       "Linux Terminal - Favourite Tools"
 date:        2023-11-30
-description: "A collection of favourite Linux command line tools — from terminal multiplexers to file managers."
+description: "A collection of favourite Linux command line tools, from terminal multiplexers to file managers."
 tags:        ["linux", "tools", "terminal", "collection"]
 image:       "/images/posts/linux_cli_tools/linux-cli-tools.jpg"
 ---
 
-Once you have tasted the beauty and flexibility of the Linux command line (Linux CLI), also known as the terminal, it is hard to go back to the colourful programs in a graphical environment. System administrators spend a large part of their day staring at the Linux command line. For this reason, many of them prefer to make it look nicer and make their lives easier with additional tools that make the work faster, and why not — more fun.
+Once you have tasted the beauty and flexibility of the Linux command line (Linux CLI), also known as the terminal, it is hard to go back to the colourful programs in a graphical environment. System administrators spend a large part of their day staring at the Linux command line. For this reason, many of them prefer to make it look nicer and make their lives easier with additional tools that make the work faster and, why not, more fun.
 
 ## Tmux - Terminal Multiplexer
 
@@ -18,11 +18,13 @@ Once you have tasted the beauty and flexibility of the Linux command line (Linux
 
 **Tmate** lets you instantly share a live terminal session with anyone in the world. It supports access control through authentication and can be self-hosted, with all the features of **Tmux**.
 
-[tmate](https://tmate.io/)
+> In December 2026 the public server at tmate.io could not be reached. If it is still down when you read this, you can run your own server; the instructions are in the project.
+
+[tmate](https://github.com/tmate-io/tmate)
 
 ## Log Navigator - Log Viewer
 
-**Log Navigator** — **lnav** — is an advanced terminal log file viewer. It provides an easy-to-use interface for monitoring and analysing log files with little or no setup. Just point **lnav** at your log files and it will automatically detect the format, index the content and display a combined view of all messages. You can navigate using various keyboard shortcuts, run commands for additional control over **lnav**'s behaviour, apply filters, bookmark messages and more.
+**Log Navigator** (**lnav**) is an advanced terminal log file viewer. It provides an easy-to-use interface for monitoring and analysing log files with little or no setup. Just point **lnav** at your log files and it will automatically detect the format, index the content and display a combined view of all messages. You can navigate using various keyboard shortcuts, run commands for additional control over **lnav**'s behaviour, apply filters, bookmark messages and more.
 
 [lnav](https://lnav.org/)
 
@@ -40,7 +42,7 @@ Simply an interactive way to see the running processes.
 
 ## BPyTop - Enhanced Process Viewer
 
-The same idea as **htop**, except here you also get a visual representation of network load. You can also customise the look with themes.
+The same idea as **htop**, except here you also get a visual representation of network load. You can also customise the look with themes. Its author has since rewritten it in C++ under the name [btop](https://github.com/aristocratos/btop), and that is the version still being developed.
 
 [bpytop](https://github.com/aristocratos/bpytop)
 
@@ -111,19 +113,19 @@ Displays simple help pages for command-line tools, from the tldr-pages project.M
 
 ## Speed Test CLI - Tests Your Internet Speed
 
-**SpeedTest-CLI** simply runs a speed test of your internet connection against the speedtest.net server.
+**SpeedTest-CLI** simply runs a speed test of your internet connection against the speedtest.net servers. The project was archived and no longer gets updates; Ookla, the company behind speedtest.net, has its own [Speedtest CLI](https://www.speedtest.net/apps/cli).
 
 [speedtest-cli](https://github.com/sivel/speedtest-cli)
 
 ## The Fuck - Automatically Corrects Wrong Commands
 
-**TheFuck** is one of those utilities you cannot live without once you have tried it. Every time you type a wrong command and get an error, just run `fuck` and it will correct it automatically. Use <kbd>⇧</kbd> and <kbd>⇩</kbd> to pick a correction, or just run `fuck --yeah` to immediately execute the most likely command.
+**TheFuck** is one of those utilities you cannot live without once you have tried it. Every time you type a wrong command and get an error, just run `fuck` and it will correct it automatically. Use <kbd>↑</kbd> and <kbd>↓</kbd> to pick a correction, or just run `fuck --yeah` to immediately execute the most likely command.
 
 [thefuck](https://github.com/nvbn/thefuck)
 
 ## Dog - Improved Version of `dig`
 
-**Dog** is an easy-to-use DNS lookup client with support for **DoT** and **DoH**, nicely coloured output and a **JSON** output option.
+**Dog** is an easy-to-use DNS lookup client with support for **DoT** and **DoH**, nicely coloured output and a **JSON** output option. The project has not had a new release for years; [doggo](https://github.com/mr-karan/doggo) is a similar tool that is still developed.
 
 [dog](https://github.com/ogham/dog)
 
@@ -133,11 +135,11 @@ Displays simple help pages for command-line tools, from the tldr-pages project.M
 
 [zoxide](https://github.com/ajeetdsouza/zoxide)
 
-## Exa - Improved Version of `ls`
+## Eza - Improved Version of `ls`
 
-**Exa** is a modern replacement for arguably the most-used command line program for listing files — `ls`. It offers far more features and better defaults. It uses colours to distinguish file types and metadata. Symlinks, extended attributes and Git repositories are all clearly displayed. The program is small, fast and a single binary.
+**Eza** is a modern replacement for arguably the most-used command line program for listing files, `ls`. It offers far more features and better defaults. It uses colours to distinguish file types and metadata. Symlinks, extended attributes and Git repositories are all clearly displayed. The program is small, fast and a single binary. It continues **exa**, which is no longer maintained.
 
-[exa](https://github.com/ogham/exa)
+[eza](https://github.com/eza-community/eza)
 
 ## Duf - Improved Version of `df`
 
@@ -147,13 +149,13 @@ Displays simple help pages for command-line tools, from the tldr-pages project.M
 
 ## Dua - Improved Version of `du`
 
-**Dua-CLI** lets you interactively browse disk usage and available space for each mounted device, and makes it easy to free up storage.
+**Dua-CLI** shows which files and directories take up the most space. In its interactive mode (`dua i`) you can browse them, mark what you do not need and delete it.
 
 [dua](https://github.com/Byron/dua-cli)
 
 ## Bat - Improved Version of `cat`
 
-**Bat** is a `cat` clone with syntax highlighting and **git** integration. Written in **Rust**, it is very efficient and has several options for customising the output with themes. It supports automatic concatenation.
+**Bat** is a `cat` clone with syntax highlighting and **git** integration. Written in **Rust**, it is very efficient and has several options for customising the output with themes. Like `cat`, it can also join several files.
 
 ```console
 
@@ -189,9 +191,9 @@ Displays simple help pages for command-line tools, from the tldr-pages project.M
 
 [bat](https://github.com/sharkdp/bat)
 
-## FZF - Improved Version of `find`
+## FZF - Fuzzy Finder
 
-**FZF** is an incredibly powerful and easy-to-use tool for finding and filtering files. It offers a wide range of search options and results appear instantly.
+**FZF** is an incredibly powerful and easy-to-use interactive filter. It works with any list: files, command history, processes, git branches. Type a few letters and the matches appear instantly.
 
 [fzf](https://github.com/junegunn/fzf)
 
@@ -229,7 +231,7 @@ __  ____  __ ____  ____    _
 
 ## Transfer.SH - Quick File Sharing
 
-**Transfer.SH** makes uploading and sharing files really easy, straight from the command line. It is free, supports encryption, gives you a unique URL and can also be self-hosted.
+**Transfer.SH** makes uploading and sharing files really easy, straight from the command line. It gives you a unique URL and supports encryption. The free public server at transfer.sh does not answer reliably, so the best way to use it is to host it yourself.
 
 [transfer.sh](https://github.com/dutchcoders/transfer.sh/)
 
