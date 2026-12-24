@@ -41,7 +41,7 @@ ERL_DIST_PORT=5211
 EOF
 
 # Modules and options follow production (chatrix.eu ejabberd.yml), minus what
-# needs the outside world (s2s, captcha, invites, RTBL, STUN, fail2ban, SQL).
+# needs the outside world (s2s, captcha, RTBL, STUN, fail2ban, SQL).
 cat > "$X/conf/ejabberd.yml" <<EOF
 # Blog screenshot server (tools/screenshots/server-setup.sh). Loopback only.
 hosts:
@@ -54,6 +54,8 @@ auth_password_format: scram
 disable_sasl_mechanisms:
   - X-OAUTH2
 s2s_access: none
+# default: one new account per address in 10 min, too slow for repeated takes
+registration_timeout: infinity
 listen:
   - port: 5322
     ip: "127.0.0.1"
@@ -75,6 +77,7 @@ listen:
     tls: true
     request_handlers:
       /upload: mod_http_upload
+      /invites: mod_invites
 acl:
   local:
     user_regexp: ""
@@ -110,6 +113,11 @@ modules:
     put_url: https://upload.$D:5443/upload
     docroot: $X/upload
     max_size: 20971520
+  # accounts by invite only, as on the real server: blogctl generate_invite chatrix.one
+  mod_invites:
+    access_create_account: local
+    landing_page: https://{{ host }}/invites/{{ invite.token }}
+    site_name: Chatrix.One
   mod_last: {}
   mod_mam:
     assume_mam_usage: true
@@ -136,6 +144,9 @@ modules:
       storage:bookmarks:
         access_model: whitelist
   mod_push: {}
+  mod_register:
+    allow_modules:
+      - mod_invites
   mod_roster:
     versioning: true
   mod_stream_mgmt:

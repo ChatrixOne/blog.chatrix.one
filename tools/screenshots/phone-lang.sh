@@ -15,5 +15,7 @@ if [[ $($A shell getprop persist.sys.locale | tr -d '\r') != "$L" ]]; then
   sleep 25
 fi
 $A shell settings put system time_12_24 24  # 24-hour clock, as message times
-$A shell cmd time_zone_detector suggest_manual_time_zone --zone_id Europe/Sofia >/dev/null
+$A shell cmd alarm set-timezone Europe/Sofia >/dev/null  # the time_zone_detector way did not stick on a new AVD
+# its "Your time zone changed" note would leave a clock icon in every picture
+sleep 3; $A shell "cmd notification snooze --for 86400000 '0|android|1001|TimeZoneDetector|1000'" >/dev/null || true
 echo "locale $($A shell getprop persist.sys.locale | tr -d '\r'), tz $($A shell getprop persist.sys.timezone | tr -d '\r'), time $($A shell date +%H:%M | tr -d '\r')"
