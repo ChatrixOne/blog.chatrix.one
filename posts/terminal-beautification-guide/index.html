@@ -13,9 +13,9 @@
 <span class=post-tag>terminal</span>
 <span class=post-tag>zsh</span>
 <span class=post-tag>sysadmin</span>
-<span class=post-tag>productivity</span></div></div><h1 class=single-post-title>Как Направих Терминала Си Красив (И Дори Започнах Да Обичам Да Го Гледам По Цял Ден)</h1><p class=single-post-desc>Пълно ръководство как да превърнете скучния черно-бял SSH терминал в цветна, информативна и щадяща очите работна среда със Zsh, Powerlevel10k и модерни CLI инструменти.</p></header><div class=single-post-image><img src=/images/posts/terminal-beautification-guide/terminal-glow.png alt="Как Направих Терминала Си Красив (И Дори Започнах Да Обичам Да Го Гледам По Цял Ден)" loading=lazy></div><div class="single-post-body prose"><p>Прекарвам по-голямата част от деня си свързан към сървъри през SSH. Години наред това означаваше да гледам бял текст върху черен фон в прозорец на PuTTY, да се взирам в безкрайни стени от текст и постоянно да изпълнявам <code>git status</code>, защото prompt-ът ми не показваше абсолютно нищо полезно. Един ден реших да сложа край на това.</p><p>Това ръководство ще ви преведе през цялата настройка както от страната на сървъра, така и от страната на SSH клиента, за да получите терминал, който не само изглежда приятно, но и е наистина полезен. Всичко тук е с отворен код.</p><p>Ето какво ще получите накрая:</p><ul><li>Prompt, който сменя цвета си и показва името на клона, състоянието на репозиторито и броя на commit-ите напред или назад веднага щом влезете в Git проект</li><li>Командите светват в циан, докато ги пишете, а ако не съществуват, стават червени</li><li>Дискретни предложения от историята на командите се появяват автоматично и се приемат със стрелката надясно</li><li>Списък с файлове, показван с икони, цветове и Git статус за всеки файл</li><li>Преглед на файлове със синтактично оцветяване вместо обикновен <code>cat</code></li><li>Fuzzy търсене за файлове и история на командите</li><li>Цветова схема, която не натоварва очите при дълги сесии</li></ul><p>Да започваме.</p><h2 id=какво-ще-инсталираме>Какво Ще Инсталираме</h2><p>Настройката има две части.</p><h3 id=на-сървъра>На сървъра</h3><p>Това е Linux машината, към която се свързвате през SSH.</p><ul><li><strong>Zsh</strong> като обвивка вместо Bash</li><li><strong>Oh My Zsh</strong> като рамка за плъгини</li><li><strong>Powerlevel10k</strong> като тема за prompt-а (тук се случва Git магията)</li><li><strong>zsh-autosuggestions</strong> за предложения от историята</li><li><strong>zsh-syntax-highlighting</strong> за оцветяване на командите в реално време</li><li><strong>zsh-completions</strong> за по-добро автоматично довършване</li><li><strong>eza</strong> като модерен заместител на <code>ls</code></li><li><strong>bat</strong> като модерен заместител на <code>cat</code></li><li><strong>fd</strong> като модерен заместител на <code>find</code></li><li><strong>ripgrep</strong> като модерен заместител на <code>grep</code></li><li><strong>fzf</strong> за fuzzy търсене навсякъде</li></ul><h3 id=на-локалната-машина>На локалната машина</h3><p>Това е компютърът, пред който седите и пишете.</p><ul><li>Терминал с поддръжка на истински цветове (24-bit)</li><li>JetBrains Mono Nerd Font за иконите в prompt-а</li></ul><h2 id=стъпка-1-изоставете-putty>Стъпка 1: Изоставете PuTTY</h2><p>Знам, знам. PuTTY е стандартът от години. Но е създаден във времена, когато 256 цвята бяха напълно достатъчни, и това ограничение кара всичко да изглежда избледняло, независимо какво правите от страната на сървъра.</p><p>Смяната на SSH клиента е най-голямото визуално подобрение, което можете да направите.</p><h3 id=вариант-a-windows-terminal-препоръчително>Вариант A: Windows Terminal (Препоръчително)</h3><p>Windows Terminal е с отворен код (MIT лиценз), вграден е в Windows 11 и е достъпен за Windows 10 през Microsoft Store или GitHub.</p><p>Получавате:</p><ul><li>Раздели (tabs)</li><li>GPU рендериране на текста</li><li>Пълна поддръжка на истински цветове</li><li>Отлично изобразяване на шрифтове</li></ul><p>Използва OpenSSH клиента, който вече е част от Windows 10 и 11, така че връзката към сървър става просто с:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ssh user@your-server.com
-</span></span></code></pre></div><p>Не е нужна допълнителна настройка за базов SSH достъп.</p><h3 id=вариант-b-alacritty>Вариант B: Alacritty</h3><p>Ако поверителността е най-важният фактор за вас, Alacritty е отличен избор.</p><p>Написан е на Rust, лицензът е Apache 2.0, няма телеметрия и използва GPU ускорение. Минималистичен е и върши една работа изключително добре.</p><p>Инсталирайте го от страницата с изданията или чрез winget:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>winget install Alacritty.Alacritty
-</span></span></code></pre></div><h2 id=стъпка-2-инсталирайте-nerd-font>Стъпка 2: Инсталирайте Nerd Font</h2><p>Това е стъпката, която повечето хора пропускат и след това се чудят защо вместо икони виждат квадратчета.</p><p>Шрифтът трябва да бъде инсталиран на локалната машина, която използвате. Не на сървъра.</p><p>Изтеглете JetBrains Mono от Nerd Fonts, разархивирайте архива, маркирайте всички <code>.ttf</code> файлове, натиснете десен бутон и изберете „Install for all users“.</p><p>След това го задайте като шрифт на терминала.</p><h3 id=windows-terminal>Windows Terminal</h3><p>Отворете Settings (<code>Ctrl+,</code>), изберете профила си и задайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>JetBrainsMono Nerd Font
+<span class=post-tag>productivity</span></div></div><h1 class=single-post-title>Как Направих Терминала Си Красив (И Дори Започнах Да Обичам Да Го Гледам По Цял Ден)</h1><p class=single-post-desc>Пълно ръководство как да превърнете скучния черно-бял SSH терминал в цветна, информативна и щадяща очите работна среда със Zsh, Powerlevel10k и модерни CLI инструменти.</p></header><div class=single-post-image><img src=/images/posts/terminal-beautification-guide/terminal-glow.png alt="Как Направих Терминала Си Красив (И Дори Започнах Да Обичам Да Го Гледам По Цял Ден)" loading=lazy></div><div class="single-post-body prose"><p>Прекарвам по-голямата част от деня си свързан към сървъри през SSH. Години наред това означаваше да гледам бял текст върху черен фон в прозорец на PuTTY, да се взирам в безкрайни стени от текст и постоянно да изпълнявам <code>git status</code>, защото prompt-ът ми не показваше абсолютно нищо полезно. Един ден реших да сложа край на това.</p><p>Това ръководство ще ви преведе през цялата настройка както от страната на сървъра, така и от страната на SSH клиента, за да получите терминал, който не само изглежда приятно, но и е наистина полезен. Всичко тук е с отворен код.</p><p>Ето какво ще получите накрая:</p><ul><li>Prompt, който сменя цвета си и показва името на клона, състоянието на репозиторито и броя на commit-ите напред или назад веднага щом влезете в Git проект</li><li>Командите светват в циан, докато ги пишете, а ако не съществуват, стават червени</li><li>Дискретни предложения от историята на командите се появяват автоматично и се приемат със стрелката надясно</li><li>Списък с файлове, показван с икони, цветове и Git статус за всеки файл</li><li>Преглед на файлове със синтактично оцветяване вместо обикновен <code>cat</code></li><li>Fuzzy търсене за файлове и история на командите</li><li>Цветова схема, която не натоварва очите при дълги сесии</li></ul><p>Да започваме.</p><h2 id=какво-ще-инсталираме>Какво Ще Инсталираме</h2><p>Настройката има две части.</p><h3 id=на-сървъра>На сървъра</h3><p>Това е Linux машината, към която се свързвате през SSH.</p><ul><li><strong>Zsh</strong> като обвивка вместо Bash</li><li><strong>Oh My Zsh</strong> като рамка за плъгини</li><li><strong>Powerlevel10k</strong> като тема за prompt-а (тук се случва Git магията). Работи добре, но авторът ѝ вече не добавя нови функции, затова не очаквайте много поправки занапред</li><li><strong>zsh-autosuggestions</strong> за предложения от историята</li><li><strong>zsh-syntax-highlighting</strong> за оцветяване на командите в реално време</li><li><strong>zsh-completions</strong> за по-добро автоматично довършване</li><li><strong>eza</strong> като модерен заместител на <code>ls</code></li><li><strong>bat</strong> като модерен заместител на <code>cat</code></li><li><strong>fd</strong> като модерен заместител на <code>find</code></li><li><strong>ripgrep</strong> като модерен заместител на <code>grep</code></li><li><strong>fzf</strong> за fuzzy търсене навсякъде</li></ul><h3 id=на-локалната-машина>На локалната машина</h3><p>Това е компютърът, пред който седите и пишете.</p><ul><li>Терминал с поддръжка на истински цветове (24-bit)</li><li>JetBrains Mono Nerd Font за иконите в prompt-а</li></ul><h2 id=стъпка-1-изоставете-putty>Стъпка 1: Изоставете PuTTY</h2><p>Знам, знам. PuTTY е стандартът от години. По-новите версии поддържат истински цветове (от 0.71 насам), но PuTTY няма раздели, няма конфигурационен файл, който лесно да пренесете на друг компютър, и често показва квадратчета вместо икони.</p><p>Смяната на SSH клиента е най-голямото визуално подобрение, което можете да направите.</p><h3 id=вариант-a-windows-terminal-препоръчително>Вариант A: Windows Terminal (Препоръчително)</h3><p>Windows Terminal е с отворен код (MIT лиценз), вграден е в Windows 11 и е достъпен за Windows 10 през Microsoft Store или GitHub.</p><p>Получавате:</p><ul><li>Раздели (tabs)</li><li>GPU рендериране на текста</li><li>Пълна поддръжка на истински цветове</li><li>Отлично изобразяване на шрифтове</li></ul><p>Използва OpenSSH клиента, който вече е част от Windows 10 и 11, така че връзката към сървър става просто с:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ssh user@your-server.com
+</span></span></code></pre></div><p>Не е нужна допълнителна настройка за базов SSH достъп.</p><h3 id=вариант-b-alacritty>Вариант B: Alacritty</h3><p>Ако поверителността е най-важният фактор за вас, Alacritty е отличен избор.</p><p>Написан е на Rust, с отворен код е (лиценз Apache 2.0 или MIT), няма телеметрия и използва GPU ускорение. Минималистичен е и върши една работа изключително добре.</p><p>Инсталирайте го от страницата с изданията или чрез winget:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>winget install Alacritty.Alacritty
+</span></span></code></pre></div><h2 id=стъпка-2-инсталирайте-nerd-font>Стъпка 2: Инсталирайте Nerd Font</h2><p>Това е стъпката, която повечето хора пропускат и след това се чудят защо вместо икони виждат квадратчета.</p><p>Шрифтът трябва да бъде инсталиран на локалната машина, която използвате. Не на сървъра.</p><p>Изтеглете JetBrains Mono от Nerd Fonts, разархивирайте архива, маркирайте всички <code>.ttf</code> файлове, натиснете десен бутон и изберете "Install for all users".</p><p>След това го задайте като шрифт на терминала.</p><h3 id=windows-terminal>Windows Terminal</h3><p>Отворете Settings (<code>Ctrl+,</code>), изберете профила си и задайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>JetBrainsMono Nerd Font
 </span></span></code></pre></div><p>Размер 11 или 12.</p><h3 id=alacritty>Alacritty</h3><p>Създайте конфигурационния файл:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>%APPDATA%\alacritty\alacritty.toml
 </span></span></code></pre></div><p>и добавете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-toml data-lang=toml><span style=display:flex><span>[<span style=color:#a6e22e>font</span>]
 </span></span><span style=display:flex><span><span style=color:#a6e22e>size</span> = <span style=color:#ae81ff>11.0</span>
@@ -31,7 +31,7 @@
 </span></span><span style=display:flex><span>[<span style=color:#a6e22e>window</span>]
 </span></span><span style=display:flex><span><span style=color:#a6e22e>padding</span> = { <span style=color:#a6e22e>x</span> = <span style=color:#ae81ff>12</span>, <span style=color:#a6e22e>y</span> = <span style=color:#ae81ff>12</span> }
 </span></span><span style=display:flex><span><span style=color:#a6e22e>opacity</span> = <span style=color:#ae81ff>0.95</span>
-</span></span></code></pre></div><h2 id=стъпка-3-приложете-цветовата-схема>Стъпка 3: Приложете Цветовата Схема</h2><p>Цялата настройка използва палитра, вдъхновена от Tokyo Night.</p><p>Получавате:</p><ul><li>тъмносиньо-сив фон</li><li>меки цветове за текста</li><li>ясно различими акцентни цветове</li><li>минимално натоварване на очите при дълги сесии</li></ul><h3 id=за-windows-terminal>За Windows Terminal</h3><p>Отворете Settings и натиснете „Open JSON file“.</p><p>Добавете следната схема в масива <code>"schemes"</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-json data-lang=json><span style=display:flex><span>{
+</span></span></code></pre></div><h2 id=стъпка-3-приложете-цветовата-схема>Стъпка 3: Приложете Цветовата Схема</h2><p>Цялата настройка използва палитра, вдъхновена от Tokyo Night.</p><p>Получавате:</p><ul><li>тъмносиньо-сив фон</li><li>меки цветове за текста</li><li>ясно различими акцентни цветове</li><li>минимално натоварване на очите при дълги сесии</li></ul><h3 id=за-windows-terminal>За Windows Terminal</h3><p>Отворете Settings и натиснете "Open JSON file".</p><p>Добавете следната схема в масива <code>"schemes"</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-json data-lang=json><span style=display:flex><span>{
 </span></span><span style=display:flex><span>    <span style=color:#f92672>&#34;name&#34;</span>: <span style=color:#e6db74>&#34;Terminal Glow&#34;</span>,
 </span></span><span style=display:flex><span>    <span style=color:#f92672>&#34;background&#34;</span>: <span style=color:#e6db74>&#34;#1A1B26&#34;</span>,
 </span></span><span style=display:flex><span>    <span style=color:#f92672>&#34;foreground&#34;</span>: <span style=color:#e6db74>&#34;#C0CAF5&#34;</span>,
@@ -99,7 +99,7 @@
 </span></span><span style=display:flex><span><span style=color:#a6e22e>cyan</span>    = <span style=color:#e6db74>&#34;#7dcfff&#34;</span>
 </span></span><span style=display:flex><span><span style=color:#a6e22e>white</span>   = <span style=color:#e6db74>&#34;#c0caf5&#34;</span>
 </span></span></code></pre></div><h2 id=стъпка-4-настройте-ssh-ключове-и-конфигурация>Стъпка 4: Настройте SSH Ключове И Конфигурация</h2><p>Докато сме още от страната на клиента, нека настроим удостоверяване с ключове и SSH конфигурация, за да не пишете дълги команди за връзка всеки път.</p><p>Ако все още нямате ключ:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>ssh-keygen -t ed25519 -C <span style=color:#e6db74>&#34;your@email.com&#34;</span>
-</span></span></code></pre></div><p>Копирайте го на сървъра:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh user@your-server.com <span style=color:#e6db74>&#34;mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys&#34;</span>
+</span></span></code></pre></div><p>Копирайте го на сървъра:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh user@your-server.com <span style=color:#e6db74>&#34;umask 077; mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys&#34;</span>
 </span></span></code></pre></div><p>След това създайте файл:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>C:\Users\YourUsername\.ssh\config
 </span></span></code></pre></div><p>със следното съдържание:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>Host *
 </span></span><span style=display:flex><span>    ServerAliveInterval 60
@@ -108,7 +108,7 @@
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>Host myserver
 </span></span><span style=display:flex><span>    HostName your-server.com
-</span></span><span style=display:flex><span>    User root
+</span></span><span style=display:flex><span>    User youruser
 </span></span><span style=display:flex><span>    IdentityFile C:\Users\YourUsername\.ssh\id_ed25519
 </span></span></code></pre></div><p>След това връзката се осъществява просто с:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ssh myserver
 </span></span></code></pre></div><p>Секцията <code>Host *</code> прилага настройките за keepalive към всички връзки, така че SSH сесиите няма да се прекъсват, ако оставите терминала за известно време.</p><p>Ако управлявате много сървъри, можете да използвате общите настройки в <code>Host *</code>, а за всеки сървър да добавяте само по няколко реда:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>Host web1
@@ -117,17 +117,15 @@
 </span></span><span style=display:flex><span>Host db1
 </span></span><span style=display:flex><span>    HostName db1.example.com
 </span></span><span style=display:flex><span>    User postgres
-</span></span></code></pre></div><p>Активирайте SSH агента, за да въвеждате паролата за ключа само веднъж на сесия:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>Get-Service ssh-agent | Set-Service -StartupType Automatic
+</span></span></code></pre></div><p>Активирайте SSH агента, за да не въвеждате паролата за ключа всеки път. Windows пази ключа за вашия потребител, докато не го премахнете с <code>ssh-add -d</code>. За първите два реда отворете PowerShell като администратор, а за последния използвайте обикновен прозорец:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-powershell data-lang=powershell><span style=display:flex><span>Get-Service ssh-agent | Set-Service -StartupType Automatic
 </span></span><span style=display:flex><span>Start-Service ssh-agent
 </span></span><span style=display:flex><span>ssh-add $env:USERPROFILE\.ssh\id_ed25519
 </span></span></code></pre></div><h2 id=стъпка-5-настройка-на-сървъра>Стъпка 5: Настройка На Сървъра</h2><p>Сега се свържете към сървъра си чрез SSH и инсталирайте необходимите инструменти.</p><p>Този раздел е написан за Ubuntu и Debian.</p><h3 id=инсталиране-на-zsh-и-cli-инструментите>Инсталиране На Zsh И CLI Инструментите</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo apt update
-</span></span><span style=display:flex><span>sudo apt install -y zsh git curl wget unzip fontconfig bat fd-find ripgrep fzf
+</span></span><span style=display:flex><span>sudo apt install -y zsh git curl bat fd-find ripgrep fzf
 </span></span></code></pre></div><p>При Debian и Ubuntu:</p><ul><li><code>bat</code> се инсталира като <code>batcat</code></li><li><code>fd</code> се инсталира като <code>fdfind</code></li></ul><p>Създайте символни връзки, за да използвате по-кратките имена:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo ln -sf <span style=color:#66d9ef>$(</span>command -v batcat<span style=color:#66d9ef>)</span> /usr/local/bin/bat
 </span></span><span style=display:flex><span>sudo ln -sf <span style=color:#66d9ef>$(</span>command -v fdfind<span style=color:#66d9ef>)</span> /usr/local/bin/fd
 </span></span></code></pre></div><h3 id=инсталиране-на-eza>Инсталиране На eza</h3><p>Първо проверете дали е наличен в хранилищата:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo apt install eza
-</span></span></code></pre></div><p>Ако това не работи при по-стари версии на Ubuntu или Debian, инсталирайте го от GitHub:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>EZA_VERSION<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>curl -s https://api.github.com/repos/eza-community/eza/releases/latest | grep <span style=color:#e6db74>&#39;&#34;tag_name&#34;&#39;</span> | head -1 | sed -E <span style=color:#e6db74>&#39;s/.*&#34;v([^&#34;]+)&#34;.*/\1/&#39;</span><span style=color:#66d9ef>)</span>
-</span></span><span style=display:flex><span>ARCH<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>dpkg --print-architecture<span style=color:#66d9ef>)</span>
-</span></span><span style=display:flex><span>curl -sL <span style=color:#e6db74>&#34;https://github.com/eza-community/eza/releases/download/v</span><span style=color:#e6db74>${</span>EZA_VERSION<span style=color:#e6db74>}</span><span style=color:#e6db74>/eza_</span><span style=color:#e6db74>${</span>ARCH<span style=color:#e6db74>}</span><span style=color:#e6db74>-unknown-linux-gnu.tar.gz&#34;</span> | sudo tar xz -C /usr/local/bin/
+</span></span></code></pre></div><p>Ако това не работи при по-стари версии на Ubuntu или Debian, инсталирайте го от GitHub. Това работи на обикновени 64-битови компютри и на 64-битов ARM:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>curl -fsSL <span style=color:#e6db74>&#34;https://github.com/eza-community/eza/releases/latest/download/eza_</span><span style=color:#66d9ef>$(</span>uname -m<span style=color:#66d9ef>)</span><span style=color:#e6db74>-unknown-linux-gnu.tar.gz&#34;</span> | sudo tar xz --no-same-owner -C /usr/local/bin/
 </span></span></code></pre></div><h3 id=инсталиране-на-oh-my-zsh>Инсталиране На Oh My Zsh</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sh -c <span style=color:#e6db74>&#34;</span><span style=color:#66d9ef>$(</span>curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh<span style=color:#66d9ef>)</span><span style=color:#e6db74>&#34;</span>
 </span></span></code></pre></div><p>Ще бъдете попитани дали искате да направите Zsh обвивка по подразбиране.</p><p>Отговорете с <code>yes</code>.</p><h3 id=инсталиране-на-powerlevel10k-и-плъгините>Инсталиране На Powerlevel10k И Плъгините</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>git clone --depth<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span> https://github.com/romkatv/powerlevel10k.git <span style=color:#ae81ff>\
 </span></span></span><span style=display:flex><span>  ~/.oh-my-zsh/custom/themes/powerlevel10k
@@ -142,14 +140,17 @@
 </span></span></span><span style=display:flex><span>  ~/.oh-my-zsh/custom/plugins/zsh-completions
 </span></span></code></pre></div><h3 id=конфигуриране-на-zshrc>Конфигуриране На .zshrc</h3><p>Първо направете резервно копие на текущата конфигурация:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>cp ~/.zshrc ~/.zshrc.bak
 </span></span></code></pre></div><p>След това заменете съдържанието ѝ.</p><p>Отворете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>~/.zshrc
-</span></span></code></pre></div><p>и поставете конфигурацията по-долу.</p><p>Файлът е дълъг, но всяка секция е коментирана и лесна за разбиране.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Powerlevel10k instant prompt (оставете най-отгоре)</span>
+</span></span></code></pre></div><p>и поставете цялата конфигурация по-долу.</p><p>Файлът е дълъг, но всяка секция е коментирана и лесна за разбиране.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Powerlevel10k instant prompt (keep at the very top)</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> -r <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>XDG_CACHE_HOME<span style=color:#66d9ef>:-</span>$HOME/.cache<span style=color:#e6db74>}</span><span style=color:#e6db74>/p10k-instant-prompt-</span><span style=color:#e6db74>${</span>(%)<span style=color:#66d9ef>:-</span>%n<span style=color:#e6db74>}</span><span style=color:#e6db74>.zsh&#34;</span> <span style=color:#f92672>]]</span>; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>  source <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>XDG_CACHE_HOME<span style=color:#66d9ef>:-</span>$HOME/.cache<span style=color:#e6db74>}</span><span style=color:#e6db74>/p10k-instant-prompt-</span><span style=color:#e6db74>${</span>(%)<span style=color:#66d9ef>:-</span>%n<span style=color:#e6db74>}</span><span style=color:#e6db74>.zsh&#34;</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># Конфигурация на Oh My Zsh</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Oh My Zsh ──</span>
 </span></span><span style=display:flex><span>export ZSH<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;</span>$HOME<span style=color:#e6db74>/.oh-my-zsh&#34;</span>
 </span></span><span style=display:flex><span>ZSH_THEME<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;powerlevel10k/powerlevel10k&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:omz:update&#39;</span> mode reminder
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:omz:update&#39;</span> frequency <span style=color:#ae81ff>14</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>plugins<span style=color:#f92672>=(</span>
 </span></span><span style=display:flex><span>    git
@@ -157,48 +158,165 @@
 </span></span><span style=display:flex><span>    command-not-found
 </span></span><span style=display:flex><span>    colored-man-pages
 </span></span><span style=display:flex><span>    zsh-autosuggestions
-</span></span><span style=display:flex><span>    zsh-syntax-highlighting
-</span></span><span style=display:flex><span>    zsh-completions
+</span></span><span style=display:flex><span>    zsh-syntax-highlighting   <span style=color:#75715e># must stay last</span>
 </span></span><span style=display:flex><span><span style=color:#f92672>)</span>
 </span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># zsh-completions is loaded through fpath, before Oh My Zsh starts</span>
 </span></span><span style=display:flex><span>fpath<span style=color:#f92672>+=</span><span style=color:#e6db74>${</span>ZSH_CUSTOM<span style=color:#66d9ef>:-</span><span style=color:#e6db74>${</span>ZSH<span style=color:#66d9ef>:-</span>~/.oh-my-zsh<span style=color:#e6db74>}</span>/custom<span style=color:#e6db74>}</span>/plugins/zsh-completions/src
 </span></span><span style=display:flex><span>source <span style=color:#e6db74>&#34;</span>$ZSH<span style=color:#e6db74>/oh-my-zsh.sh&#34;</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Автоматични предложения ──</span>
-</span></span><span style=display:flex><span><span style=color:#75715e># Дискретен сив цвят, за да не отвличат вниманието</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Autosuggestions ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Subtle gray so suggestions don&#39;t compete with what you type</span>
 </span></span><span style=display:flex><span>ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;fg=#636e7b&#34;</span>
 </span></span><span style=display:flex><span>ZSH_AUTOSUGGEST_STRATEGY<span style=color:#f92672>=(</span>history completion<span style=color:#f92672>)</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Цветове за синтактично оцветяване ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Syntax highlighting colors ──</span>
 </span></span><span style=display:flex><span>typeset -A ZSH_HIGHLIGHT_STYLES
 </span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>command<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=cyan,bold&#39;</span>
 </span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>builtin<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=cyan&#39;</span>
 </span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>alias<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=cyan,bold&#39;</span>
 </span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span><span style=color:#66d9ef>function</span><span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=cyan&#39;</span>
 </span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>unknown-token<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=red&#39;</span>
-</span></span><span style=display:flex><span>...
-</span></span></code></pre></div><p>Конфигурацията е същата като оригинала и може да бъде копирана директно от предишния раздел без промени.</p><h3 id=конфигуриране-на-prompt-а>Конфигуриране На Prompt-а</h3><p>Най-лесният вариант е да стартирате вградения помощник:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>p10k configure
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>path<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=green,underline&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>globbing<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=magenta&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>single-quoted-argument<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=yellow&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>double-quoted-argument<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=yellow&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>dollar-quoted-argument<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=yellow&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>comment<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=#636e7b&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>arg0<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=cyan,bold&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>default<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=#c0caf5&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>commandseparator<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=magenta&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>redirection<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=magenta&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>reserved-word<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=magenta,bold&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>single-hyphen-option<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=#7aa2f7&#39;</span>
+</span></span><span style=display:flex><span>ZSH_HIGHLIGHT_STYLES<span style=color:#f92672>[</span>double-hyphen-option<span style=color:#f92672>]=</span><span style=color:#e6db74>&#39;fg=#7aa2f7&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Modern CLI aliases ──</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># eza (modern ls)</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> command -v eza &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    alias ls<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;eza --icons=auto --group-directories-first&#39;</span>
+</span></span><span style=display:flex><span>    alias ll<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;eza -la --icons=auto --group-directories-first --git --time-style=relative&#39;</span>
+</span></span><span style=display:flex><span>    alias lt<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;eza -la --icons=auto --tree --level=2 --git&#39;</span>
+</span></span><span style=display:flex><span>    alias la<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;eza -a --icons=auto --group-directories-first&#39;</span>
+</span></span><span style=display:flex><span>    alias l<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;eza --icons=auto --group-directories-first&#39;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>else</span>
+</span></span><span style=display:flex><span>    alias ls<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;ls --color=auto&#39;</span>
+</span></span><span style=display:flex><span>    alias ll<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;ls -lah --color=auto&#39;</span>
+</span></span><span style=display:flex><span>    alias la<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;ls -a --color=auto&#39;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># bat (modern cat)</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> command -v bat &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    alias cat<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;bat --paging=never --style=plain&#39;</span>
+</span></span><span style=display:flex><span>    alias catn<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;bat --paging=never&#39;</span>
+</span></span><span style=display:flex><span>    alias catf<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;bat&#39;</span>
+</span></span><span style=display:flex><span>    export MANPAGER<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;sh -c &#39;col -bx | bat -l man -p&#39;&#34;</span>
+</span></span><span style=display:flex><span>    export MANROFFOPT<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;-c&#34;</span>
+</span></span><span style=display:flex><span>    export BAT_THEME<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;TwoDark&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># fd and rg keep their own names: their options differ from find and grep,</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># so an alias would break commands you copy from other guides</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># fzf with Tokyo Night colors</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> command -v fzf &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> command -v fd &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>        export FZF_DEFAULT_COMMAND<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;fd --type f --hidden --follow --exclude .git&#39;</span>
+</span></span><span style=display:flex><span>        export FZF_CTRL_T_COMMAND<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;</span>$FZF_DEFAULT_COMMAND<span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>        export FZF_ALT_C_COMMAND<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;fd --type d --hidden --follow --exclude .git&#39;</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>fi</span>
+</span></span><span style=display:flex><span>    export FZF_DEFAULT_OPTS<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --height=40% --layout=reverse --border=rounded
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --margin=0,1 --padding=0,1 --info=inline
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --prompt=&#39;  &#39; --pointer=&#39;▶&#39; --marker=&#39;✓&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --color=bg+:#2a2e3f,bg:#1a1b26,spinner:#bb9af7,hl:#7aa2f7
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --color=fg:#c0caf5,header:#7aa2f7,info:#e0af68,pointer:#bb9af7
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --color=marker:#9ece6a,fg+:#c0caf5,prompt:#bb9af7,hl+:#7aa2f7
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>        --color=border:#3b4261
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    &#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>[[</span> -f /usr/share/doc/fzf/examples/key-bindings.zsh <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> source /usr/share/doc/fzf/examples/key-bindings.zsh
+</span></span><span style=display:flex><span>    <span style=color:#f92672>[[</span> -f /usr/share/doc/fzf/examples/completion.zsh <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> source /usr/share/doc/fzf/examples/completion.zsh
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Directory colors ──</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>export LS_COLORS<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;di=1;34:ln=36:so=35:pi=33:ex=1;32:bd=1;33:cd=1;33:su=1;31:sg=1;31:tw=1;34:ow=1;34:*.tar=31:*.gz=31:*.zip=31:*.7z=31:*.deb=31:*.rpm=31:*.jpg=35:*.png=35:*.gif=35:*.svg=35:*.mp3=36:*.mp4=36:*.mkv=36:*.pdf=33:*.doc=33:*.md=37:*.json=37:*.yml=37:*.yaml=37:*.toml=37:*.conf=37:*.log=90:*.bak=90:*.old=90:*.tmp=90&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── History ──</span>
+</span></span><span style=display:flex><span>HISTSIZE<span style=color:#f92672>=</span><span style=color:#ae81ff>50000</span>
+</span></span><span style=display:flex><span>SAVEHIST<span style=color:#f92672>=</span><span style=color:#ae81ff>50000</span>
+</span></span><span style=display:flex><span>HISTFILE<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.zsh_history&#34;</span>
+</span></span><span style=display:flex><span>setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS
+</span></span><span style=display:flex><span>setopt SHARE_HISTORY HIST_VERIFY
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Navigation ──</span>
+</span></span><span style=display:flex><span>setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Completion styling ──</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*&#39;</span> menu <span style=color:#66d9ef>select</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*&#39;</span> matcher-list <span style=color:#e6db74>&#39;m:{a-zA-Z}={A-Za-z}&#39;</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*&#39;</span> list-colors <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>(s.:.)LS_COLORS<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*&#39;</span> special-dirs true
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*:descriptions&#39;</span> format <span style=color:#e6db74>&#39;%F{yellow}-- %d --%f&#39;</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*:messages&#39;</span> format <span style=color:#e6db74>&#39;%F{purple}-- %d --%f&#39;</span>
+</span></span><span style=display:flex><span>zstyle <span style=color:#e6db74>&#39;:completion:*:warnings&#39;</span> format <span style=color:#e6db74>&#39;%F{red}-- no matches --%f&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Key bindings ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Up and Down already search history for what you typed (Oh My Zsh)</span>
+</span></span><span style=display:flex><span>bindkey <span style=color:#e6db74>&#39;^[[3~&#39;</span> delete-char
+</span></span><span style=display:flex><span>bindkey <span style=color:#e6db74>&#39;^[[H&#39;</span> beginning-of-line
+</span></span><span style=display:flex><span>bindkey <span style=color:#e6db74>&#39;^[[F&#39;</span> end-of-line
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Handy aliases ──</span>
+</span></span><span style=display:flex><span>alias ..<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;cd ..&#39;</span>
+</span></span><span style=display:flex><span>alias ...<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;cd ../..&#39;</span>
+</span></span><span style=display:flex><span>alias ....<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;cd ../../..&#39;</span>
+</span></span><span style=display:flex><span>alias mkdir<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;mkdir -pv&#39;</span>
+</span></span><span style=display:flex><span>alias df<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;df -h&#39;</span>
+</span></span><span style=display:flex><span>alias du<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;du -h&#39;</span>
+</span></span><span style=display:flex><span>alias free<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;free -h&#39;</span>
+</span></span><span style=display:flex><span>alias ports<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;ss -tulnp&#39;</span>
+</span></span><span style=display:flex><span>alias myip<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;curl -s ifconfig.me &amp;&amp; echo&#39;</span>
+</span></span><span style=display:flex><span>alias reload<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;source ~/.zshrc &amp;&amp; echo &#34;Reloaded .zshrc&#34;&#39;</span>
+</span></span><span style=display:flex><span>alias cls<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;clear&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>alias diff<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;diff --color=auto&#39;</span>
+</span></span><span style=display:flex><span>alias ip<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;ip -color=auto&#39;</span>
+</span></span><span style=display:flex><span>alias dmesg<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;dmesg --color=auto&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>alias rm<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;rm -I&#39;</span>
+</span></span><span style=display:flex><span>alias cp<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;cp -iv&#39;</span>
+</span></span><span style=display:flex><span>alias mv<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;mv -iv&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Quick git ──</span>
+</span></span><span style=display:flex><span>alias gs<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;git status -sb&#39;</span>
+</span></span><span style=display:flex><span>alias gl<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;git log --oneline --graph --decorate -20&#39;</span>
+</span></span><span style=display:flex><span>alias gd<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;git diff&#39;</span>
+</span></span><span style=display:flex><span>alias gds<span style=color:#f92672>=</span><span style=color:#e6db74>&#39;git diff --staged&#39;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Load Powerlevel10k config ──</span>
+</span></span><span style=display:flex><span><span style=color:#f92672>[[</span> -f ~/.p10k.zsh <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> source ~/.p10k.zsh</span></span></code></pre></div><h3 id=конфигуриране-на-prompt-а>Конфигуриране На Prompt-а</h3><p>Най-лесният вариант е да стартирате вградения помощник:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>p10k configure
 </span></span></code></pre></div><p>Той ще ви преведе през серия визуални настройки и автоматично ще генерира файла:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>~/.p10k.zsh
-</span></span></code></pre></div><p>Ако предпочитате готова конфигурация с изчистен двуредов prompt и пълна Git информация, можете да използвате тази от инсталационния скрипт.</p><p>Основните елементи са:</p><ul><li>Отляво: икона на операционната система, текуща директория и Git статус</li><li>Отдясно: код на последната команда, време за изпълнение, user@host (само при SSH) и текущ час</li><li>Име на клона в зелено, когато всичко е чисто</li><li>Кехлибарен цвят при промени</li><li>Червен цвят при конфликти</li><li>Индикатори за commit-и напред и назад спрямо отдалечения репозиторий</li><li>Брой staged, unstaged и untracked файлове</li><li>Старите prompt-и се свеждат до една стрелка, за да не заемат място</li></ul><h2 id=стъпка-6-излезте-и-влезте-отново>Стъпка 6: Излезте И Влезте Отново</h2><p>Затворете SSH сесията и се свържете наново.</p><p>Новата обвивка трябва да ви посрещне с изчистен и цветен prompt.</p><p>Ако виждате квадратчета вместо икони, върнете се към Стъпка 2 и проверете дали Nerd Font е инсталиран на локалната машина и е избран в терминала.</p><h2 id=ежедневна-работа>Ежедневна Работа</h2><p>Ето какво се променя в ежедневната ви работа.</p><h3 id=навигация-между-файлове>Навигация между файлове</h3><p>Просто изпълнете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ls
+</span></span></code></pre></div><p>Ако предпочитате готова конфигурация с изчистен двуредов prompt и пълна Git информация, вземете частта между двата реда <code>P10K_EOF</code> в инсталационния скрипт по-долу и я запишете като <code>~/.p10k.zsh</code>.</p><p>Основните елементи са:</p><ul><li>Отляво: икона на операционната система, текуща директория и Git статус</li><li>Отдясно: код на последната команда, време за изпълнение, user@host (само при SSH) и текущ час</li><li>Име на клона в зелено, когато всичко е чисто, в кехлибарено при променени файлове и в червено при конфликти</li><li>Индикатори за commit-и напред и назад спрямо отдалечения репозиторий</li><li>Брой staged, unstaged и untracked файлове</li><li>Старите prompt-и се свеждат до една стрелка, за да не заемат място</li></ul><h2 id=стъпка-6-излезте-и-влезте-отново>Стъпка 6: Излезте И Влезте Отново</h2><p>Затворете SSH сесията и се свържете наново.</p><p>Новата обвивка трябва да ви посрещне с изчистен и цветен prompt.</p><p>Ако виждате квадратчета вместо икони, върнете се към Стъпка 2 и проверете дали Nerd Font е инсталиран на локалната машина и е избран в терминала.</p><h2 id=ежедневна-работа>Ежедневна Работа</h2><p>Ето какво се променя в ежедневната ви работа.</p><h3 id=навигация-между-файлове>Навигация между файлове</h3><p>Просто изпълнете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ls
 </span></span></code></pre></div><p>Ще получите цветен списък с икони за всеки тип файл и директории, групирани най-отгоре.</p><p>За по-подробен изглед използвайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>ll
-</span></span></code></pre></div><p>Това показва Git статуса на всеки файл и относителни времеви маркери като:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>преди 2 часа
+</span></span></code></pre></div><p>Това показва Git статуса на всеки файл и относително време като:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>2 hours ago
 </span></span></code></pre></div><p>вместо сурови дати.</p><p>За дървовиден изглед използвайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>lt
 </span></span></code></pre></div><h3 id=четене-на-файлове>Четене на файлове</h3><p>Командата:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>cat
 </span></span></code></pre></div><p>вече показва синтактично оцветен изход.</p><p>За номера на редовете използвайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>catn
 </span></span></code></pre></div><p>За пълния изглед с номерация и заглавна информация:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>catf
 </span></span></code></pre></div><h3 id=търсене>Търсене</h3><p>Натиснете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>Ctrl+R
 </span></span></code></pre></div><p>за fuzzy търсене в историята на командите.</p><p>Натиснете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>Ctrl+T
-</span></span></code></pre></div><p>за fuzzy търсене на файлове.</p><p>И двете използват удобен изскачащ прозорец със същата цветова схема.</p><h3 id=git-репозитории>Git репозитории</h3><p>В момента, в който влезете в Git проект чрез:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>cd project
-</span></span></code></pre></div><p>prompt-ът показва текущия клон.</p><p>Направете няколко промени и веднага ще видите:</p><ul><li>броя на staged файловете</li><li>броя на unstaged файловете</li><li>броя на untracked файловете</li></ul><p>Цветът ще премине от зелено към кехлибарено.</p><p>Ако локалният клон изостава от отдалечения, ще видите стрелка надолу и броя на липсващите commit-и.</p><h3 id=засичане-на-печатни-грешки>Засичане на печатни грешки</h3><p>Докато пишете команда, тя се показва в циан, ако е валидна.</p><p>Ако сгрешите името, текстът става червен още преди да натиснете Enter.</p><h3 id=предложения-от-историята>Предложения от историята</h3><p>Започнете да пишете команда, която вече сте използвали.</p><p>Ще се появи дискретно предложение.</p><p>Натиснете стрелката надясно, за да го приемете.</p><p>Само тази функция спестява огромно количество писане през деня.</p><h3 id=бърз-sudo>Бърз sudo</h3><p>Забравили сте да добавите <code>sudo</code>?</p><p>Натиснете два пъти:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>ESC ESC
-</span></span></code></pre></div><p>и то ще бъде добавено автоматично в началото на командата.</p><h2 id=бърза-справка>Бърза Справка</h2><table><thead><tr><th>Команда</th><th>Какво прави</th></tr></thead><tbody><tr><td><code>ll</code></td><td>Подробен списък с файлове, Git статус и относителни времеви маркери</td></tr><tr><td><code>lt</code></td><td>Дървовиден изглед на две нива</td></tr><tr><td><code>gs</code></td><td>Кратък Git статус</td></tr><tr><td><code>gl</code></td><td>Красиво форматиран Git лог с последните 20 commit-а</td></tr><tr><td><code>catf some-file</code></td><td>Преглед на файл със синтактично оцветяване и номера на редовете</td></tr><tr><td><code>Ctrl+R</code></td><td>Fuzzy търсене в историята на командите</td></tr><tr><td><code>Ctrl+T</code></td><td>Fuzzy търсене на файлове</td></tr><tr><td><code>reload</code></td><td>Презарежда <code>.zshrc</code> след редакция</td></tr><tr><td><code>p10k configure</code></td><td>Стартира отново помощника за конфигуриране</td></tr><tr><td><code>ESC ESC</code></td><td>Добавя <code>sudo</code> към текущата команда</td></tr></tbody></table><h2 id=отстраняване-на-проблеми>Отстраняване На Проблеми</h2><h3 id=иконите-са-счупени-квадратчета-или-въпросителни>Иконите са счупени (квадратчета или въпросителни)</h3><p>Nerd Font не е инсталиран на локалната машина или терминалът не го използва.</p><p>Проверете настройките за шрифта.</p><h3 id=цветовете-изглеждат-избледнели>Цветовете изглеждат избледнели</h3><p>Терминалът няма поддръжка на true color.</p><p>Това е класическият проблем на PuTTY.</p><p>Преминете към Windows Terminal или Alacritty.</p><h3 id=prompt-ът-е-бавен-в-много-големи-git-репозитории>Prompt-ът е бавен в много големи Git репозитории</h3><p>Powerlevel10k е изключително бърз, но репозитории с милиони файлове могат да забавят работата.</p><p>Добавете следния ред към:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>~/.p10k.zsh
+</span></span></code></pre></div><p>за fuzzy търсене на файлове.</p><p>И двете отварят малък списък под prompt-а със същата цветова схема.</p><h3 id=git-репозитории>Git репозитории</h3><p>В момента, в който влезете в Git проект чрез:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>cd project
+</span></span></code></pre></div><p>prompt-ът показва текущия клон.</p><p>Направете няколко промени и веднага ще видите:</p><ul><li>броя на staged файловете</li><li>броя на unstaged файловете</li><li>броя на untracked файловете</li></ul><p>С готовата конфигурация името на клона ще премине от зелено към кехлибарено.</p><p>Ако локалният клон изостава от отдалечения, ще видите стрелка надолу и броя на липсващите commit-и.</p><h3 id=засичане-на-печатни-грешки>Засичане на печатни грешки</h3><p>Докато пишете команда, тя се показва в циан, ако е валидна.</p><p>Ако сгрешите името, текстът става червен още преди да натиснете Enter.</p><h3 id=предложения-от-историята>Предложения от историята</h3><p>Започнете да пишете команда, която вече сте използвали.</p><p>Ще се появи дискретно предложение.</p><p>Натиснете стрелката надясно, за да го приемете.</p><p>Само тази функция спестява огромно количество писане през деня.</p><h3 id=бърз-sudo>Бърз sudo</h3><p>Забравили сте да добавите <code>sudo</code>?</p><p>Натиснете два пъти:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>ESC ESC
+</span></span></code></pre></div><p>и то ще бъде добавено автоматично в началото на командата.</p><h2 id=бърза-справка>Бърза Справка</h2><table><thead><tr><th>Команда</th><th>Какво прави</th></tr></thead><tbody><tr><td><code>ll</code></td><td>Подробен списък с файлове, Git статус и относителни времеви маркери</td></tr><tr><td><code>lt</code></td><td>Дървовиден изглед на две нива</td></tr><tr><td><code>gs</code></td><td>Кратък Git статус</td></tr><tr><td><code>gl</code></td><td>Красиво форматиран Git лог с последните 20 commit-а</td></tr><tr><td><code>catf some-file</code></td><td>Преглед на файл със синтактично оцветяване и номера на редовете</td></tr><tr><td><code>Ctrl+R</code></td><td>Fuzzy търсене в историята на командите</td></tr><tr><td><code>Ctrl+T</code></td><td>Fuzzy търсене на файлове</td></tr><tr><td><code>reload</code></td><td>Презарежда <code>.zshrc</code> след редакция</td></tr><tr><td><code>p10k configure</code></td><td>Стартира отново помощника за конфигуриране</td></tr><tr><td><code>ESC ESC</code></td><td>Добавя <code>sudo</code> към текущата команда</td></tr></tbody></table><h2 id=отстраняване-на-проблеми>Отстраняване На Проблеми</h2><h3 id=иконите-са-счупени-квадратчета-или-въпросителни>Иконите са счупени (квадратчета или въпросителни)</h3><p>Nerd Font не е инсталиран на локалната машина или терминалът не го използва.</p><p>Проверете настройките за шрифта.</p><h3 id=цветовете-изглеждат-избледнели>Цветовете изглеждат избледнели</h3><p>Терминалът няма поддръжка на true color.</p><p>Обновете го или преминете към Windows Terminal или Alacritty.</p><h3 id=prompt-ът-е-бавен-в-много-големи-git-репозитории>Prompt-ът е бавен в много големи Git репозитории</h3><p>Powerlevel10k е изключително бърз, но репозитории с милиони файлове могат да забавят работата.</p><p>Променете следния ред (или го добавете, ако липсва) във файла:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>~/.p10k.zsh
 </span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>typeset -g POWERLEVEL9K_VCS_MAX_INDEX_SIZE_DIRTY<span style=color:#f92672>=</span><span style=color:#ae81ff>10000</span>
 </span></span></code></pre></div><h3 id=искате-да-се-върнете-към-bash>Искате да се върнете към Bash</h3><p>Старият ви <code>.bashrc</code> не е променян.</p><p>Просто изпълнете:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chsh -s /bin/bash
-</span></span></code></pre></div><p>Това е цялата настройка.</p><p>Отнема около 10 минути и разликата е огромна.</p><p>Терминалът се превръща от скучна стена от бял текст върху черен фон в среда, която показва полезна информация чрез цветове, структура и визуални подсказки, без да изисква допълнително внимание от ваша страна.</p><h2 id=мързеливият-вариант>Мързеливият Вариант</h2><p>Ако не искате да преминавате през всички стъпки ръчно, можете да използвате готовия инсталационен скрипт, който автоматизира целия процес.</p><p>Качете скрипта на сървъра, направете го изпълним:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>chmod +x terminal-glow.sh
-</span></span></code></pre></div><p>и го стартирайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo bash terminal-glow.sh
+</span></span></code></pre></div><p>Това е цялата настройка.</p><p>Отнема около 10 минути и разликата е огромна.</p><p>Терминалът се превръща от скучна стена от бял текст върху черен фон в среда, която показва полезна информация чрез цветове, структура и визуални подсказки, без да изисква допълнително внимание от ваша страна.</p><h2 id=мързеливият-вариант>Мързеливият Вариант</h2><p>Ако не искате да изпълнявате ръчно всички стъпки на сървъра, готовият инсталационен скрипт прави цялата Стъпка 5 наведнъж. Той пази резервно копие на старите ви файлове <code>.zshrc</code> и <code>.p10k.zsh</code>. Тествах тази версия на чисти Debian 13 и Ubuntu 24.04 през декември 2026 г.</p><p><a href=/files/terminal-glow.sh>Изтеглете terminal-glow.sh</a>, качете го на сървъра и го стартирайте:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>sudo bash terminal-glow.sh
 </span></span></code></pre></div><h3 id=важно-предупреждение>Важно Предупреждение</h3><p>Никога не поставяйте безразсъдно скриптове от Интернет в терминала си.</p><p>Нито този.
-Нито който и да е друг.</p><p>Отделете няколко минути, за да прочетете кода и да разберете какво прави.</p><p>Един единствен скрипт, изпълнен със sudo права, има пълен контрол над системата ви.</p><p>Доверявайте се, но винаги проверявайте.</p><p>Можете да изтеглите пълния инсталатор по-долу и да го качите на сървъра си.</p><details><summary>terminal-glow.sh (натиснете за разгъване)</summary><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e>#!/usr/bin/env bash
+Нито който и да е друг.</p><p>Отделете няколко минути, за да прочетете кода и да разберете какво прави.</p><p>Един единствен скрипт, изпълнен със sudo права, има пълен контрол над системата ви.</p><p>Доверявайте се, но винаги проверявайте.</p><p>Можете да го прочетете и направо тук:</p><details><summary>terminal-glow.sh (натиснете за разгъване)</summary><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e>#!/usr/bin/env bash
 </span></span></span><span style=display:flex><span><span style=color:#75715e># ============================================================================</span>
-</span></span><span style=display:flex><span><span style=color:#75715e>#  terminal-glow.sh (v1.1 - fixed)</span>
+</span></span><span style=display:flex><span><span style=color:#75715e>#  terminal-glow.sh (v1.2)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#  Transform a boring black-and-white terminal into something you actually</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#  enjoy staring at for 10 hours a day.</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#</span>
@@ -207,7 +325,7 @@
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - Oh My Zsh (framework)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - Powerlevel10k (theme with gorgeous git integration)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - zsh-autosuggestions (ghost-text history suggestions as you type)</span>
-</span></span><span style=display:flex><span><span style=color:#75715e>#    - zsh-syntax-highlighting (live red/green feedback on commands)</span>
+</span></span><span style=display:flex><span><span style=color:#75715e>#    - zsh-syntax-highlighting (live color feedback on commands)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - eza (modern ls replacement with colors and icons)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - bat (modern cat replacement with syntax highlighting)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - fd-find (modern find replacement)</span>
@@ -216,14 +334,14 @@
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - Custom .zshrc with a hand-tuned aesthetic config</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    - Pre-configured Powerlevel10k prompt (no wizard needed)</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#</span>
-</span></span><span style=display:flex><span><span style=color:#75715e>#  Tested on: Ubuntu 22.04 / 24.04 / 26.04, Debian 11/12</span>
+</span></span><span style=display:flex><span><span style=color:#75715e>#  Tested on: Debian 13, Ubuntu 24.04</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#  Usage:</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    As your normal user with sudo access:</span>
-</span></span><span style=display:flex><span><span style=color:#75715e>#      ./terminal-glow.sh</span>
+</span></span><span style=display:flex><span><span style=color:#75715e>#      bash terminal-glow.sh</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#</span>
 </span></span><span style=display:flex><span><span style=color:#75715e>#    Or with sudo (will configure for the invoking user, not root):</span>
-</span></span><span style=display:flex><span><span style=color:#75715e>#      sudo ./terminal-glow.sh</span>
+</span></span><span style=display:flex><span><span style=color:#75715e>#      sudo bash terminal-glow.sh</span>
 </span></span><span style=display:flex><span><span style=color:#75715e># ============================================================================</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>set -euo pipefail
@@ -240,13 +358,13 @@
 </span></span><span style=display:flex><span>    TARGET_USER<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;</span>$USER<span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span>TARGET_HOME<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>eval echo <span style=color:#e6db74>&#34;~</span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span><span style=color:#66d9ef>)</span>
+</span></span><span style=display:flex><span>TARGET_HOME<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>getent passwd <span style=color:#e6db74>&#34;</span>$TARGET_USER<span style=color:#e6db74>&#34;</span> | cut -d: -f6<span style=color:#66d9ef>)</span>
 </span></span><span style=display:flex><span>TARGET_GROUP<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>id -gn <span style=color:#e6db74>&#34;</span>$TARGET_USER<span style=color:#e6db74>&#34;</span><span style=color:#66d9ef>)</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>banner<span style=color:#f92672>()</span> <span style=color:#f92672>{</span>
 </span></span><span style=display:flex><span>    echo <span style=color:#e6db74>&#34;&#34;</span>
 </span></span><span style=display:flex><span>    echo -e <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>  ╔══════════════════════════════════════════════╗</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
-</span></span><span style=display:flex><span>    echo -e <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>  ║</span><span style=color:#e6db74>${</span>W<span style=color:#e6db74>}</span><span style=color:#e6db74>      terminal-glow installer v1.1 (fixed)    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>║</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>    echo -e <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>  ║</span><span style=color:#e6db74>${</span>W<span style=color:#e6db74>}</span><span style=color:#e6db74>      terminal-glow installer v1.2            </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>║</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>    echo -e <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>  ║</span><span style=color:#e6db74>${</span>DIM<span style=color:#e6db74>}</span><span style=color:#e6db74>     making your CLI beautiful since today    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>║</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>    echo -e <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>  ╚══════════════════════════════════════════════╝</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>    echo <span style=color:#e6db74>&#34;&#34;</span>
@@ -273,7 +391,7 @@
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> $EUID -eq <span style=color:#ae81ff>0</span> <span style=color:#f92672>&amp;&amp;</span> -z <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>SUDO_USER<span style=color:#66d9ef>:-</span><span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>]]</span>; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>    warn <span style=color:#e6db74>&#34;Running as root directly. Config will be placed in /root.&#34;</span>
-</span></span><span style=display:flex><span>    warn <span style=color:#e6db74>&#34;If you want this for a regular user, run:  sudo ./terminal-glow.sh&#34;</span>
+</span></span><span style=display:flex><span>    warn <span style=color:#e6db74>&#34;If you want this for a regular user, run:  sudo bash terminal-glow.sh&#34;</span>
 </span></span><span style=display:flex><span>    echo <span style=color:#e6db74>&#34;&#34;</span>
 </span></span><span style=display:flex><span>    read -rp <span style=color:#e6db74>&#34;  Continue as root? [y/N] &#34;</span> ans
 </span></span><span style=display:flex><span>    <span style=color:#f92672>[[</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>ans,,<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;y&#34;</span> <span style=color:#f92672>]]</span> <span style=color:#f92672>||</span> exit <span style=color:#ae81ff>0</span>
@@ -290,16 +408,16 @@
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>$SUDO apt-get update -qq
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span>PACKAGES<span style=color:#f92672>=(</span>zsh git curl wget unzip fontconfig bat fd-find ripgrep fzf<span style=color:#f92672>)</span>
+</span></span><span style=display:flex><span>PACKAGES<span style=color:#f92672>=(</span>zsh git curl bat fd-find ripgrep fzf<span style=color:#f92672>)</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> apt-cache show eza &amp;&gt;/dev/null 2&gt;&amp;1; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> apt-cache show eza &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>    PACKAGES<span style=color:#f92672>+=(</span>eza<span style=color:#f92672>)</span>
 </span></span><span style=display:flex><span>    EZA_FROM_APT<span style=color:#f92672>=</span>true
 </span></span><span style=display:flex><span><span style=color:#66d9ef>else</span>
 </span></span><span style=display:flex><span>    EZA_FROM_APT<span style=color:#f92672>=</span>false
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span>$SUDO apt-get install -y -qq <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>PACKAGES[@]<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> 2&gt;/dev/null
+</span></span><span style=display:flex><span>$SUDO env DEBIAN_FRONTEND<span style=color:#f92672>=</span>noninteractive apt-get install -y -qq <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>PACKAGES[@]<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>ok <span style=color:#e6db74>&#34;System packages installed&#34;</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> command -v batcat &amp;&gt;/dev/null <span style=color:#f92672>&amp;&amp;</span> ! command -v bat &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
@@ -313,15 +431,16 @@
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> <span style=color:#e6db74>&#34;</span>$EZA_FROM_APT<span style=color:#e6db74>&#34;</span> <span style=color:#f92672>==</span> false <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> ! command -v eza &amp;&gt;/dev/null; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>    info <span style=color:#e6db74>&#34;eza not in repos, installing from GitHub release...&#34;</span>
-</span></span><span style=display:flex><span>    EZA_VERSION<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>curl -s https://api.github.com/repos/eza-community/eza/releases/latest <span style=color:#ae81ff>\
-</span></span></span><span style=display:flex><span>        | grep <span style=color:#e6db74>&#39;&#34;tag_name&#34;&#39;</span> | head -1 | sed -E <span style=color:#e6db74>&#39;s/.*&#34;v([^&#34;]+)&#34;.*/\1/&#39;</span><span style=color:#66d9ef>)</span>
-</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> -n <span style=color:#e6db74>&#34;</span>$EZA_VERSION<span style=color:#e6db74>&#34;</span> <span style=color:#f92672>]]</span>; <span style=color:#66d9ef>then</span>
-</span></span><span style=display:flex><span>        ARCH<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>dpkg --print-architecture<span style=color:#66d9ef>)</span>
-</span></span><span style=display:flex><span>        curl -sL <span style=color:#e6db74>&#34;https://github.com/eza-community/eza/releases/download/v</span><span style=color:#e6db74>${</span>EZA_VERSION<span style=color:#e6db74>}</span><span style=color:#e6db74>/eza_</span><span style=color:#e6db74>${</span>ARCH<span style=color:#e6db74>}</span><span style=color:#e6db74>-unknown-linux-gnu.tar.gz&#34;</span> <span style=color:#ae81ff>\
-</span></span></span><span style=display:flex><span>            | $SUDO tar xz -C /usr/local/bin/
-</span></span><span style=display:flex><span>        ok <span style=color:#e6db74>&#34;eza </span><span style=color:#e6db74>${</span>EZA_VERSION<span style=color:#e6db74>}</span><span style=color:#e6db74> installed&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>case</span> <span style=color:#e6db74>&#34;</span><span style=color:#66d9ef>$(</span>uname -m<span style=color:#66d9ef>)</span><span style=color:#e6db74>&#34;</span> in
+</span></span><span style=display:flex><span>        x86_64<span style=color:#f92672>)</span>  EZA_TARGET<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;x86_64-unknown-linux-gnu&#34;</span> ;;
+</span></span><span style=display:flex><span>        aarch64<span style=color:#f92672>)</span> EZA_TARGET<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;aarch64-unknown-linux-gnu&#34;</span> ;;
+</span></span><span style=display:flex><span>        *<span style=color:#f92672>)</span>       EZA_TARGET<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;&#34;</span> ;;
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>esac</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> -n <span style=color:#e6db74>&#34;</span>$EZA_TARGET<span style=color:#e6db74>&#34;</span> <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> curl -fsSL <span style=color:#e6db74>&#34;https://github.com/eza-community/eza/releases/latest/download/eza_</span><span style=color:#e6db74>${</span>EZA_TARGET<span style=color:#e6db74>}</span><span style=color:#e6db74>.tar.gz&#34;</span> <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span>        | $SUDO tar xz --no-same-owner -C /usr/local/bin/; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>        ok <span style=color:#e6db74>&#34;eza installed&#34;</span>
 </span></span><span style=display:flex><span>    <span style=color:#66d9ef>else</span>
-</span></span><span style=display:flex><span>        warn <span style=color:#e6db74>&#34;Could not fetch eza version, skipping&#34;</span>
+</span></span><span style=display:flex><span>        warn <span style=color:#e6db74>&#34;Could not install eza, ls will be used instead&#34;</span>
 </span></span><span style=display:flex><span>    <span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
@@ -392,30 +511,7 @@
 </span></span><span style=display:flex><span>install_plugin <span style=color:#e6db74>&#34;zsh-syntax-highlighting&#34;</span> <span style=color:#e6db74>&#34;https://github.com/zsh-users/zsh-syntax-highlighting&#34;</span>
 </span></span><span style=display:flex><span>install_plugin <span style=color:#e6db74>&#34;zsh-completions&#34;</span>         <span style=color:#e6db74>&#34;https://github.com/zsh-users/zsh-completions&#34;</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 5: Nerd Font ──</span>
-</span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Installing Nerd Font (JetBrains Mono)&#34;</span>
-</span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span>FONT_DIR<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.local/share/fonts&#34;</span>
-</span></span><span style=display:flex><span>mkdir -p <span style=color:#e6db74>&#34;</span>$FONT_DIR<span style=color:#e6db74>&#34;</span>
-</span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> ls <span style=color:#e6db74>&#34;</span>$FONT_DIR<span style=color:#e6db74>&#34;</span>/JetBrains*.ttf &amp;&gt;/dev/null 2&gt;&amp;1; <span style=color:#66d9ef>then</span>
-</span></span><span style=display:flex><span>    ok <span style=color:#e6db74>&#34;JetBrains Mono Nerd Font already installed&#34;</span>
-</span></span><span style=display:flex><span><span style=color:#66d9ef>else</span>
-</span></span><span style=display:flex><span>    info <span style=color:#e6db74>&#34;Downloading JetBrains Mono Nerd Font...&#34;</span>
-</span></span><span style=display:flex><span>    TMPDIR_FONT<span style=color:#f92672>=</span><span style=color:#66d9ef>$(</span>mktemp -d<span style=color:#66d9ef>)</span>
-</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> curl -sL <span style=color:#e6db74>&#34;https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz&#34;</span> <span style=color:#ae81ff>\
-</span></span></span><span style=display:flex><span>        | tar xJ -C <span style=color:#e6db74>&#34;</span>$TMPDIR_FONT<span style=color:#e6db74>&#34;</span> 2&gt;/dev/null; <span style=color:#66d9ef>then</span>
-</span></span><span style=display:flex><span>        cp <span style=color:#e6db74>&#34;</span>$TMPDIR_FONT<span style=color:#e6db74>&#34;</span>/*.ttf <span style=color:#e6db74>&#34;</span>$FONT_DIR<span style=color:#e6db74>/&#34;</span> 2&gt;/dev/null <span style=color:#f92672>||</span> true
-</span></span><span style=display:flex><span>        fc-cache -f <span style=color:#e6db74>&#34;</span>$FONT_DIR<span style=color:#e6db74>&#34;</span> 2&gt;/dev/null
-</span></span><span style=display:flex><span>        ok <span style=color:#e6db74>&#34;JetBrains Mono Nerd Font installed&#34;</span>
-</span></span><span style=display:flex><span>    <span style=color:#66d9ef>else</span>
-</span></span><span style=display:flex><span>        warn <span style=color:#e6db74>&#34;Font download failed. Install manually from https://www.nerdfonts.com/font-downloads&#34;</span>
-</span></span><span style=display:flex><span>    <span style=color:#66d9ef>fi</span>
-</span></span><span style=display:flex><span>    rm -rf <span style=color:#e6db74>&#34;</span>$TMPDIR_FONT<span style=color:#e6db74>&#34;</span>
-</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
-</span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 6: Write .zshrc ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 5: Write .zshrc ──</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Configuring .zshrc&#34;</span>
 </span></span><span style=display:flex><span>
@@ -427,14 +523,12 @@
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>cat &gt; <span style=color:#e6db74>&#34;</span>$ZSHRC<span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&lt;&lt; &#39;ZSHRC_EOF&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74># ============================================================================
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>#  .zshrc - terminal-glow configuration
-</span></span></span><span style=display:flex><span><span style=color:#e6db74># ============================================================================
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># Powerlevel10k instant prompt (keep at the very top)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>if [[ -r &#34;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&#34; ]]; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  source &#34;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Oh My Zsh ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>export ZSH=&#34;$HOME/.oh-my-zsh&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>ZSH_THEME=&#34;powerlevel10k/powerlevel10k&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
@@ -447,14 +541,15 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    command-not-found
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    colored-man-pages
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    zsh-autosuggestions
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    zsh-syntax-highlighting
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    zsh-completions
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    zsh-syntax-highlighting   # must stay last
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># zsh-completions is loaded through fpath, before Oh My Zsh starts
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>source &#34;$ZSH/oh-my-zsh.sh&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
 </span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Autosuggestions ──
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># Subtle gray so suggestions don&#39;t compete with what you type
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE=&#34;fg=#636e7b&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
@@ -481,34 +576,33 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
 </span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Modern CLI aliases ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># eza (modern ls)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>if command -v eza &amp;&gt;/dev/null; then
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ls=&#39;eza --icons --group-directories-first&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ll=&#39;eza -la --icons --group-directories-first --git --time-style=relative&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias lt=&#39;eza -la --icons --tree --level=2 --git&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias la=&#39;eza -a --icons --group-directories-first&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias l=&#39;eza --icons --group-directories-first&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ls=&#39;eza --icons=auto --group-directories-first&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ll=&#39;eza -la --icons=auto --group-directories-first --git --time-style=relative&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias lt=&#39;eza -la --icons=auto --tree --level=2 --git&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias la=&#39;eza -a --icons=auto --group-directories-first&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias l=&#39;eza --icons=auto --group-directories-first&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>else
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ls=&#39;ls --color=auto&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias ll=&#39;ls -lah --color=auto&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias la=&#39;ls -a --color=auto&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># bat (modern cat)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>if command -v bat &amp;&gt;/dev/null; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias cat=&#39;bat --paging=never --style=plain&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias catn=&#39;bat --paging=never&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias catf=&#39;bat&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    export MANPAGER=&#34;sh -c &#39;col -bx | bat -l man -p&#39;&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    export MANROFFOPT=&#34;-c&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    export BAT_THEME=&#34;TwoDark&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>if command -v fd &amp;&gt;/dev/null; then
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias find=&#39;fd&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># fd and rg keep their own names: their options differ from find and grep,
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># so an alias would break commands you copy from other guides
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>if command -v rg &amp;&gt;/dev/null; then
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>    alias grep=&#39;rg&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># fzf with Tokyo Night colors
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>if command -v fzf &amp;&gt;/dev/null; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    if command -v fd &amp;&gt;/dev/null; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>        export FZF_DEFAULT_COMMAND=&#39;fd --type f --hidden --follow --exclude .git&#39;
@@ -528,18 +622,21 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    [[ -f /usr/share/doc/fzf/examples/completion.zsh ]] &amp;&amp; source /usr/share/doc/fzf/examples/completion.zsh
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>fi
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Quality of life ──
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Directory colors ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>export LS_COLORS=&#34;di=1;34:ln=36:so=35:pi=33:ex=1;32:bd=1;33:cd=1;33:su=1;31:sg=1;31:tw=1;34:ow=1;34:*.tar=31:*.gz=31:*.zip=31:*.7z=31:*.deb=31:*.rpm=31:*.jpg=35:*.png=35:*.gif=35:*.svg=35:*.mp3=36:*.mp4=36:*.mkv=36:*.pdf=33:*.doc=33:*.md=37:*.json=37:*.yml=37:*.yaml=37:*.toml=37:*.conf=37:*.log=90:*.bak=90:*.old=90:*.tmp=90&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── History ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>HISTSIZE=50000
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>SAVEHIST=50000
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>HISTFILE=&#34;${HOME}/.zsh_history&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>setopt SHARE_HISTORY HIST_VERIFY INC_APPEND_HISTORY
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>setopt SHARE_HISTORY HIST_VERIFY
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Navigation ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Completion styling ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>zstyle &#39;:completion:*&#39; menu select
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>zstyle &#39;:completion:*&#39; matcher-list &#39;m:{a-zA-Z}={A-Za-z}&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>zstyle &#39;:completion:*&#39; list-colors &#34;${(s.:.)LS_COLORS}&#34;
@@ -548,18 +645,19 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>zstyle &#39;:completion:*:messages&#39; format &#39;%F{purple}-- %d --%f&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>zstyle &#39;:completion:*:warnings&#39; format &#39;%F{red}-- no matches --%f&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>bindkey &#39;^[[A&#39; history-search-backward
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>bindkey &#39;^[[B&#39; history-search-forward
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Key bindings ──
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># Up and Down already search history for what you typed (Oh My Zsh)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>bindkey &#39;^[[3~&#39; delete-char
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>bindkey &#39;^[[H&#39; beginning-of-line
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>bindkey &#39;^[[F&#39; end-of-line
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Handy aliases ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias ..=&#39;cd ..&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias ...=&#39;cd ../..&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias ....=&#39;cd ../../..&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias mkdir=&#39;mkdir -pv&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias df=&#39;df -h&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>alias du=&#39;du -sh&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>alias du=&#39;du -h&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias free=&#39;free -h&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias ports=&#39;ss -tulnp&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias myip=&#39;curl -s ifconfig.me &amp;&amp; echo&#39;
@@ -574,19 +672,26 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias cp=&#39;cp -iv&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias mv=&#39;mv -iv&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Quick git ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias gs=&#39;git status -sb&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias gl=&#39;git log --oneline --graph --decorate -20&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias gd=&#39;git diff&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>alias gds=&#39;git diff --staged&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74># ── Load Powerlevel10k config ──
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>[[ -f ~/.p10k.zsh ]] &amp;&amp; source ~/.p10k.zsh
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>ZSHRC_EOF</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>ok <span style=color:#e6db74>&#34;.zshrc written&#34;</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 7: Powerlevel10k config ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 6: Powerlevel10k config ──</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Writing Powerlevel10k prompt configuration&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> -f <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.p10k.zsh&#34;</span> <span style=color:#f92672>]]</span>; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    cp <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.p10k.zsh&#34;</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.p10k.zsh.bak.</span><span style=color:#66d9ef>$(</span>date +%Y%m%d%H%M%S<span style=color:#66d9ef>)</span><span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>    ok <span style=color:#e6db74>&#34;Backed up existing .p10k.zsh&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>cat &gt; <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.p10k.zsh&#34;</span> <span style=color:#e6db74>&lt;&lt; &#39;P10K_EOF&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>() {
@@ -597,8 +702,8 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_ICON_PADDING=moderate
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon dir vcs prompt_char)
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status command_execution_time background_jobs context virtualenv node_version time)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon dir vcs newline prompt_char)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status command_execution_time background_jobs context virtualenv node_version time newline)
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND=76
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND=196
@@ -639,10 +744,11 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_MAX_INDEX_SIZE_DIRTY=-1
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_{STAGED,UNSTAGED,UNTRACKED,CONFLICTED,COMMITS_AHEAD,COMMITS_BEHIND}_MAX_NUM=-1
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  # without this line Powerlevel10k ignores the formatter below
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_DISABLE_GITSTATUS_FORMATTING=true
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_VISUAL_IDENTIFIER_EXPANSION=
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_CONTENT_EXPANSION=&#39;${$((my_git_formatter(1)))+${my_git_format}}&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_LOADING_CONTENT_EXPANSION=&#39;${$((my_git_formatter(0)))+${my_git_format}}&#39;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>  typeset -g POWERLEVEL9K_VCS_{CLEAN,MODIFIED,UNTRACKED,CONFLICTED,LOADING}_CONTENT_EXPANSION=&#39;${$((my_git_formatter($1)))+${my_git_format}}&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  function my_git_formatter() {
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    emulate -L zsh
@@ -651,11 +757,16 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>      return
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    fi
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    local clean=&#39;%76F&#39; modified=&#39;%178F&#39; untracked=&#39;%39F&#39; conflicted=&#39;%196F&#39; meta=&#39;%244F&#39;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    # branch color: green when clean, amber with changes, red on conflicts
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    local state=$clean
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    (( VCS_STATUS_NUM_STAGED || VCS_STATUS_NUM_UNSTAGED )) &amp;&amp; state=$modified
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    (( VCS_STATUS_NUM_CONFLICTED )) &amp;&amp; state=$conflicted
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>    (( $1 )) || state=$meta   # still loading
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    local res
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    if [[ -n $VCS_STATUS_LOCAL_BRANCH ]]; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>      local branch=${(V)VCS_STATUS_LOCAL_BRANCH}
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>      (( $#branch &gt; 32 )) &amp;&amp; branch[13,-13]=&#34;…&#34;
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>      res+=&#34;${clean} ${branch//\%/%%}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>      res+=&#34;${state} ${branch//\%/%%}&#34;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>    elif [[ -n $VCS_STATUS_TAG ]]; then
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>      local tag=${(V)VCS_STATUS_TAG}
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>      (( $#tag &gt; 32 )) &amp;&amp; tag[13,-13]=&#34;…&#34;
@@ -742,24 +853,20 @@
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>  (( ! $+functions[p10k] )) || p10k reload
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>}
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>(( ${#p10k_config_opts} )) &amp;&amp; setopt ${p10k_config_opts[@]}
-</span></span></span><span style=display:flex><span><span style=color:#e6db74>&#39;builtin&#39; &#39;unset&#39; &#39;p10k_config_opts&#39;
 </span></span></span><span style=display:flex><span><span style=color:#e6db74>P10K_EOF</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>ok <span style=color:#e6db74>&#34;Powerlevel10k config written&#34;</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 8: Fix ownership ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 7: Fix ownership ──</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Fixing file ownership&#34;</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>chown <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>:</span><span style=color:#e6db74>${</span>TARGET_GROUP<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.zshrc&#34;</span>
 </span></span><span style=display:flex><span>chown <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>:</span><span style=color:#e6db74>${</span>TARGET_GROUP<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.p10k.zsh&#34;</span>
 </span></span><span style=display:flex><span>chown -R <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>:</span><span style=color:#e6db74>${</span>TARGET_GROUP<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>OMZ_DIR<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
-</span></span><span style=display:flex><span><span style=color:#f92672>[[</span> -d <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.local/share/fonts&#34;</span> <span style=color:#f92672>]]</span> <span style=color:#f92672>&amp;&amp;</span> <span style=color:#ae81ff>\
-</span></span></span><span style=display:flex><span>    chown -R <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>:</span><span style=color:#e6db74>${</span>TARGET_GROUP<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span><span style=color:#e6db74>${</span>TARGET_HOME<span style=color:#e6db74>}</span><span style=color:#e6db74>/.local/share/fonts&#34;</span>
 </span></span><span style=display:flex><span>ok <span style=color:#e6db74>&#34;Ownership set to </span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>:</span><span style=color:#e6db74>${</span>TARGET_GROUP<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 9: Set Zsh as default shell ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 8: Set Zsh as default shell ──</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Setting Zsh as default shell&#34;</span>
 </span></span><span style=display:flex><span>
@@ -769,7 +876,7 @@
 </span></span><span style=display:flex><span><span style=color:#66d9ef>if</span> <span style=color:#f92672>[[</span> <span style=color:#e6db74>&#34;</span>$CURRENT_SHELL<span style=color:#e6db74>&#34;</span> <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;</span>$ZSH_PATH<span style=color:#e6db74>&#34;</span> <span style=color:#f92672>]]</span>; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>    ok <span style=color:#e6db74>&#34;Zsh is already the default shell&#34;</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>else</span>
-</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> chsh -s <span style=color:#e6db74>&#34;</span>$ZSH_PATH<span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span>$TARGET_USER<span style=color:#e6db74>&#34;</span> 2&gt;/dev/null; <span style=color:#66d9ef>then</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> $SUDO chsh -s <span style=color:#e6db74>&#34;</span>$ZSH_PATH<span style=color:#e6db74>&#34;</span> <span style=color:#e6db74>&#34;</span>$TARGET_USER<span style=color:#e6db74>&#34;</span>; <span style=color:#66d9ef>then</span>
 </span></span><span style=display:flex><span>        ok <span style=color:#e6db74>&#34;Default shell changed to Zsh for </span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>    <span style=color:#66d9ef>else</span>
 </span></span><span style=display:flex><span>        warn <span style=color:#e6db74>&#34;Could not change shell automatically.&#34;</span>
@@ -777,7 +884,7 @@
 </span></span><span style=display:flex><span>    <span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span><span style=color:#66d9ef>fi</span>
 </span></span><span style=display:flex><span>
-</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 10: Verify installation ──</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># ── Step 9: Verify installation ──</span>
 </span></span><span style=display:flex><span>
 </span></span><span style=display:flex><span>step <span style=color:#e6db74>&#34;Verifying installation&#34;</span>
 </span></span><span style=display:flex><span>
@@ -819,7 +926,6 @@
 </span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>Theme:</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>   Powerlevel10k (pre-configured)&#34;</span>
 </span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>Plugins:</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74> autosuggestions, syntax-highlighting, completions&#34;</span>
 </span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>Tools:</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>   eza, bat, fd, ripgrep, fzf&#34;</span>
-</span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>Font:</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>    JetBrains Mono Nerd Font&#34;</span>
 </span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;    </span><span style=color:#e6db74>${</span>C<span style=color:#e6db74>}</span><span style=color:#e6db74>User:</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>    </span><span style=color:#e6db74>${</span>TARGET_USER<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
 </span></span><span style=display:flex><span>echo <span style=color:#e6db74>&#34;&#34;</span>
 </span></span><span style=display:flex><span>echo -e <span style=color:#e6db74>&#34;  </span><span style=color:#e6db74>${</span>Y<span style=color:#e6db74>}</span><span style=color:#e6db74>IMPORTANT: You must configure your SSH client too!</span><span style=color:#e6db74>${</span>RESET<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
@@ -837,12 +943,12 @@
 </span></span><span style=display:flex><span>echo <span style=color:#e6db74>&#34;&#34;</span>
 </span></span></code></pre></div></details></div><div class=post-footer-line><span class=post-footer-brand><svg width="18" height="18" viewBox="0 0 1198 1200" fill="none" aria-hidden="true"><path d="M6e2 90C6e2 40.2944 559.483-.691048 510.335 6.73717 423.523 19.8582 340.267 51.9344 266.658 101.118 167.988 167.047 91.0849 260.754 45.6723 370.39.259702 480.026-11.6223 600.666 11.5288 717.054 34.68 833.443 91.8244 940.353 175.736 1024.26 259.647 1108.18 366.557 1165.32 482.946 1188.47 599.334 1211.62 719.974 1199.74 829.61 1154.33 939.246 1108.92 1032.95 1032.01 1098.88 933.342 1148.07 859.733 1180.14 776.477 1193.26 689.665 1200.69 640.517 1159.71 6e2 1110 6e2H990c-49.706.0-88.71 41.172-103.399 88.657C878.09 716.171 865.615 742.464 849.441 766.671 816.476 816.006 769.623 854.458 714.805 877.164c-54.818 22.706-115.138 28.647-173.332 17.072-58.194-11.576-111.649-40.148-153.605-82.104C345.912 770.176 317.34 716.721 305.764 658.527 294.189 600.333 300.13 540.013 322.836 485.195c22.706-54.818 61.158-101.671 110.493-134.636 24.207-16.174 50.5-28.649 78.014-37.16C558.828 298.71 6e2 259.706 6e2 210V90z" fill="var(--accent)"/><circle cx="900" cy="300" r="150" fill="var(--accent)"/></svg>
 Chatrix.One
-</span><time datetime=2026-06-06>Jun 06, 2026</time></div><section class=post-related><h2 class=post-related-title>Още за четене</h2><div class=post-related-grid><a href=/posts/chatrix-one-android/ class=post-related-card><div class=post-related-date>22/12/2026</div><div class=post-related-name>Chatrix.One за Android: какво е различното</div><div class=post-related-excerpt>Преглед на приложението Chatrix.One за Android: бързи жестове, реакции, гласови …</div></a><a href=/posts/xmpp-group-chats/ class=post-related-card><div class=post-related-date>17/12/2026</div><div class=post-related-name>Как да създам групов разговор в Conversations</div><div class=post-related-excerpt>Създайте частна криптирана група за семейството или приятелите си с няколко …</div></a><a href=/posts/xmpp-unkillable-protocol/ class=post-related-card><div class=post-related-date>12/06/2026</div><div class=post-related-name>XMPP: Базсмъртният протокол, който отказва да се продаде</div><div class=post-related-excerpt>Технически задълбочен преглед в XMPP: как работи протоколът, неговите XML …</div></a></div></section><nav class=post-nav aria-label="Post navigation"><div class=post-nav-inner><a href=/posts/monal-turorial/ class="post-nav-item post-nav-prev"><span class=post-nav-label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+</span><time datetime=2026-06-06>Jun 06, 2026</time></div><section class=post-related><h2 class=post-related-title>Още за четене</h2><div class=post-related-grid><a href=/posts/chatrix-one-android/ class=post-related-card><div class=post-related-date>22/12/2026</div><div class=post-related-name>Chatrix.One за Android: какво е различното</div><div class=post-related-excerpt>Преглед на приложението Chatrix.One за Android: бързи жестове, реакции, гласови …</div></a><a href=/posts/xmpp-group-chats/ class=post-related-card><div class=post-related-date>17/12/2026</div><div class=post-related-name>Как да създам групов разговор в Conversations</div><div class=post-related-excerpt>Създайте частна криптирана група за семейството или приятелите си с няколко …</div></a><a href=/posts/xmpp-unkillable-protocol/ class=post-related-card><div class=post-related-date>12/06/2026</div><div class=post-related-name>XMPP: Безсмъртният протокол, който отказва да се продаде</div><div class=post-related-excerpt>Задълбочен технически преглед на XMPP: как работи протоколът, неговите XML …</div></a></div></section><nav class=post-nav aria-label="Post navigation"><div class=post-nav-inner><a href=/posts/monal-turorial/ class="post-nav-item post-nav-prev"><span class=post-nav-label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
 По-стари
 </span><span class=post-nav-title>Как да инсталирате Monal на iPhone и да започнете да чатите в Chatrix.One</span>
 </a><a href=/posts/xmpp-unkillable-protocol/ class="post-nav-item post-nav-next"><span class=post-nav-label>По-нови
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-</span><span class=post-nav-title>XMPP: Базсмъртният протокол, който отказва да се продаде</span></a></div></nav></div></article></main><footer class=site-footer><div class=footer-inner><div class=footer-cols><div class="footer-col footer-col-brand"><a href=https://chatrix.one class=brand><span class=brand-mark aria-hidden=true><svg width="32" height="35" viewBox="0 0 1198 1200" fill="none"><path d="M6e2 90C6e2 40.2944 559.483-.691048 510.335 6.73717 423.523 19.8582 340.267 51.9344 266.658 101.118 167.988 167.047 91.0849 260.754 45.6723 370.39.259702 480.026-11.6223 600.666 11.5288 717.054 34.68 833.443 91.8244 940.353 175.736 1024.26 259.647 1108.18 366.557 1165.32 482.946 1188.47 599.334 1211.62 719.974 1199.74 829.61 1154.33 939.246 1108.92 1032.95 1032.01 1098.88 933.342 1148.07 859.733 1180.14 776.477 1193.26 689.665 1200.69 640.517 1159.71 6e2 1110 6e2H990c-49.706.0-88.71 41.172-103.399 88.657C878.09 716.171 865.615 742.464 849.441 766.671 816.476 816.006 769.623 854.458 714.805 877.164c-54.818 22.706-115.138 28.647-173.332 17.072-58.194-11.576-111.649-40.148-153.605-82.104C345.912 770.176 317.34 716.721 305.764 658.527 294.189 600.333 300.13 540.013 322.836 485.195c22.706-54.818 61.158-101.671 110.493-134.636 24.207-16.174 50.5-28.649 78.014-37.16C558.828 298.71 6e2 259.706 6e2 210V90z" fill="var(--accent)"/><circle cx="900" cy="300" r="150" fill="var(--accent)"/></svg>
+</span><span class=post-nav-title>XMPP: Безсмъртният протокол, който отказва да се продаде</span></a></div></nav></div></article></main><footer class=site-footer><div class=footer-inner><div class=footer-cols><div class="footer-col footer-col-brand"><a href=https://chatrix.one class=brand><span class=brand-mark aria-hidden=true><svg width="32" height="35" viewBox="0 0 1198 1200" fill="none"><path d="M6e2 90C6e2 40.2944 559.483-.691048 510.335 6.73717 423.523 19.8582 340.267 51.9344 266.658 101.118 167.988 167.047 91.0849 260.754 45.6723 370.39.259702 480.026-11.6223 600.666 11.5288 717.054 34.68 833.443 91.8244 940.353 175.736 1024.26 259.647 1108.18 366.557 1165.32 482.946 1188.47 599.334 1211.62 719.974 1199.74 829.61 1154.33 939.246 1108.92 1032.95 1032.01 1098.88 933.342 1148.07 859.733 1180.14 776.477 1193.26 689.665 1200.69 640.517 1159.71 6e2 1110 6e2H990c-49.706.0-88.71 41.172-103.399 88.657C878.09 716.171 865.615 742.464 849.441 766.671 816.476 816.006 769.623 854.458 714.805 877.164c-54.818 22.706-115.138 28.647-173.332 17.072-58.194-11.576-111.649-40.148-153.605-82.104C345.912 770.176 317.34 716.721 305.764 658.527 294.189 600.333 300.13 540.013 322.836 485.195c22.706-54.818 61.158-101.671 110.493-134.636 24.207-16.174 50.5-28.649 78.014-37.16C558.828 298.71 6e2 259.706 6e2 210V90z" fill="var(--accent)"/><circle cx="900" cy="300" r="150" fill="var(--accent)"/></svg>
 </span><span class=brand-wordmark>chatrix<span class=brand-dot>.</span>one</span></a><p class=footer-tagline>Безплатна, децентрализирана и зачитаща поверителността XMPP услуга. Направена с <svg style="display:inline;vertical-align:middle;margin:0 2px;position:relative;top:-1px" width="13" height="13" viewBox="0 0 24 24" fill="#00c896" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5.0 00-7.78.0L12 5.67l-1.06-1.06a5.5 5.5.0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5.0 000-7.78z"/></svg> в София. Хоствана в Швейцария.</p><div class=footer-badges><span class=footer-badge>DNSSEC · A</span>
 <span class=footer-badge>CRYPT · A+</span>
 <span class=footer-badge>XMPP · A</span>
@@ -859,4 +965,4 @@ Chatrix.One
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
 <span id=xmrCopyLabel>Копирай</span></button></div></div><div class=xmr-popup-arrow></div></div></div><span style="font-family:ibm plex mono,monospace;font-size:13px">v2.0 &#183; 2026 &#183;
 Обновено:
-Dec 24, 2026</span></div></div></footer><script src=/js/blog.js></script><script src=/js/mermaid.min.js></script><script>mermaid.initialize({startOnLoad:!0,theme:"default"})</script><script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]]}}</script><script defer src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js></script></body></html>
+Dec 24, 2026</span></div></div></footer><script src=/js/blog.js></script><script src=/js/mermaid.min.js></script><script>mermaid.initialize({startOnLoad:!0,theme:"default"})</script></body></html>
