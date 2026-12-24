@@ -3,7 +3,7 @@ title: "Running a Hardened ejabberd XMPP Server with Bot-Proof Registration"
 date: "2026-05-21"
 author: "Chatrix.One"
 tags: ["ejabberd", "xmpp", "self-hosting", "privacy", "linux", "nginx", "security", "hardening"]
-description: "A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall hardening, and hCaptcha-protected invite-based registration."
+description: "A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha."
 image: "/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg"
 draft: true
 ---
@@ -16,24 +16,26 @@ The end result is a server that:
 
 - Runs ejabberd 26.x with modern XMPP extensions
 - Uses nginx as a reverse proxy with proper TLS
-- Protects registration with hCaptcha and AbuseIPDB checks
+- Protects registration with hCaptcha and, if you want, an AbuseIPDB check
 - Issues single-use invite tokens instead of open registration
 - Blocks bots at multiple layers before they ever touch ejabberd
 - Keeps the Erlang runtime locked to localhost
 - Routes all admin access through nginx with IP restrictions
-- Passes a full security audit out of the box
+- Opens only the ports it really needs
 
-This guide assumes a fresh Debian 12 or Ubuntu 24.04 VPS. A 2 core / 2 GB RAM machine is plenty for a community server of a few hundred users.
+This guide assumes a fresh Debian 12, Debian 13 or Ubuntu 24.04 VPS, and that you are logged in as root (or use `sudo -i`). A 2 core / 2 GB RAM machine is plenty for a community server of a few hundred users.
 
 ---
 
 ## Part 1: DNS Records
 
-Before touching the server, get your DNS right. XMPP relies heavily on SRV records for client and server discovery. Without them, other servers cannot federate with yours and clients cannot auto-configure.
+Before touching the server, get your DNS right. XMPP uses SRV records to tell clients and other servers which host and port to connect to. Without them they fall back to the default ports on `domain.tld` itself, and nobody can find the Direct TLS ports.
 
 Replace `domain.tld` with your actual domain everywhere below.
 
 ### A and AAAA Records
+
+Add the AAAA records only if your server really has a working IPv6 address.
 
 ```
 domain.tld.               A      YOUR_SERVER_IPV4
@@ -61,6 +63,7 @@ _xmpps-client._tcp.domain.tld.  SRV   0 5 5223 domain.tld.
 _xmpp-server._tcp.domain.tld.            SRV   0 5 5269 domain.tld.
 _xmpps-server._tcp.domain.tld.           SRV   0 5 5270 domain.tld.
 _xmpp-server._tcp.conference.domain.tld. SRV   0 5 5269 domain.tld.
+_xmpps-server._tcp.conference.domain.tld. SRV  0 5 5270 domain.tld.
 ```
 
 ### TXT Records
@@ -80,8 +83,7 @@ _dmarc.domain.tld.   TXT   "v=DMARC1; p=reject; rua=mailto:admin@domain.tld"
 ```
 _stun._udp.domain.tld.   SRV   0 5 3478 domain.tld.
 _turn._udp.domain.tld.   SRV   0 5 3478 domain.tld.
-_stun._tcp.domain.tld.   SRV   0 5 3478 domain.tld.
-_turn._tcp.domain.tld.   SRV   0 5 3478 domain.tld.
+_stuns._tcp.domain.tld.  SRV   0 5 5349 domain.tld.
 _turns._tcp.domain.tld.  SRV   0 5 5349 domain.tld.
 ```
 
@@ -95,7 +97,7 @@ Give DNS changes 10-15 minutes to propagate before continuing.
 
 ```bash
 apt update && apt full-upgrade -y
-apt install -y curl wget git unzip ufw fail2ban vim htop
+apt install -y curl fail2ban vim
 ```
 
 ### Create a non-root admin user
@@ -127,7 +129,7 @@ LoginGraceTime 20
 KbdInteractiveAuthentication no
 ```
 
-A note on `PermitRootLogin`: the original guide used `no`, which is fine if you never need root SSH access. Using `prohibit-password` is a good middle ground. It allows root login with SSH keys only (no password), which keeps your options open while still preventing brute force attacks. Whatever you choose, make it explicit. The compiled default varies between distributions and relying on it is asking for surprises.
+A note on `PermitRootLogin`: `no` is fine if you never need root SSH access, and `prohibit-password` is a good middle ground. It allows root login with SSH keys only (no password), which keeps your options open while still preventing brute force attacks. Whatever you choose, make it explicit. The compiled default varies between distributions and relying on it is asking for surprises.
 
 Copy your public key to the server before restarting SSH:
 
@@ -142,13 +144,17 @@ Validate the config before restarting. A typo in sshd_config that locks you out 
 sshd -t && echo "Config OK"
 ```
 
-Then restart SSH:
+Then restart SSH. Ubuntu 24.04 opens the SSH port through a separate unit, so it needs a different command:
 
 ```bash
-systemctl restart sshd
+# Debian
+systemctl restart ssh
+
+# Ubuntu 24.04
+systemctl daemon-reload && systemctl restart ssh.socket
 ```
 
-Open a second terminal and test login before closing your current session. This is not optional. Always keep two sessions open when making SSH changes.
+Open a second terminal and test the login on the new port (`ssh -p 2222 admin@YOUR_SERVER_IP`) before closing your current session. This is not optional. Always keep two sessions open when making SSH changes.
 
 ### Disable unnecessary services
 
@@ -160,6 +166,8 @@ systemctl disable --now ModemManager
 systemctl disable --now avahi-daemon
 ```
 
+If a command answers that the unit does not exist, it is not installed, and that is fine.
+
 Check what else is running:
 
 ```bash
@@ -170,94 +178,75 @@ Question anything unfamiliar. Cloud providers often install agents and tools you
 
 ### Configure the firewall
 
-This guide uses raw iptables rather than ufw for more precise control. The key difference from basic firewall guides is that we use a default DROP policy, add explicit blocks for dangerous ports, and save the rules to survive a reboot.
+This guide uses a small iptables script. It sets the same rules for IPv4 and IPv6, and it switches to the default DROP policy last. If you set the DROP policy first over SSH, you cut off your own connection before the rule that allows it exists.
+
+`YOUR_TRUSTED_IP` is the address you connect from. Use this only if that address does not change. Otherwise set `SSH_FROM="0.0.0.0/0"`, because login works only with your key anyway. The script allows SSH over IPv4 only. Before you run the script, find out where your provider offers a rescue console, in case you lock yourself out.
 
 ```bash
-# Set default policies first
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT ACCEPT
-
-# Loopback
-iptables -A INPUT -i lo -j ACCEPT
-
-# Established connections
-iptables -A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
-
-# ICMP with rate limiting (prevents use as DDoS amplifier)
-iptables -A INPUT -p icmp --icmp-type any -m limit --limit 10/s --limit-burst 20 -j ACCEPT
-iptables -A INPUT -p icmp -j DROP
-
-# NTP responses
-iptables -A INPUT -p udp --sport 123 -j ACCEPT
-
-# SSH - from your trusted IP only
-iptables -A INPUT -s YOUR_TRUSTED_IP/32 -p tcp --dport 2222 -j ACCEPT
-
-# Web
-iptables -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
-
-# XMPP client connections
-iptables -A INPUT -p tcp -m multiport --dports 5222,5223 -j ACCEPT
-
-# XMPP server federation
-iptables -A INPUT -p tcp -m multiport --dports 5269,5270 -j ACCEPT
-
-# XMPP HTTPS (BOSH, WebSocket, file upload)
-iptables -A INPUT -p tcp --dport 5443 -j ACCEPT
-
-# STUN/TURN for voice and video
-iptables -A INPUT -p udp --dport 3478 -j ACCEPT
-iptables -A INPUT -p tcp --dport 5349 -j ACCEPT
-iptables -A INPUT -p udp --dport 5349 -j ACCEPT
-
-# TURN relay ports
-iptables -A INPUT -p tcp -m multiport --dports 49152:65535 -j ACCEPT
-iptables -A INPUT -p udp -m multiport --dports 49152:65535 -j ACCEPT
-
-# Explicit blocks for ports that should never be reachable
-iptables -A INPUT -p tcp --dport 4369 -j DROP   # Erlang epmd
-iptables -A INPUT -p tcp --dport 1883 -j DROP   # MQTT plaintext
-iptables -A INPUT -p tcp --dport 111  -j DROP   # rpcbind
-iptables -A INPUT -p udp --dport 111  -j DROP
-
-# Final deny
-iptables -A INPUT -j REJECT --reject-with icmp-host-prohibited
-iptables -A FORWARD -j REJECT --reject-with icmp-host-prohibited
+apt install -y iptables iptables-persistent
+vim /usr/local/sbin/firewall.sh
 ```
 
-The explicit DROP rules for ports like 4369 and 1883 are there because a default DROP policy can accidentally be reset, particularly on some cloud providers that manage their own firewall rules. The explicit DROP stays even if someone fumbles the default policy.
-
-Save the rules so they survive a reboot:
-
 ```bash
-apt install -y iptables-persistent
-iptables-save > /etc/iptables/rules.v4
+#!/bin/bash
+set -euo pipefail
+
+SSH_FROM="YOUR_TRUSTED_IP"
+SSH_PORT=2222
+
+for ipt in iptables ip6tables; do
+    # Stay reachable while the rules are rebuilt
+    $ipt -P INPUT ACCEPT
+    $ipt -F INPUT
+
+    # Loopback and answers to our own connections
+    $ipt -A INPUT -i lo -j ACCEPT
+    $ipt -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+    # Web
+    $ipt -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
+    # XMPP clients, then XMPP servers
+    $ipt -A INPUT -p tcp -m multiport --dports 5222,5223 -j ACCEPT
+    $ipt -A INPUT -p tcp -m multiport --dports 5269,5270 -j ACCEPT
+    # Direct file transfers between clients (mod_proxy65)
+    $ipt -A INPUT -p tcp --dport 7777 -j ACCEPT
+    # STUN/TURN for calls, and the ports that relay them
+    $ipt -A INPUT -p udp --dport 3478 -j ACCEPT
+    $ipt -A INPUT -p tcp --dport 5349 -j ACCEPT
+    $ipt -A INPUT -p udp --dport 49152:65535 -j ACCEPT
+done
+
+# Ping, with a limit
+iptables -A INPUT -p icmp -m limit --limit 10/s --limit-burst 20 -j ACCEPT
+# IPv6 does not work without ICMPv6
+ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+
+# SSH
+iptables -A INPUT -s "$SSH_FROM" -p tcp --dport "$SSH_PORT" -j ACCEPT
+
+# Everything else is dropped. This comes last on purpose.
+for ipt in iptables ip6tables; do
+    $ipt -P FORWARD DROP
+    $ipt -P OUTPUT ACCEPT
+    $ipt -P INPUT DROP
+done
+
+netfilter-persistent save
 ```
 
-Or if you prefer crontab:
-
 ```bash
-iptables-save > /opt/iptables-rules
-
-# Add to root crontab:
-crontab -e
-# Add this line:
-@reboot /usr/sbin/iptables-restore < /opt/iptables-rules
+chmod 700 /usr/local/sbin/firewall.sh
+/usr/local/sbin/firewall.sh
 ```
 
-Test that rules survive reboot before going further. A server with no firewall after a reboot is a real risk.
-
-### Check IPv6
-
-Even if your VPS does not have a public IPv6 address, check:
+Check from a second terminal that you can still log in. `netfilter-persistent` saves the rules in `/etc/iptables/` and loads them at every start. Reboot once now and look at the result:
 
 ```bash
-ip -6 addr show
+iptables -L INPUT -n
 ip6tables -L INPUT -n
 ```
 
-If you only see loopback (`::1`) and link-local addresses (`fe80::`) then you have no public IPv6 exposure and do not need ip6tables rules. If you have a public IPv6 address, apply equivalent rules with ip6tables. The most common mistake is setting up solid IPv4 rules and forgetting IPv6 entirely.
+A server with no firewall after a reboot is a real risk, and forgetting IPv6 is the most common mistake. If you run the script again later, restart fail2ban after it, because the script clears its rule too.
 
 ### Configure fail2ban
 
@@ -277,7 +266,6 @@ backend  = systemd
 [sshd]
 enabled  = true
 port     = 2222
-logpath  = %(sshd_log)s
 maxretry = 3
 bantime  = 86400
 ```
@@ -309,7 +297,9 @@ net.ipv4.icmp_echo_ignore_broadcasts = 1
 
 # Disable source routing (prevents path manipulation attacks)
 net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
 net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
 
 # Enable SYN flood protection
 net.ipv4.tcp_syncookies = 1
@@ -319,8 +309,11 @@ net.ipv4.icmp_ignore_bogus_error_responses = 1
 
 # Do not accept ICMP redirects (prevents man-in-the-middle via fake router messages)
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
 net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 
 # Log packets with impossible source addresses
 net.ipv4.conf.all.log_martians = 1
@@ -328,10 +321,10 @@ net.ipv4.conf.all.log_martians = 1
 # Full ASLR (address space randomization)
 kernel.randomize_va_space = 2
 
-# No core dumps from SUID programs (prevents memory leaks of credentials)
+# No core dumps from SUID programs (they may contain passwords)
 fs.suid_dumpable = 0
 
-# Restrict ptrace (prevents processes from reading each other's memory)
+# Restrict ptrace (a process can only debug its own children)
 kernel.yama.ptrace_scope = 1
 ```
 
@@ -365,7 +358,17 @@ find / -xdev -nouser 2>/dev/null
 
 ---
 
-## Part 3: SSL Certificates
+## Part 3: nginx and SSL Certificates
+
+### Install nginx
+
+```bash
+apt install -y nginx
+```
+
+Its default page on port 80 is all we need for the moment. The certificate authority will look for a file there to check that the domain is yours.
+
+### Get a certificate
 
 Install acme.sh for certificate management:
 
@@ -390,306 +393,104 @@ acme.sh --issue \
   --server letsencrypt
 ```
 
-Install the certificate:
+### Pass it to nginx and ejabberd
+
+ejabberd does not run as root, so it must be allowed to read the private key. A small script takes care of that after every renewal and then reloads the services. It skips what is not installed yet:
 
 ```bash
+vim /usr/local/sbin/reload-certs.sh
+```
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+KEY=/etc/ssl/live/domain.tld/privkey_ecc.pem
+
+chmod 600 "$KEY"
+if getent group ejabberd >/dev/null; then
+    chgrp ejabberd "$KEY"
+    chmod 640 "$KEY"
+fi
+
+systemctl reload nginx
+if systemctl is-active --quiet ejabberd; then
+    /usr/sbin/ejabberdctl reload_config
+fi
+```
+
+```bash
+chmod 700 /usr/local/sbin/reload-certs.sh
 mkdir -p /etc/ssl/live/domain.tld
 
 acme.sh --install-cert -d domain.tld \
   --ecc \
-  --cert-file      /etc/ssl/live/domain.tld/cert_ecc.pem \
   --key-file       /etc/ssl/live/domain.tld/privkey_ecc.pem \
   --fullchain-file /etc/ssl/live/domain.tld/fullchain_ecc.pem \
-  --reloadcmd      "systemctl reload nginx && ejabberdctl reload_config"
+  --reloadcmd      "/usr/local/sbin/reload-certs.sh"
 ```
 
-The `--reloadcmd` reloads both nginx and ejabberd automatically after each renewal so you never end up with a renewed certificate that the services are not actually using.
+This way you never end up with a renewed certificate that the services are not actually using.
 
-Generate DH parameters. This takes a few minutes but you only do it once:
-
-```bash
-openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
-```
-
-4096-bit DH params are overkill for some, but the generation cost is paid once at setup time and never again. It is worth it.
+Older guides also generate a file with DH parameters here. We do not need one, because all the ciphers in this guide use elliptic curves (ECDHE).
 
 ---
 
-## Part 4: nginx
+## Part 4: PostgreSQL
 
-### Install nginx
+The database comes before ejabberd, because ejabberd connects to it when it starts.
 
-```bash
-apt install -y nginx
-systemctl enable nginx
-```
-
-### Global nginx config
+### Install PostgreSQL
 
 ```bash
-vim /etc/nginx/nginx.conf
+apt install -y postgresql
 ```
 
-```nginx
-user www-data;
-worker_processes auto;
-pid /run/nginx.pid;
-
-events {
-    worker_connections 1024;
-    multi_accept on;
-    use epoll;
-}
-
-http {
-    sendfile on;
-    tcp_nopush on;
-    tcp_nodelay on;
-    keepalive_timeout 65;
-    types_hash_max_size 2048;
-    server_names_hash_bucket_size 64;
-    server_tokens off;
-
-    include /etc/nginx/mime.types;
-    default_type application/octet-stream;
-
-    real_ip_header X-Forwarded-For;
-    real_ip_recursive on;
-
-    access_log /var/log/nginx/access.log;
-    error_log  /var/log/nginx/error.log;
-
-    gzip on;
-    gzip_vary on;
-    gzip_proxied any;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml;
-
-    # Rate limiting zone for registration and invite endpoints
-    limit_req_zone $binary_remote_addr zone=invites:10m rate=20r/m;
-
-    include /etc/nginx/conf.d/*.conf;
-}
-```
-
-### Main site config
+### Create the ejabberd database and user
 
 ```bash
-vim /etc/nginx/conf.d/domain.tld.conf
+sudo -u postgres psql << 'EOF'
+CREATE USER ejabberd WITH PASSWORD 'YourStrongDatabasePassword';
+CREATE DATABASE ejabberd OWNER ejabberd;
+REVOKE CONNECT ON DATABASE ejabberd FROM PUBLIC;
+EOF
 ```
 
-```nginx
-server {
-    listen 80 default_server;
-    server_name domain.tld conference.domain.tld proxy.domain.tld pubsub.domain.tld upload.domain.tld;
-    return 301 https://$host$request_uri;
-}
+The user owns this one database and nothing else. ejabberd needs that to create its tables and to update them after an upgrade.
 
-server {
-    listen 443 ssl default_server;
-    http2 on;
+### Configure pg_hba.conf
 
-    server_name domain.tld conference.domain.tld proxy.domain.tld pubsub.domain.tld upload.domain.tld;
-
-    root /var/www/domain.tld/site/;
-    index index.html index.htm;
-
-    access_log /var/log/nginx/access.log;
-    error_log  /var/log/nginx/error.log;
-
-    client_max_body_size 2M;
-
-    # TLS
-    ssl_certificate     /etc/ssl/live/domain.tld/fullchain_ecc.pem;
-    ssl_certificate_key /etc/ssl/live/domain.tld/privkey_ecc.pem;
-
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers   ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256;
-    ssl_prefer_server_ciphers off;
-
-    ssl_ecdh_curve secp384r1;
-    ssl_session_cache shared:SSL:10m;
-    ssl_session_timeout 1d;
-    ssl_session_tickets off;
-
-    ssl_dhparam /etc/ssl/certs/dhparam.pem;
-
-    ssl_stapling on;
-    ssl_stapling_verify on;
-    ssl_trusted_certificate /etc/ssl/live/domain.tld/fullchain_ecc.pem;
-    resolver 1.1.1.1 8.8.8.8 valid=300s;
-    resolver_timeout 5s;
-
-    # Security headers
-    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
-    add_header Permissions-Policy "interest-cohort=()";
-    add_header Referrer-Policy "no-referrer" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-Download-Options "noopen" always;
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Robots-Tag "none" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.hcaptcha.com https://newassets.hcaptcha.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.hcaptcha.com; connect-src 'self' https://hcaptcha.com https://*.hcaptcha.com; frame-src https://newassets.hcaptcha.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests;" always;
-
-    # Note: do not add X-XSS-Protection. It was deprecated years ago, removed
-    # from Chrome, and can actually cause problems in old IE. Your CSP header
-    # does the real work here.
-
-    # Common proxy headers
-    proxy_set_header Host              $host;
-    proxy_set_header X-Real-IP         $remote_addr;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-
-    # hCaptcha gate
-    location = /invites/_check {
-        internal;
-        proxy_pass              http://127.0.0.1:5555;
-        proxy_pass_request_body off;
-        proxy_set_header        Content-Length "";
-        proxy_set_header        X-Original-URI $request_uri;
-    }
-
-    location /invites/_challenge {
-        limit_req zone=invites burst=20 nodelay;
-        limit_req_status 429;
-        proxy_pass http://127.0.0.1:5555;
-    }
-
-    location /invites/_verify {
-        limit_req zone=invites burst=20 nodelay;
-        limit_req_status 429;
-        proxy_pass http://127.0.0.1:5555;
-    }
-
-    # Protected invites area
-    location /invites/ {
-        limit_req zone=invites burst=20 nodelay;
-        limit_req_status 429;
-        auth_request /invites/_check;
-        error_page 401 = @invites_challenge;
-
-        proxy_set_header Host              $host;
-        proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        proxy_pass https://127.0.0.1:8444;
-    }
-
-    location @invites_challenge {
-        return 302 /invites/_challenge?next=$request_uri;
-    }
-
-    # Registration entry point
-    location = /join {
-        limit_req zone=invites burst=20 nodelay;
-        limit_req_status 429;
-        return 302 /invites/_challenge;
-    }
-
-    # User registration (proxied to ejabberd)
-    location /user/ {
-        limit_req zone=invites burst=20 nodelay;
-        limit_req_status 429;
-        auth_request /invites/_check;
-        error_page 401 = @invites_challenge;
-        proxy_pass https://127.0.0.1:8444/register/;
-    }
-
-    # ejabberd HTTP endpoints
-    location /captcha {
-        proxy_pass https://127.0.0.1:8444/captcha/;
-    }
-
-    location /share {
-        proxy_pass https://127.0.0.1:8444/share/;
-    }
-
-    # File uploads - proxied through nginx so the port never appears in URLs
-    # Without this, upload URLs would show as aesgcm://domain.tld:5443/upload/...
-    # With this, they are clean: aesgcm://domain.tld/upload/...
-    location /upload {
-        proxy_pass https://127.0.0.1:5443/upload;
-        proxy_ssl_verify off;
-
-        proxy_set_header Host              $host;
-        proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        proxy_request_buffering off;
-        client_max_body_size 105M;
-    }
-
-    # ejabberd admin panel - restricted to trusted IPs
-    # Bound to localhost in ejabberd so it cannot be reached directly
-    location /xmpp-admin {
-        allow YOUR_TRUSTED_IP_1/32;
-        allow YOUR_TRUSTED_IP_2/32;
-        deny all;
-
-        limit_req zone=invites burst=10 nodelay;
-        limit_req_status 429;
-
-        proxy_pass https://127.0.0.1:8444/admin;
-        proxy_ssl_verify off;
-
-        proxy_set_header Host              $host;
-        proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location = /favicon.ico {
-        log_not_found off;
-        access_log off;
-    }
-
-    location = /robots.txt {
-        allow all;
-        log_not_found off;
-        access_log off;
-    }
-
-    location /.well-known/host-meta {
-        default_type application/xrd+xml;
-        add_header Access-Control-Allow-Origin '*' always;
-    }
-
-    location /.well-known/host-meta.json {
-        default_type application/jrd+json;
-        add_header Access-Control-Allow-Origin '*' always;
-    }
-}
-
-# Stub status for monitoring - localhost only
-server {
-    listen 127.0.0.1:80;
-    server_name 127.0.0.1;
-    location /nginx_status {
-        stub_status on;
-        allow 127.0.0.1;
-        deny all;
-    }
-}
-```
-
-A few things worth explaining in this config:
-
-**`ssl_session_tickets off`** is important for forward secrecy. Session tickets allow TLS sessions to be resumed using a server-side key. If that key is ever compromised, past sessions could be decrypted. Disabling tickets means each session stands alone.
-
-**`ssl_prefer_server_ciphers off`** is correct for TLS 1.3. In TLS 1.3 the client and server negotiate ciphers differently, and letting the client pick is fine because all TLS 1.3 ciphers are strong.
-
-**`proxy_ssl_verify off`** on the localhost proxy connections is intentional and safe. nginx is connecting to ejabberd on 127.0.0.1, so there is no network between them for anyone to intercept. Certificate verification is there to protect against man-in-the-middle attacks over the network, which cannot happen on loopback.
-
-**The `/upload` proxy** routes file uploads through nginx on port 443, so the port number never appears in file URLs. Without this, clients would generate URLs like `aesgcm://domain.tld:5443/upload/...`. With this proxy in place they are clean: `aesgcm://domain.tld/upload/...`.
-
-Enable the site:
+The folder name contains the PostgreSQL version, so let the shell find it:
 
 ```bash
-mkdir -p /var/www/domain.tld/site
-nginx -t
-systemctl reload nginx
+vim /etc/postgresql/*/main/pg_hba.conf
 ```
+
+Find the connection rules at the bottom and make sure they look like this:
+
+```text
+local   all   postgres                  peer
+local   all   all                       peer
+host    all   all   127.0.0.1/32        scram-sha-256
+host    all   all   ::1/128             scram-sha-256
+```
+
+Use `scram-sha-256` rather than `md5`. MD5 has been deprecated and scram is stronger. Never use `trust`, which allows connections with no password at all.
+
+Remove or comment out the lines with `replication` if you are not running a replica.
+
+```bash
+systemctl reload postgresql
+```
+
+### Verify PostgreSQL is not externally accessible
+
+```bash
+ss -tlnp | grep postgres
+# Should show only 127.0.0.1:5432 and [::1]:5432
+```
+
+If it shows `0.0.0.0:5432` then set `listen_addresses` in `postgresql.conf` to `localhost` and restart PostgreSQL.
 
 ---
 
@@ -697,12 +498,14 @@ systemctl reload nginx
 
 ### Install ejabberd
 
-Download the latest release from the ProcessOne website rather than using the distribution package, which is often outdated:
+Use the package repository of ProcessOne, the company behind ejabberd. The versions in the distributions are often outdated, and with the repository you get updates through `apt`:
 
 ```bash
-wget https://www.process-one.net/downloads/ejabberd/26.04/ejabberd_26.04-0_amd64.deb
-apt install -y ./ejabberd_26.04-0_amd64.deb
-systemctl enable ejabberd
+curl -fo /etc/apt/sources.list.d/ejabberd.list https://repo.process-one.net/ejabberd.list
+curl -fo /etc/apt/trusted.gpg.d/ejabberd.gpg https://repo.process-one.net/ejabberd.gpg
+apt update
+apt install -y ejabberd
+systemctl stop ejabberd
 ```
 
 ### Harden the Erlang runtime
@@ -717,25 +520,27 @@ Fix this before starting ejabberd:
 vim /opt/ejabberd/conf/ejabberdctl.cfg
 ```
 
-Find and uncomment these three lines:
+Find these two settings, remove the `#` in front of them, and set these values:
 
 ```bash
 INET_DIST_INTERFACE=127.0.0.1
 ERL_DIST_PORT=5210
-ERL_EPMD_ADDRESS=127.0.0.1
 ```
 
 With `ERL_DIST_PORT` set, epmd is no longer needed at all. Erlang uses the fixed port directly and epmd never starts. The distribution port is on localhost at a known fixed port rather than a random public one.
 
-### Generate DH parameters for ejabberd
+### Prepare the folder for uploads and the certificate
 
 ```bash
-openssl dhparam -out /opt/ejabberd/conf/dh4096.pem 4096
+install -d -o ejabberd -g ejabberd -m 750 /var/lib/ejabberd-upload
+/usr/local/sbin/reload-certs.sh
 ```
+
+The second command gives ejabberd access to the key, now that its user exists.
 
 ### Full ejabberd.yml
 
-This is a complete, production-ready configuration. Replace every instance of `domain.tld` with your actual domain and `YOUR_SERVER_IPV4` with your server's public IP address.
+This is a complete configuration. Replace every instance of `domain.tld` with your actual domain, `YOUR_SERVER_IPV4` with your server's public IP address, and the database password with yours.
 
 ```bash
 vim /opt/ejabberd/conf/ejabberd.yml
@@ -745,56 +550,51 @@ vim /opt/ejabberd/conf/ejabberd.yml
 hosts:
   - domain.tld
 
-loglevel: 3
-log_rotate_count: 0
-
+loglevel: info
 hide_sensitive_log_data: true
 
 certfiles:
   - /etc/ssl/live/domain.tld/fullchain_ecc.pem
   - /etc/ssl/live/domain.tld/privkey_ecc.pem
 
-ca_file: /opt/ejabberd/conf/cacert.pem
 s2s_cafile: /etc/ssl/certs/ca-certificates.crt
-
-s2s_dhfile: /opt/ejabberd/conf/dh4096.pem
-c2s_dhfile: /opt/ejabberd/conf/dh4096.pem
-
 s2s_use_starttls: required
 
-s2s_ciphers: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
+define_macro:
+  TLS_CIPHERS: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
+  TLS_OPTIONS:
+    - no_sslv3
+    - no_tlsv1
+    - no_tlsv1_1
+
+c2s_ciphers: TLS_CIPHERS
+s2s_ciphers: TLS_CIPHERS
+c2s_protocol_options: TLS_OPTIONS
+s2s_protocol_options: TLS_OPTIONS
 
 # Database
+default_db: sql
 sql_type: pgsql
 sql_server: 127.0.0.1
 sql_database: ejabberd
 sql_username: ejabberd
 sql_password: 'YourStrongDatabasePassword'
-
-auth_method: sql
 update_sql_schema: true
-update_sql_schema_timeout: 300
 
-# Disable weak authentication mechanisms
+# Accounts: passwords are stored as SCRAM hashes, never as plain text
+auth_method: sql
+auth_password_format: scram
+auth_scram_hash: sha256
 disable_sasl_mechanisms:
   - "digest-md5"
   - "X-OAUTH2"
 
-# Store passwords as SCRAM hashes, never plaintext
-auth_password_format: scram
-
-# Captcha
-captcha_cmd: /opt/ejabberd/conf/captcha.sh
-captcha_url: https://domain.tld/captcha
-captcha_limit: 5
-
-# Limit registration frequency from a single IP
-registration_timeout: 3600
-
+# nginx runs on the same machine and passes the real address of the visitor
 trusted_proxies:
   - 127.0.0.1
 
 listen:
+  # Clients: STARTTLS and Direct TLS
   - port: 5222
     ip: "::"
     module: ejabberd_c2s
@@ -802,7 +602,6 @@ listen:
     shaper: c2s_shaper
     access: c2s
     starttls_required: true
-
   - port: 5223
     ip: "::"
     module: ejabberd_c2s
@@ -811,66 +610,50 @@ listen:
     access: c2s
     tls: true
 
+  # Other servers: STARTTLS and Direct TLS
   - port: 5269
     ip: "::"
     module: ejabberd_s2s_in
     max_stanza_size: 524288
-    protocol_options:
-      - no_sslv2
-      - no_sslv3
-      - no_tlsv1
-      - no_tlsv1_1
-
+    shaper: s2s_shaper
   - port: 5270
     ip: "::"
-    tls: true
     module: ejabberd_s2s_in
     max_stanza_size: 524288
-    protocol_options:
-      - no_sslv2
-      - no_sslv3
-      - no_tlsv1
-      - no_tlsv1_1
-
-  - port: 5443
-    ip: "::"
-    module: ejabberd_http
+    shaper: s2s_shaper
     tls: true
-    request_handlers:
-      /bosh: mod_bosh
-      /upload: mod_http_upload
-      /websocket: ejabberd_http_ws
 
-  # Internal HTTP listeners bound to localhost only
-  # These are proxied through nginx and must not be publicly reachable
+  # Web services: only on localhost, nginx passes the requests on
   - port: 8444
     ip: "127.0.0.1"
     module: ejabberd_http
-    tls: true
     request_handlers:
-      /captcha: ejabberd_captcha
-      /register: mod_register_web
-      /invites: mod_invites
-      /share: mod_http_fileserver
       /admin: ejabberd_web_admin
+      /bosh: mod_bosh
+      /invites: mod_invites
+      /upload: mod_http_upload
+      /websocket: ejabberd_http_ws
+      /.well-known/host-meta: mod_host_meta
+      /.well-known/host-meta.json: mod_host_meta
+
+  # API: only on localhost, used by the hCaptcha gate
+  - port: 5281
+    ip: "127.0.0.1"
+    module: ejabberd_http
+    request_handlers:
+      /api: mod_http_api
 
   # STUN/TURN for voice and video calls
   - port: 3478
     transport: udp
     module: ejabberd_stun
     use_turn: true
-    turn_min_port: 49152
-    turn_max_port: 65535
     turn_ipv4_address: YOUR_SERVER_IPV4
-
   - port: 5349
     transport: tcp
     module: ejabberd_stun
     use_turn: true
     tls: true
-    turn_min_port: 49152
-    turn_max_port: 65535
-    ip: YOUR_SERVER_IPV4
     turn_ipv4_address: YOUR_SERVER_IPV4
 
 acl:
@@ -879,27 +662,16 @@ acl:
       - "admin@domain.tld"
   local:
     user_regexp: ""
-  loopback:
-    ip:
-      - 127.0.0.0/8
-      - ::1/128
 
 access_rules:
   local:
     allow: local
   c2s:
-    deny: blocked
     allow: all
   announce:
     allow: admin
   configure:
     allow: admin
-  muc_create:
-    allow: local
-  pubsub_createnode:
-    allow: local
-  trusted_network:
-    allow: loopback
 
 api_permissions:
   "webadmin commands":
@@ -907,32 +679,15 @@ api_permissions:
     who: admin
     what: "*"
   "console commands":
-    from:
-      - ejabberd_ctl
+    from: ejabberd_ctl
     who: all
     what: "*"
-  "admin access":
+  # The gate may create invites and nothing else
+  "hcaptcha gate":
+    from: mod_http_api
     who:
-      access:
-        allow:
-          - acl: loopback
-          - acl: admin
-      oauth:
-        scope: "ejabberd:admin"
-        access:
-          allow:
-            - acl: loopback
-            - acl: admin
-    what:
-      - "*"
-      - "!stop"
-      - "!start"
-  "public commands":
-    who:
-      ip: 127.0.0.1/8
-    what:
-      - status
-      - connected_users_number
+      ip: 127.0.0.1/32
+    what: generate_invite
 
 shaper:
   normal:
@@ -945,10 +700,11 @@ shaper_rules:
   max_user_offline_messages:
     - 5000: admin
     - 100: all
+  # Megabytes of uploaded files per user
   soft_upload_quota:
-    859: all
+    800: all
   hard_upload_quota:
-    954: all
+    1000: all
   c2s_shaper:
     none: admin
     normal: all
@@ -959,11 +715,8 @@ modules:
   mod_admin_extra: {}
   mod_announce:
     access: announce
-  mod_antispam:
-    rtbl_services:
-      - xmppbl.org
   mod_auth_fast:
-    token_lifetime: 14days
+    token_lifetime: 14 days
   mod_avatar: {}
   mod_blocking: {}
   mod_bosh: {}
@@ -973,24 +726,25 @@ modules:
   mod_configure: {}
   mod_disco:
     server_info:
-      - name: abuse-addresses
-        modules: all
+      - modules: all
+        name: abuse-addresses
         urls:
           - mailto:admin@domain.tld
           - xmpp:admin@domain.tld
   mod_fail2ban:
-    c2s_auth_ban_lifetime: 6h
+    c2s_auth_ban_lifetime: 6 hours
     c2s_max_auth_failures: 5
+  mod_host_meta:
+    bosh_service_url: https://domain.tld/bosh
+    websocket_url: wss://domain.tld/websocket
   mod_http_api: {}
-  mod_http_fileserver:
-    docroot: /usr/share/javascript
   mod_http_upload:
     # No port in the URL because nginx proxies /upload on port 443
-    put_url: https://@HOST_URL_ENCODE@/upload
-    docroot: /var/www/domain.tld/upload
+    put_url: https://domain.tld/upload
+    docroot: /var/lib/ejabberd-upload
     secret_length: 40
     custom_headers:
-      "Access-Control-Allow-Origin": "https://domain.tld"
+      "Access-Control-Allow-Origin": "*"
       "Access-Control-Allow-Methods": "GET,HEAD,PUT,OPTIONS"
       "Access-Control-Allow-Headers": "Content-Type"
     max_size: 104857600
@@ -998,24 +752,18 @@ modules:
   mod_http_upload_quota:
     max_days: 28
   mod_invites:
-    landing_page: https://{{ host }}/invites/{{ invite.token }}/registration
+    landing_page: "https://{{ host }}/invites/{{ invite.token }}"
     site_name: domain.tld
     token_expire_seconds: 7200
-    max_invites: 10
   mod_last: {}
   mod_mam:
-    db_type: sql
     assume_mam_usage: true
     default: always
   mod_muc:
-    access:
-      - allow
     access_admin:
       - allow: admin
-    access_create: muc_create
-    access_persistent: muc_create
-    access_mam:
-      - allow
+    access_create: local
+    access_persistent: local
     default_room_options:
       mam: true
   mod_muc_admin: {}
@@ -1024,14 +772,14 @@ modules:
   mod_ping: {}
   mod_pres_counter:
     count: 5
-    interval: 30 secs
+    interval: 30 seconds
   mod_privacy: {}
   mod_private: {}
   mod_proxy65:
     access: local
     max_connections: 5
   mod_pubsub:
-    access_createnode: pubsub_createnode
+    access_createnode: local
     plugins:
       - flat
       - pep
@@ -1041,9 +789,12 @@ modules:
   mod_push: {}
   mod_push_keepalive: {}
   mod_register:
+    # Only people with an invite can create an account. Everyone else
+    # gets the address of the page with the captcha.
+    allow_modules:
+      - mod_invites
     redirect_url: https://domain.tld/join
     password_strength: 64
-    captcha_protected: true
     registration_watchers:
       - "admin@domain.tld"
     welcome_message:
@@ -1053,7 +804,6 @@ modules:
         A privacy-focused XMPP server with no ads and no telemetry.
         Website: https://domain.tld
         Support: admin@domain.tld
-    ip_access: all
   mod_roster:
     versioning: true
   mod_s2s_bidi: {}
@@ -1062,7 +812,7 @@ modules:
   mod_stream_mgmt:
     resend_on_timeout: if_offline
   mod_stun_disco:
-    credentials_lifetime: 12h
+    credentials_lifetime: 12 hours
     services:
       - host: YOUR_SERVER_IPV4
         port: 3478
@@ -1093,24 +843,33 @@ modules:
 
 A few things worth highlighting in this config:
 
-**`auth_password_format: scram`** stores passwords as SCRAM hashes. This means that even if your database is compromised, the attacker gets hashes that cannot be reversed to recover the original passwords.
+**`auth_password_format: scram`** stores passwords as salted SCRAM hashes. If your database is ever stolen, the attacker gets hashes that have to be guessed one by one, not the passwords themselves. Weak passwords can still be guessed, which is why `password_strength` is there.
 
-**`disable_sasl_mechanisms`** removes DIGEST-MD5, which requires reversible password storage and defeats the point of SCRAM. Remove it.
+**`disable_sasl_mechanisms`** removes DIGEST-MD5, an old login method that only works with passwords stored in plain text.
 
-**`mod_fail2ban`** is ejabberd's built-in brute force protection. Five failed logins results in a six-hour ban. This runs inside ejabberd and catches attacks at the XMPP protocol level, before they hit your system auth.
+**`allow_modules`** in `mod_register` closes the open registration. Only `mod_invites` may create accounts, so a new user needs an invite link.
+
+**`api_permissions`** lets the hCaptcha gate create invites and do nothing else. Without such a rule, any program on the server that can reach the API could manage the whole server.
+
+**`mod_fail2ban`** is ejabberd's built-in brute force protection. Five failed logins result in a six-hour ban.
 
 **`show_os: false`** on `mod_version` means clients that query your server version do not get your operating system name and version in the response. No reason to give that away.
 
-**`put_url`** has no port number because nginx proxies `/upload` on port 443. Without this, file URLs in chat clients would show the port: `aesgcm://domain.tld:5443/upload/...`. With it they are clean.
+**The web services are bound to `127.0.0.1`**, not `::`. nginx passes on only what should be public. Even if your firewall is misconfigured, nobody can reach these ports directly.
 
-**All internal HTTP listeners are bound to `127.0.0.1`**, not `::`. Port 8444 handles registration, invites, file sharing, and the admin panel, all proxied through nginx. Binding to localhost means even if your firewall is misconfigured, these endpoints cannot be reached directly.
-
-Start ejabberd and create your admin account:
+The file contains the database password, so keep it private. Then start ejabberd and create your admin account. The `read` line asks for the password without writing it to the shell history:
 
 ```bash
-systemctl start ejabberd
-ejabberdctl register admin domain.tld YourStrongPasswordHere
+chown ejabberd:ejabberd /opt/ejabberd/conf/ejabberd.yml
+chmod 600 /opt/ejabberd/conf/ejabberd.yml
+systemctl enable --now ejabberd
+ejabberdctl status
+
+read -rsp "Admin password: " PW; echo
+ejabberdctl register admin domain.tld "$PW"; unset PW
 ```
+
+If something is wrong, the reason is in `/opt/ejabberd/logs/ejabberd.log`. Two warnings there are expected: one about `mod_host_meta` in a listener without encryption, because nginx adds the encryption, and one about `mod_http_api` for the host 127.0.0.1.
 
 Verify the Erlang distribution is correctly locked down after startup:
 
@@ -1122,84 +881,170 @@ ss -tlnp | grep -E "4369|5210"
 
 ---
 
-## Part 6: PostgreSQL
+## Part 6: The nginx Site
 
-### Install PostgreSQL
-
-```bash
-apt install -y postgresql
-systemctl enable postgresql
-```
-
-### Create the ejabberd database and user
+Now replace the default page with the real site. nginx serves your website and passes the XMPP web services to ejabberd:
 
 ```bash
-sudo -u postgres psql << 'EOF'
-CREATE USER ejabberd WITH PASSWORD 'YourStrongDatabasePassword';
-CREATE DATABASE ejabberd OWNER ejabberd;
-GRANT CONNECT ON DATABASE ejabberd TO ejabberd;
-EOF
+rm /etc/nginx/sites-enabled/default
+mkdir -p /var/www/domain.tld/site
+vim /etc/nginx/conf.d/domain.tld.conf
 ```
 
-### Configure pg_hba.conf
+```nginx
+# Rate limit for the registration and invite pages
+limit_req_zone $binary_remote_addr zone=invites:10m rate=20r/m;
+
+# WebSocket needs the Upgrade header, other requests do not
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name domain.tld conference.domain.tld proxy.domain.tld pubsub.domain.tld upload.domain.tld;
+    server_tokens off;
+
+    # Certificate renewals
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    # From nginx 1.25.1 on you can write "listen 443 ssl" and "http2 on;"
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
+    server_name domain.tld conference.domain.tld proxy.domain.tld pubsub.domain.tld upload.domain.tld;
+    server_tokens off;
+
+    root /var/www/domain.tld/site;
+    index index.html;
+    client_max_body_size 2M;
+
+    # TLS
+    ssl_certificate     /etc/ssl/live/domain.tld/fullchain_ecc.pem;
+    ssl_certificate_key /etc/ssl/live/domain.tld/privkey_ecc.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers   ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:xmpp:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; img-src 'self' data:; connect-src 'self' https://hcaptcha.com https://*.hcaptcha.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" always;
+
+    # Headers for everything that is passed on
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade           $http_upgrade;
+    proxy_set_header Connection        $connection_upgrade;
+
+    # Registration: the page with the captcha
+    location = /join {
+        limit_req zone=invites burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:5555;
+    }
+
+    # Invite pages of ejabberd. Without an invite, go to the captcha.
+    location = /invites/ {
+        return 302 /join;
+    }
+    location /invites/static/ {
+        proxy_pass http://127.0.0.1:8444;
+    }
+    location /invites/ {
+        limit_req zone=invites burst=20 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8444;
+    }
+
+    # File uploads, without a port in the address
+    location /upload/ {
+        proxy_request_buffering off;
+        client_max_body_size 105M;
+        proxy_pass http://127.0.0.1:8444;
+    }
+
+    # Web clients
+    location = /websocket {
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        proxy_pass http://127.0.0.1:8444;
+    }
+    location = /bosh {
+        proxy_read_timeout 5m;
+        proxy_pass http://127.0.0.1:8444;
+    }
+    location /.well-known/host-meta {
+        proxy_pass http://127.0.0.1:8444;
+    }
+
+    # ejabberd admin panel, only from your address
+    location /admin/ {
+        allow YOUR_TRUSTED_IP;
+        deny all;
+        proxy_pass http://127.0.0.1:8444;
+    }
+}
+```
+
+A few things worth explaining in this config:
+
+**`ssl_session_tickets off`** is important for forward secrecy. nginx before 1.23.2, for example on Debian 12, encrypts all tickets with one key until it is restarted. If that key is stolen, recorded TLS 1.2 sessions could be decrypted. Newer versions change the key by themselves, but without tickets there is no key to steal.
+
+**`ssl_prefer_server_ciphers off`** is fine here because every cipher in the list is strong. The client can pick the one that is fastest on its device.
+
+**`X-Forwarded-For $remote_addr`** replaces whatever the visitor sent. If you let visitors add their own value, they could pretend to come from another address.
+
+**The `/upload/` proxy** keeps the port number out of file links. Encrypted files look like `aesgcm://domain.tld/upload/...` in the chat.
+
+**There is no OCSP stapling**, which older guides recommend. Let's Encrypt stopped offering OCSP in 2025.
+
+Enable the site:
 
 ```bash
-vim /etc/postgresql/14/main/pg_hba.conf
-```
-
-Find the connection rules at the bottom and make sure they look like this:
-
-```
-local   all   postgres                  peer
-local   all   all                       peer
-host    all   all   127.0.0.1/32        scram-sha-256
-host    all   all   ::1/128             scram-sha-256
-```
-
-Use `scram-sha-256` rather than `md5`. MD5 has been deprecated and scram is stronger. Never use `trust`, which allows connections with no password at all.
-
-Remove or comment out the replication entries if you are not running a replica:
-
-```
-# local   replication   all               peer
-# host    replication   all   127.0.0.1/32   scram-sha-256
-# host    replication   all   ::1/128        scram-sha-256
-```
-
-### Verify PostgreSQL is not externally accessible
-
-```bash
-ss -tlnp | grep postgres
-# Should show only: 127.0.0.1:5432
-```
-
-If it shows `0.0.0.0:5432` then check `listen_addresses` in `postgresql.conf` and set it to `localhost`.
-
-```bash
-systemctl reload postgresql
+echo "Welcome to domain.tld" > /var/www/domain.tld/site/index.html
+nginx -t && systemctl reload nginx
 ```
 
 ---
 
 ## Part 7: hCaptcha Gate
 
-This is the Python service that sits between nginx and ejabberd. It validates hCaptcha, checks the visitor's IP against AbuseIPDB, rate limits invites to one per IP per hour, and then calls ejabberd's API to generate a unique single-use registration token.
+This is a small Python service behind the `/join` page. It checks the captcha, allows one invite per hour for each address, and then asks ejabberd for a single-use invite link.
 
 ### Sign up for hCaptcha
 
 Go to https://www.hcaptcha.com and create a free account. Add your domain and note down the **Site Key** and **Secret Key**.
 
-### Sign up for AbuseIPDB
+### AbuseIPDB (optional)
 
-Go to https://www.abuseipdb.com/register and create a free account (1000 checks/day on the free plan). Create an API key under your account settings.
+With a free account from https://www.abuseipdb.com/register the gate can also refuse addresses with a bad reputation. Think about privacy first: this sends the IP address of every new user to another company. The captcha does the same with hCaptcha. Mention both in your privacy policy. Without an API key the gate skips this check.
 
 ### Set up the Python environment
 
 ```bash
+apt install -y python3-venv
 mkdir -p /opt/hcaptcha-gate
-cd /opt/hcaptcha-gate
-python3 -m venv venv
-venv/bin/pip install flask requests
+python3 -m venv /opt/hcaptcha-gate/venv
+/opt/hcaptcha-gate/venv/bin/pip install flask requests gunicorn
 ```
 
 ### Create the app
@@ -1209,78 +1054,55 @@ vim /opt/hcaptcha-gate/app.py
 ```
 
 ```python
-import os, secrets, time, hashlib, requests
-from collections import defaultdict
+"""hCaptcha gate: one solved captcha gives one ejabberd invite link."""
+import ipaddress
+import os
 import threading
-from flask import Flask, request, make_response, redirect, render_template_string
+import time
+
+import requests
+from flask import Flask, redirect, render_template_string, request
+from werkzeug.middleware.proxy_fix import ProxyFix
+
+SITE_KEY      = os.environ["HCAPTCHA_SITE_KEY"]
+SECRET_KEY    = os.environ["HCAPTCHA_SECRET_KEY"]
+XMPP_HOST     = os.environ["XMPP_HOST"]
+EJABBERD_API  = os.environ.get("EJABBERD_API", "http://127.0.0.1:5281/api")
+ABUSEIPDB_KEY = os.environ.get("ABUSEIPDB_API_KEY", "")
+ABUSE_SCORE   = 50        # refuse addresses with this score or higher
+INVITE_EVERY  = 3600      # seconds between two invites for one address
+MAX_REMEMBER  = 100_000   # upper limit for the memory used below
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+# nginx passes the address of the visitor in X-Forwarded-For. Without this
+# line every visitor would look like 127.0.0.1.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
-HCAPTCHA_SITE_KEY   = os.environ["HCAPTCHA_SITE_KEY"]
-HCAPTCHA_SECRET_KEY = os.environ["HCAPTCHA_SECRET_KEY"]
-COOKIE_SECRET       = os.environ["COOKIE_SECRET"]
-COOKIE_NAME         = "inv_pass"
-COOKIE_TTL          = 300
-XMPP_HOST           = os.environ["XMPP_HOST"]
-EJABBERD_API        = os.environ.get("EJABBERD_API", "http://127.0.0.1:5281/api")
-ABUSEIPDB_API_KEY   = os.environ["ABUSEIPDB_API_KEY"]
-ABUSEIPDB_THRESHOLD = 50
-
-_invite_times = defaultdict(float)
-_invite_lock  = threading.Lock()
-
-def is_rate_limited(ip: str) -> bool:
-    now = time.time()
-    with _invite_lock:
-        last = _invite_times[ip]
-        if now - last < 3600:
-            return True
-        _invite_times[ip] = now
-        return False
-
-def is_malicious_ip(ip: str) -> bool:
-    try:
-        resp = requests.get(
-            "https://api.abuseipdb.com/api/v2/check",
-            headers={"Key": ABUSEIPDB_API_KEY, "Accept": "application/json"},
-            params={"ipAddress": ip, "maxAgeInDays": 90},
-            timeout=5,
-        )
-        return resp.json()["data"]["abuseConfidenceScore"] >= ABUSEIPDB_THRESHOLD
-    except Exception:
-        return False
-
-CHALLENGE_HTML = """
-<!DOCTYPE html>
+PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Human Verification</title>
+  <title>Create an account</title>
   <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
   <style>
-    body { font-family: sans-serif; display: flex; flex-direction: column;
-           align-items: center; justify-content: center; min-height: 100vh;
-           margin: 0; background: #f5f5f5; }
-    .box { background: white; padding: 2rem 2.5em; border-radius: 12px;
-           box-shadow: 0 2px 16px rgba(0,0,0,.12); text-align: center;
-           max-width: 420px; width: 100%; }
-    h1 { font-size: 1.2rem; margin-bottom: 0.25rem; color: #1a1a1a; }
-    .subtitle { color: #888; font-size: .85rem; margin-bottom: 1.25rem; }
-    .error { color: #c0392b; font-size: .85rem; margin-bottom: 0.75rem; font-weight: bold; }
+    body { font-family: sans-serif; display: flex; align-items: center;
+           justify-content: center; min-height: 100vh; margin: 0;
+           background: #f5f5f5; color: #1a1a1a; }
+    .box { background: white; padding: 2rem; border-radius: 12px;
+           box-shadow: 0 2px 16px rgba(0,0,0,.12); text-align: center; }
+    .error { color: #c0392b; font-weight: bold; }
     button { margin-top: 1rem; padding: .65rem 1.6rem; font-size: 1rem;
-             background: #0070f3; color: white; border: none; border-radius: 6px;
-             cursor: pointer; font-weight: 500; }
-    button:hover { background: #005fd1; }
+             background: #0070f3; color: white; border: 0;
+             border-radius: 6px; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>Please verify you are human</h1>
-    <p class="subtitle">Complete the challenge to continue to registration.</p>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
-    <form method="POST" action="/invites/_verify">
-      <input type="hidden" name="next" value="{{ next }}">
+    <form method="POST" action="/join">
       <div class="h-captcha" data-sitekey="{{ site_key }}"></div>
       <button type="submit">Continue</button>
     </form>
@@ -1289,103 +1111,120 @@ CHALLENGE_HTML = """
 </html>
 """
 
-def make_cookie_value(remote_ip: str) -> str:
-    expires = int(time.time()) + COOKIE_TTL
-    payload = f"{remote_ip}:{expires}"
-    sig = hashlib.sha256(f"{COOKIE_SECRET}:{payload}".encode()).hexdigest()[:16]
-    return f"{expires}:{sig}"
+_last_invite = {}
+_lock = threading.Lock()
 
-def is_cookie_valid(value: str, remote_ip: str) -> bool:
-    try:
-        expires_str, sig = value.split(":", 1)
-        expires = int(expires_str)
-        if time.time() > expires:
+
+def visitor_key(address):
+    """One key per visitor. IPv6 users get a whole /64 network, so count that."""
+    ip = ipaddress.ip_address(address)
+    if ip.version == 6:
+        return str(ipaddress.ip_network((ip, 64), strict=False))
+    return str(ip)
+
+
+def claim(key):
+    """Reserve the invite for this hour. False if it is already used."""
+    now = time.monotonic()
+    with _lock:
+        for old in [k for k, t in _last_invite.items() if now - t >= INVITE_EVERY]:
+            del _last_invite[old]
+        if key in _last_invite or len(_last_invite) >= MAX_REMEMBER:
             return False
-        payload = f"{remote_ip}:{expires_str}"
-        expected_sig = hashlib.sha256(
-            f"{COOKIE_SECRET}:{payload}".encode()
-        ).hexdigest()[:16]
-        return secrets.compare_digest(sig, expected_sig)
-    except Exception:
+        _last_invite[key] = now
+        return True
+
+
+def release(key):
+    """Give the reservation back when no invite was created."""
+    with _lock:
+        _last_invite.pop(key, None)
+
+
+def captcha_ok(answer):
+    try:
+        resp = requests.post(
+            "https://api.hcaptcha.com/siteverify",
+            data={"secret": SECRET_KEY, "response": answer, "sitekey": SITE_KEY},
+            timeout=5)
+        return resp.json().get("success") is True
+    except (requests.RequestException, ValueError):
         return False
 
-@app.route("/invites/_challenge")
-def challenge():
-    next_url = request.args.get("next", "/invites/")
-    return render_template_string(
-        CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY, next=next_url, error=None)
 
-@app.route("/invites/_verify", methods=["POST"])
-def verify():
-    next_url = request.form.get("next", "/invites/")
-    h_token  = request.form.get("h-captcha-response", "")
-
-    if not h_token:
-        return render_template_string(
-            CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY,
-            next=next_url, error="Please complete the captcha."), 400
-
-    resp = requests.post(
-        "https://hcaptcha.com/siteverify",
-        data={"secret": HCAPTCHA_SECRET_KEY, "response": h_token},
-        timeout=5,
-    )
-    if not resp.json().get("success"):
-        return render_template_string(
-            CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY,
-            next=next_url, error="Verification failed. Please try again."), 400
-
-    if is_rate_limited(request.remote_addr):
-        return render_template_string(
-            CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY,
-            next=next_url,
-            error="You already requested an invite recently. Please try again in an hour."), 429
-
-    if is_malicious_ip(request.remote_addr):
-        return render_template_string(
-            CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY,
-            next=next_url,
-            error="Registration is not available from your network."), 403
-
+def bad_reputation(address):
+    if not ABUSEIPDB_KEY:
+        return False
     try:
-        invite_resp = requests.post(
-            f"{EJABBERD_API}/generate_invite",
-            json={"host": XMPP_HOST},
-            timeout=5,
-        )
-        invite_resp.raise_for_status()
-        landing_page = invite_resp.json()["landing_page"]
-    except Exception:
-        return render_template_string(
-            CHALLENGE_HTML, site_key=HCAPTCHA_SITE_KEY,
-            next=next_url,
-            error="Could not generate invite. Please try again later."), 503
+        resp = requests.get(
+            "https://api.abuseipdb.com/api/v2/check",
+            headers={"Key": ABUSEIPDB_KEY, "Accept": "application/json"},
+            params={"ipAddress": address, "maxAgeInDays": 90},
+            timeout=5)
+        return resp.json()["data"]["abuseConfidenceScore"] >= ABUSE_SCORE
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return False      # the service is down: do not punish real people
 
-    cookie_val = make_cookie_value(request.remote_addr)
-    response   = make_response(redirect(landing_page))
-    response.set_cookie(
-        COOKIE_NAME, cookie_val,
-        max_age=COOKIE_TTL, secure=True, httponly=True, samesite="Lax")
-    return response
 
-@app.route("/invites/_check")
-def check():
-    cookie_val = request.cookies.get(COOKIE_NAME, "")
-    if is_cookie_valid(cookie_val, request.remote_addr):
-        return "", 200
-    return "", 401
+def new_invite():
+    resp = requests.post(f"{EJABBERD_API}/generate_invite",
+                         json={"host": XMPP_HOST}, timeout=5)
+    resp.raise_for_status()
+    return resp.json()["landing_page"]
 
-if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5555)
+
+def page(error=None, status=200):
+    html = render_template_string(PAGE, site_key=SITE_KEY, error=error)
+    return html, status, {"Cache-Control": "no-store"}
+
+
+@app.get("/join")
+def show():
+    return page()
+
+
+@app.post("/join")
+def join():
+    answer = request.form.get("h-captcha-response", "")
+    if not answer:
+        return page("Please complete the captcha.", 400)
+    if not captcha_ok(answer):
+        return page("Verification failed. Please try again.", 400)
+
+    key = visitor_key(request.remote_addr)
+    if not claim(key):
+        return page("You already got an invite. Please try again in an hour.", 429)
+    if bad_reputation(request.remote_addr):
+        release(key)
+        return page("Registration is not available from your network.", 403)
+    try:
+        landing_page = new_invite()
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        release(key)
+        app.logger.exception("could not create an invite")
+        return page("Could not create an invite. Please try again later.", 503)
+    return redirect(landing_page)
 ```
 
-### Generate a cookie secret
+### Store the keys
+
+The keys go into a separate file that only root can read:
 
 ```bash
-python3 -c "import secrets; print(secrets.token_hex(32))"
+vim /etc/hcaptcha-gate.env
 ```
 
-Save the output, you will need it in the next step.
+```ini
+HCAPTCHA_SITE_KEY=your_hcaptcha_site_key
+HCAPTCHA_SECRET_KEY=your_hcaptcha_secret_key
+XMPP_HOST=domain.tld
+# Optional
+ABUSEIPDB_API_KEY=
+```
+
+```bash
+chmod 600 /etc/hcaptcha-gate.env
+```
 
 ### Create the systemd service
 
@@ -1395,21 +1234,22 @@ vim /etc/systemd/system/hcaptcha-gate.service
 
 ```ini
 [Unit]
-Description=hCaptcha Gate for ejabberd invites
-After=network.target
+Description=hCaptcha gate for ejabberd invites
+After=network-online.target ejabberd.service
+Wants=network-online.target
 
 [Service]
-Type=simple
-User=www-data
+DynamicUser=yes
+EnvironmentFile=/etc/hcaptcha-gate.env
 WorkingDirectory=/opt/hcaptcha-gate
-Environment="HCAPTCHA_SITE_KEY=your_hcaptcha_site_key"
-Environment="HCAPTCHA_SECRET_KEY=your_hcaptcha_secret_key"
-Environment="COOKIE_SECRET=your_generated_cookie_secret"
-Environment="XMPP_HOST=domain.tld"
-Environment="ABUSEIPDB_API_KEY=your_abuseipdb_api_key"
-ExecStart=/opt/hcaptcha-gate/venv/bin/python app.py
+# One worker, because the one-invite-per-hour list lives in its memory
+ExecStart=/opt/hcaptcha-gate/venv/bin/gunicorn --workers 1 --threads 8 --bind 127.0.0.1:5555 app:app
 Restart=on-failure
 RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
 
 [Install]
 WantedBy=multi-user.target
@@ -1417,8 +1257,7 @@ WantedBy=multi-user.target
 
 ```bash
 systemctl daemon-reload
-systemctl enable hcaptcha-gate
-systemctl start hcaptcha-gate
+systemctl enable --now hcaptcha-gate
 systemctl status hcaptcha-gate
 ```
 
@@ -1426,11 +1265,11 @@ systemctl status hcaptcha-gate
 
 ## Part 8: CrowdSec
 
-CrowdSec is a modern intrusion prevention system that detects attacks in your logs and blocks attackers automatically. It also shares anonymized attack data with a community threat feed, so you benefit from blocks other servers have already discovered.
+CrowdSec is a modern intrusion prevention system that detects attacks in your logs and blocks attackers automatically. It also shares data about attacks (such as the attacking IP address) with a community feed, so you benefit from blocks other servers have already discovered.
 
 ```bash
 curl -s https://install.crowdsec.net | bash
-apt install -y crowdsec-firewall-bouncer-iptables
+apt install -y crowdsec crowdsec-firewall-bouncer-iptables
 systemctl enable crowdsec
 systemctl start crowdsec
 ```
@@ -1441,7 +1280,7 @@ Check what it has blocked:
 cscli decisions list
 ```
 
-CrowdSec works well alongside fail2ban. They operate independently and cover different log sources.
+The first command adds the CrowdSec package repository. Read the script before you run it, as with any script from the internet. During the installation CrowdSec looks for services it knows, such as SSH and nginx, and turns on the rules for them. `cscli collections list` shows which ones. It works alongside fail2ban.
 
 ---
 
@@ -1462,37 +1301,41 @@ curl -s -X POST http://127.0.0.1:5281/api/generate_invite \
   -d '{"host": "domain.tld"}'
 ```
 
-### Test nginx
+The answer contains an `invite_uri` and a `landing_page`. Every other API command must be refused:
 
 ```bash
-nginx -t
-systemctl reload nginx
+curl -s -X POST http://127.0.0.1:5281/api/registered_users \
+  -H "Content-Type: application/json" -d '{"host": "domain.tld"}'
+# Expect an error, not a list of users
 ```
 
 ### Test the admin panel
 
-Open `https://domain.tld/xmpp-admin` from your trusted IP. You should see the ejabberd admin panel. From any other IP you should get 403.
+Open `https://domain.tld/admin/` from your trusted IP and log in with `admin@domain.tld`. From any other IP you should get 403.
 
 ### Test the full registration flow
 
-Open `https://domain.tld/join` in a browser. You should see the hCaptcha challenge page. After solving it you should be redirected to a unique `https://domain.tld/invites/TOKEN` URL.
+Open `https://domain.tld/join` in a browser. You should see the captcha. After solving it you land on a page like `https://domain.tld/invites/TOKEN` with a list of apps, a QR code for your phone, and a link to register in the browser.
 
 ### Test file uploads
 
-Send a file in your XMPP client. The URL in the chat should be clean with no port:
+Send a file in your XMPP client. In an encrypted chat the address looks like this, with no port:
 
-```
+```text
 aesgcm://domain.tld/upload/hash/filename.ext#encryptionkey
 ```
 
-### Test XMPP compliance
+### Test the connections from outside
 
-Run your domain through the XMPP compliance tester at https://compliance.conversations.im to verify all extensions are working correctly.
+Enter your domain at https://connect.xmpp.net. It shows whether clients and other servers can connect to yours and whether the certificates are right.
 
 ### Check federation
 
+Add a contact from another server, send a message, and look at the number of connections to other servers:
+
 ```bash
-ejabberdctl s2s_connections
+ejabberdctl outgoing_s2s_number
+ejabberdctl incoming_s2s_number
 ```
 
 ---
@@ -1502,9 +1345,9 @@ ejabberdctl s2s_connections
 ### View live logs
 
 ```bash
-journalctl -fu ejabberd
+tail -f /opt/ejabberd/logs/ejabberd.log
 journalctl -fu hcaptcha-gate
-journalctl -fu nginx
+tail -f /var/log/nginx/error.log
 ```
 
 ### List registered users
@@ -1539,11 +1382,12 @@ ejabberdctl reload_config
 
 ### Certificate renewal
 
-acme.sh handles this automatically via a cron job it installs itself. The `--reloadcmd` we set earlier handles reloading both nginx and ejabberd after each renewal. Verify the setup is working:
+acme.sh handles this automatically via a cron job it installs itself, and the `--reloadcmd` we set earlier passes the new certificate to nginx and ejabberd. Check that the job exists, when the next renewal is due, and which certificate the server really uses:
 
 ```bash
+crontab -l | grep acme
 acme.sh --list
-acme.sh --renew -d domain.tld --ecc --force --dry-run
+openssl s_client -connect domain.tld:5223 -servername domain.tld </dev/null 2>/dev/null | openssl x509 -noout -enddate
 ```
 
 ### Periodic security checks
@@ -1582,45 +1426,50 @@ Here is a summary of every port the server uses and what it is for. This is usef
 | 5223 | TCP | XMPP client connections (Direct TLS) | Everyone |
 | 5269 | TCP | XMPP federation inbound (STARTTLS) | Everyone |
 | 5270 | TCP | XMPP federation inbound (Direct TLS) | Everyone |
-| 5443 | TCP | BOSH, WebSocket, file upload | Everyone |
 | 3478 | UDP | STUN/TURN | Everyone |
-| 5349 | TCP | TURN over TLS | Everyone |
-| 49152-65535 | TCP/UDP | TURN relay ports | Everyone |
-| 8444 | TCP | ejabberd internal HTTP | Localhost only (nginx proxies it) |
+| 5349 | TCP | STUN/TURN over TLS | Everyone |
+| 49152-65535 | UDP | TURN relay ports | Everyone |
+| 7777 | TCP | Direct file transfers (mod_proxy65) | Everyone |
+| 8444 | TCP | ejabberd web services (upload, invites, admin, WebSocket) | Localhost only (nginx proxies them) |
+| 5281 | TCP | ejabberd API for the hCaptcha gate | Localhost only |
+| 5555 | TCP | hCaptcha gate | Localhost only (nginx proxies it) |
+| 5432 | TCP | PostgreSQL | Localhost only |
 | 5210 | TCP | Erlang distribution (fixed port) | Localhost only |
-| 4369 | TCP | Erlang epmd | Blocked (not needed with fixed dist port) |
-| 1883 | TCP | MQTT plaintext | Blocked |
-| 111 | TCP/UDP | rpcbind | Blocked |
 
 ---
 
 ## How the Bot Protection Works
 
-Every time someone visits `https://domain.tld/join` and submits the hCaptcha form, the following checks happen in order:
+Every time someone submits the form at `https://domain.tld/join`, the following checks happen in order:
 
-1. **hCaptcha validation** - the token is verified with hCaptcha's servers. Automated submissions without a valid token are rejected immediately.
+1. **hCaptcha** - the answer is verified with hCaptcha's servers. Submissions without a valid answer are rejected.
 
-2. **Rate limit check** - if this IP address already received an invite token within the last hour, the request is rejected. This runs in memory before any external API calls.
+2. **One invite per hour** - if this address (or, with IPv6, this /64 network) already received an invite in the last hour, the request is rejected.
 
-3. **AbuseIPDB reputation check** - the visitor's IP is checked against the AbuseIPDB database. If the IP has an abuse confidence score of 50 or higher, registration is denied.
+3. **AbuseIPDB (optional)** - if you set an API key, the address is checked there, and registration is denied at a score of 50 or higher.
 
-4. **Token generation** - only if all three checks pass does the server call ejabberd's API to generate a unique, single-use invite token valid for 2 hours.
+4. **Invite** - only then does the gate ask ejabberd for a random, single-use invite link that is valid for two hours.
 
-On top of this, nginx rate limits all invite and registration endpoints to 20 requests per minute per IP, and CrowdSec monitors your logs for attack patterns across all services.
+On top of this, nginx limits these pages to 20 requests per minute per address, and CrowdSec watches the logs for attack patterns.
 
-Open IBR (in-band registration) is completely disabled. The only way to register an account is through a valid invite token, and the only way to get a token is through the hCaptcha gate.
+Open registration from inside the apps is closed. If somebody tries it, the server answers with a link to the `/join` page.
+
+No captcha stops every bot, and people can solve one by hand and then send spam. Keep `registration_watchers` on, so you see every new account.
 
 ---
 
 ## Recommended XMPP Clients
 
-Send new users to these clients. They all support the invite flow described in this guide and have full OMEMO end-to-end encryption.
+Send new users to these clients. They all support OMEMO end-to-end encryption. The invite page of ejabberd shows a list of apps too, and a form in the browser for apps that cannot open invite links.
 
-- **Android**: Conversations (https://conversations.im) or Moxxy
+- **Android**: Conversations (https://conversations.im)
 - **iOS**: Siskin IM or Monal
-- **Desktop**: Gajim (Linux/Windows) or Beagle IM (macOS)
-- **Web**: your webchat at https://webchat.domain.tld if configured
+- **Desktop**: Gajim (Linux/Windows), Dino (Linux) or Beagle IM (macOS)
 
 ---
 
-That is the complete setup. A hardened server, bot-proof registration, and a clean invite flow that works with modern XMPP clients. The whole thing runs comfortably on a small VPS and requires very little ongoing maintenance once it is up and running.
+That is the complete setup: a hardened server, invite-only registration, and a clean flow that works with modern XMPP clients. The whole thing runs comfortably on a small VPS and requires very little ongoing maintenance once it is up and running.
+
+---
+
+*The configuration files in this guide were tested with ejabberd 26.12, nginx 1.26 and PostgreSQL 17 on Debian 13 in December 2026.*
