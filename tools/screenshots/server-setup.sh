@@ -78,6 +78,7 @@ listen:
     request_handlers:
       /upload: mod_http_upload
       /invites: mod_invites
+      /websocket: ejabberd_http_ws
 acl:
   local:
     user_regexp: ""
@@ -113,6 +114,11 @@ modules:
     put_url: https://upload.$D:5443/upload
     docroot: $X/upload
     max_size: 20971520
+    # as in production: the webchat reads files with fetch()
+    custom_headers:
+      "Access-Control-Allow-Origin": "*"
+      "Access-Control-Allow-Methods": "GET,HEAD,PUT,OPTIONS"
+      "Access-Control-Allow-Headers": "Content-Type"
   # accounts by invite only, as on the real server: blogctl generate_invite chatrix.one
   mod_invites:
     access_create_account: local

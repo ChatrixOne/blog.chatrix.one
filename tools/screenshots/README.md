@@ -68,3 +68,19 @@ film as its front camera: `CAMERA=<film.mp4> emu.sh start c 5554`. What we learn
 
 Use `nosite` for every login except when the real website must be in the picture:
 some apps ask the website how to connect and would reach the real server.
+
+## Webchat (Converse.js) in a real browser
+
+- `webchat.sh push` (on chatrix.eu) copies the live page of https://chatrix.one/webchat/ into the CT;
+  `webchat.sh start en|bg [WxH]` / `stop` runs it in Chromium against the test server.
+  The browser resolves nothing outside, so a test login cannot reach the real server.
+- `webchat.py <steps>` clicks and types; `webchat-guide.sh en|bg` takes all pictures of the guide.
+
+## Terminal programs
+
+- `term.sh start [COLSxROWS]` opens Alacritty + tmux in a private network where only the test
+  server exists (as chatrix.one). It refuses to start when an outside address answers.
+  Do not go back to `IPAddressDeny=`: it does nothing in this container (tried 2026-12-25).
+- `profanity-guide.sh en|bg` takes all pictures of the Profanity guide with the files that the
+  guide offers for download. Copy them first:
+  `tar -cz -C static/files profanity | ssh nuc 'pct exec 140 -- tar -xz -C /srv/blog-screens/tools'`

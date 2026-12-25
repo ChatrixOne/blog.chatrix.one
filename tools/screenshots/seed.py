@@ -4,6 +4,10 @@ Run with /srv/blog-screens/venv/bin/python (slixmpp, slixmpp-omemo, oldmemo).
 
   seed.py avatar <user>                    publish avatars/<user>.jpg (and a nickname)
   seed.py omemo <user>                     log in once so the OMEMO keys exist
+  seed.py forget <user>                    remove every published OMEMO device (old browsers);
+                                           "omemo <user>" then publishes the kept one again
+  seed.py online <user> <seconds> [<room jid>]
+                                           stay online (at most 300 s; run it in the background)
   seed.py say <user> <to> <text>           send one OMEMO-encrypted message
       <to> = name (ivan) for a chat, or room:<room jid> for a group chat
   seed.py join <user> <room jid>           join a group chat once (no message)
@@ -47,6 +51,8 @@ from typing import Any, Dict, FrozenSet, Optional
 import slixmpp
 from slixmpp import JID
 from slixmpp.plugins import register_plugin
+from oldmemo import oldmemo
+from omemo import SessionManager
 from omemo.storage import Just, Maybe, Nothing, Storage
 from omemo.types import DeviceInformation, JSONType
 from slixmpp_omemo import XEP_0384
@@ -115,6 +121,29 @@ class Omemo(XEP_0384):
 
 register_plugin(Omemo)
 
+# The library also publishes keys for OMEMO 2, which Conversations does not. The
+# webchat prefers OMEMO 2, rejects this library's keys for it ("Invalid signature",
+# Converse.js 14.0.0) and then silently leaves the person out. So: only the format
+# that Conversations uses.
+_create = SessionManager.create.__func__
+
+
+async def _legacy_only(cls, backends, *args, **kwargs):
+    return await _create(cls, [b for b in backends if b.namespace == oldmemo.NAMESPACE],
+                         *args, **kwargs)
+
+
+SessionManager.create = classmethod(_legacy_only)
+_update = SessionManager.update_device_list
+
+
+async def _update_legacy_only(self, namespace, *args, **kwargs):
+    if namespace == oldmemo.NAMESPACE:  # others (the webchat) publish both lists
+        await _update(self, namespace, *args, **kwargs)
+
+
+SessionManager.update_device_list = _update_legacy_only
+
 
 def password(user: str) -> str:
     with open(f"{HOME}/accounts") as f:
@@ -126,8 +155,8 @@ def password(user: str) -> str:
 
 
 class Person(slixmpp.ClientXMPP):
-    def __init__(self, user: str, task, omemo: bool) -> None:
-        super().__init__(f"{user}@{DOMAIN}/seed", password(user))
+    def __init__(self, user: str, task, omemo: bool, resource: str = "seed") -> None:
+        super().__init__(f"{user}@{DOMAIN}/{resource}", password(user))
         self.user, self.task, self.error = user, task, None
         # loopback test server with a self-signed certificate
         self.ssl_context.check_hostname = False
@@ -191,6 +220,15 @@ async def omemo_ready(p: Person) -> None:
     # the device list and key bundle are published in the background: give
     # them time before disconnecting, or other people cannot encrypt to us
     await asyncio.sleep(15)
+
+
+async def delete_nodes(p: Person, *nodes: str) -> None:
+    for node in nodes:
+        try:
+            await p.plugin["xep_0060"].delete_node(p.boundjid.bare, node)
+        except slixmpp.exceptions.IqError as e:
+            if e.condition != "item-not-found":
+                raise
 
 
 async def send(p: Person, to: str, text: str) -> None:
@@ -328,14 +366,14 @@ async def react(p: Person, name: str, emojis: list) -> None:
     await asyncio.sleep(2)
 
 
-def run(user: str, task, omemo: bool) -> None:
-    p = Person(user, task, omemo)
+def run(user: str, task, omemo: bool, resource: str = "seed", timeout: int = TIMEOUT) -> None:
+    p = Person(user, task, omemo, resource)
     p.connect(host="127.0.0.1", port=5322)
     loop = asyncio.get_event_loop()
     try:
-        loop.run_until_complete(asyncio.wait_for(p.disconnected, TIMEOUT))
+        loop.run_until_complete(asyncio.wait_for(p.disconnected, timeout))
     except asyncio.TimeoutError:
-        sys.exit(f"{user}: timed out after {TIMEOUT} s")
+        sys.exit(f"{user}: timed out after {timeout} s")
     if p.error:
         sys.exit(f"{user}: {repr(p.error)[:300]}")
     print(f"{user}: ok")
@@ -351,6 +389,16 @@ def main(a) -> int:
         run(user, publish_avatar, omemo=False)
     elif cmd == "omemo":
         run(user, omemo_ready, omemo=True)
+    elif cmd == "forget":
+        run(user, lambda p: delete_nodes(p, oldmemo.NAMESPACE + ".devicelist", "urn:xmpp:omemo:2:devices",
+                                         "urn:xmpp:omemo:2:bundles"), omemo=False)
+    elif cmd == "online" and len(a) in (3, 4) and a[2].isdigit() and int(a[2]) <= 300:
+        # own resource: the same one as "say" would be disconnected by it
+        async def online(p: Person) -> None:
+            if len(a) == 4:
+                await p.plugin["xep_0045"].join_muc_wait(JID(a[3]), PEOPLE[user], maxstanzas=0)
+            await asyncio.sleep(int(a[2]))
+        run(user, online, omemo=False, resource="phone", timeout=int(a[2]) + 30)
     elif cmd == "say" and len(a) == 4:
         run(user, lambda p: send(p, a[2], a[3]), omemo=True)
     elif cmd == "join" and len(a) == 3:
