@@ -16,4 +16,4 @@ This is the end of an era. **ICQ** lasted 27 years. **IRC** (**Internet Relay Ch
 
 The future belongs to open platforms and federation!
 
-[^1]: More information about the communication protocol can be found in the article [XMPP - Communicate Freely!](/en/posts/xmpp-communication/), as well as in the official documentation of [Chatrix.One](https://docs.chatrix.one) - a Bulgarian **XMPP** server.
+[^1]: More information about the communication protocol can be found in the article [XMPP for Beginners](/en/posts/xmpp-communication/), as well as in the official documentation of [Chatrix.One](https://docs.chatrix.one) - a Bulgarian **XMPP** server.

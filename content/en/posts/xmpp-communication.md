@@ -1,185 +1,84 @@
 ---
-title:       "XMPP - Communicate Freely!"
+title:       "XMPP for Beginners: Choose an App and Start Chatting"
 date:        2019-04-05
 weight:      2
-description: "XMPP (also known as Jabber) is a well-established instant messaging protocol used by millions of people every day."
+description: "What XMPP (Jabber) is, which chat app to choose for Android, iPhone, Linux or Windows, and how to send your first encrypted message without a phone number."
 tags:        ["xmpp", "communication", "guide"]
 image:       "/images/posts/xmpp_communication/xmpp.jpg"
 ---
 
-XMPP (also known as Jabber) is a well-established instant messaging protocol that millions of people have used and continue to use every day, often without even realizing it. Several popular messaging applications started out as XMPP chat clients before evolving into isolated, polished, and proprietary platforms.
+Maria wants to chat with all her friends in one place. Viktor has an Android phone, Elena has an iPhone, Georgi's laptop runs Linux, and Maria herself works on a Windows computer all day. Viktor has one more condition: he will not give anyone his phone number.
 
-There are many reasons why you might consider chatting through an XMPP client instead of joining yet another trendy messaging platform.
+With XMPP they can do it. Everyone uses an app made for their own device, and they can all still write to each other. Here you will learn what XMPP is, which app is for you and how to send your first message.
 
-## What is XMPP?
+It takes about ten minutes. You will not need a phone number or an email address, and an account on our server is free.
 
-XMPP, short for **Ex**tensible **M**essaging and **P**resence **P**rotocol, is a decentralized messaging standard similar to email. Anyone can create an XMPP account on one server and communicate with someone registered on another server. Just like email, no single company has access to or control over the data of all users worldwide. You can choose from a variety of XMPP providers, just as you can choose between different email providers.
+---
 
-Originally known as Jabber, XMPP serves as an internet standard that reduces the need for people to constantly "reinvent the wheel." The code and specifications are open for anyone who wants to study and implement them. It is also relatively easy to set up an XMPP server that allows people to create accounts and communicate with one another through messages. This is why Google Talk, Facebook Messenger, and WhatsApp all used XMPP to one extent or another. Although those companies chose to isolate their platforms, there are many open XMPP providers available today. One example is the Bulgarian XMPP provider [Chatrix.One](https://docs.chatrix.one/).
+## What Is XMPP (Jabber)?
 
-XMPP has been around since 1999 and remains a standard that people actively develop and use. Many websites and services that include chat functionality still rely on XMPP, such as the modern video conferencing platform [Jitsi Meet](https://meet.jit.si/).
+XMPP, also known as Jabber, is an open standard for chat that works like email. You choose a server, get an address such as `maria@chatrix.one`, and can write to anyone who has an XMPP address, even on another server. The part after the `@` is the name of the server.
 
-## How Can I Use XMPP?
+{{< figure src="/images/posts/xmpp_communication/one-network-en.svg" alt="Maria with Gajim, Viktor with Conversations and Elena with Monal are on the server chatrix.one, which is connected to another server, where Petar uses Dino" caption="Petar is on another server and uses another app, but he chats with the others without any problem." >}}
 
-As mentioned earlier, XMPP works much like email. You create an account with a provider and can send messages to other XMPP users regardless of which provider they use.
+XMPP has been around since 1999 and does not belong to any company, so no company can shut it down.
 
-The first step is to find a provider that suits your needs. Many are free, while others may charge a fee to support server maintenance. A list of XMPP servers can be found at [providers.xmpp.net](https://providers.xmpp.net/).
+---
 
-Let's say you've chosen a provider. The next step is to register an account. The process may vary depending on the provider. Some offer registration through a website, while others allow you to register directly through a mobile or desktop application.
+## Choose the App for Your Device
 
-When creating your account, you'll need to choose a username. Usernames work much like email addresses. For example: `john@chatrix.one` or `emma.smith@chatrix.one`. Everything after the `@` symbol indicates the server where that username can be found.
+Open the guide for your device. It covers everything from installing the app to your first message.
 
-At this point, if you haven't already done so, you'll need to choose an XMPP client. Similar to email clients such as Mozilla Thunderbird or Microsoft Outlook, XMPP clients come in many forms. You can find a complete list of XMPP clients on the official XMPP website at [xmpp.org](https://xmpp.org/software/?platform=all-platforms). Some of the most commonly used XMPP clients are listed below.
+| Your device | App | Calls | Guide |
+| :--- | :--- | :---: | :--- |
+| Android | Conversations | Yes | [Conversations on Android](/en/posts/conversations-guide/) |
+| iPhone, iPad | Monal | Yes | [Monal on iPhone](/en/posts/monal-turorial/) |
+| Linux | Dino | Yes | [Dino on Linux](/en/posts/dino-tutorial/) |
+| Linux | Gajim | No | [Gajim on Linux](/en/posts/gajim-tutorial/) |
+| Windows | Gajim | No | [Download from gajim.org](https://gajim.org/download/) |
 
-### Windows
+- **Android:** Conversations is free on F-Droid and usually paid on Google Play. We also have our own app, [Chatrix.One for Android](/en/posts/chatrix-one-android/), which is built on Conversations.
+- **Windows:** install Gajim, then continue from Step 2 of the [Linux guide](/en/posts/gajim-tutorial/). The steps are the same.
+- **Mac and everything else:** the full list of apps is on [xmpp.org](https://xmpp.org/software/).
 
-| Client    | Free | Open Source | Link |
-| :-------- | :--: | :---------: | :--: |
-| **Gajim** | Yes | Yes | [**Gajim.org**](https://gajim.org/download) |
+---
 
-### Linux
+## Your First Chat in Three Steps
 
-| Client    | Free | Open Source | Link |
-| :-------- | :--: | :---------: | :--: |
-| **Gajim** | Yes | Yes | [**Gajim.org**](https://gajim.org/download) |
-| **Dino**  | Yes | Yes | [**Dino.im**](https://dino.im/#download) |
+1. **Create an account.** On [Chatrix.One](https://chatrix.one), a free Bulgarian XMPP server, you choose only a username and a password. Keep the password in a safe place: it is the only proof that the account is yours.
+2. **Add a friend.** All you need is their address. Your friend also needs an XMPP account, but it can be on any server.
+3. **Look at the lock.** When it is closed, only you and your friend can read the messages. Conversations, Monal and Dino turn encryption on by default. In Gajim you turn it on yourself, and Step 5 of the [guide](/en/posts/gajim-tutorial/) shows how.
 
-### macOS
+> **Answer the welcome bot.** Every new Chatrix.One account gets a message from `welcome@chatrix.one` with one word in it. Reply with that word within 24 hours, otherwise the account will be suspended and later deleted. Each guide shows how to do it.
 
-| Client        | Free | Open Source | Link |
-| :------------ | :--: | :---------: | :--: |
-| **Gajim**     | Yes | Yes | [**Gajim.org**](https://gitlab.com/gajim/gajim/-/wikis/help/Gajim-on-macOS) |
-| **Beagle IM** | Yes | Yes | [**Mac App Store**](https://apps.apple.com/us/app/beagle-im/id1445349494) |
-| **Monal**     | Yes | Yes | [**Mac App Store**](https://apps.apple.com/us/app/monal-xmpp-chatting/id1637078500) |
+If you prefer another server, compare the options on [providers.xmpp.net](https://providers.xmpp.net/).
 
-### Android
+---
 
-| Client            | Free | Open Source | Link |
-| :---------------- | :--: | :---------: | :--: |
-| **Conversations** | Yes | Yes | [**F-Droid**](https://f-droid.org/packages/eu.siacs.conversations/) |
-| **Conversations** | Paid | Yes | [**Google Play**](https://play.google.com/store/apps/details?id=eu.siacs.conversations) |
+## What to Do Next
 
-### iOS
+- **Bring your friends together.** The [group chat guide](/en/posts/xmpp-group-chats/) shows how to create a private group.
+- **Call someone.** Step 6 of the [Dino guide](/en/posts/dino-tutorial/) shows a real call between a computer and a phone.
+- **Find out what encryption protects,** and what it does not, in [XMPP encryption explained](/en/posts/xmpp-encryption-explained/).
 
-| Client    | Free | Open Source | Link |
-| :-------- | :--: | :---------: | :--: |
-| **Monal** | Yes | Yes | [**App Store**](https://apps.apple.com/us/app/monal-xmpp-chat/id317711500) |
+---
 
-### Web-Based
+## Why XMPP: Communicate Freely
 
-| Client          | Free | Open Source | Link |
-| :-------------- | :--: | :---------: | :--: |
-| **Converse.js** | Yes | Yes | [**Conversejs.org**](https://conversejs.org/fullscreen.html) |
+**Your messages are only for you and your friends.** With encryption on, the server passes them along but cannot read them. It sees who you write to and when, but not what you say.
 
-### Terminal / CLI
+**You have a choice.** If you do not like the app, install another one and log in with the same account. If you do not like the server, open an account on another one and write to the same people from there.
 
-| Client        | Free | Open Source | Link |
-| :------------ | :--: | :---------: | :--: |
-| **Profanity** | Yes | Yes | [**Profanity-IM**](https://profanity-im.github.io/) |
+**Nobody makes money from your chats.** On platforms that live from advertising, the information about you is part of the business. You agreed to it yourself, with that little <kbd>I Agree</kbd> button. Did you read what you were agreeing to? *Probably not.* Who has time for dozens of pages written by lawyers? Chatrix.One has no ads, and its [rules](https://docs.chatrix.one/en/terms/) take about five minutes to read.
 
-### I Installed a Client. Now What?
+---
 
-Once you've installed a client, it's time to log in using your username and password. You can add contacts and start sending messages to other XMPP users. The experience will feel familiar to anyone who remembers AIM or Yahoo Messenger.
+## What to Expect
 
-XMPP communication is not limited to text messages. You can exchange:
+- **Your friends need an account too.** This is the hardest part. Start with one person and send them this page.
+- **The apps are simpler.** You will find chats, files and calls, but no stories and no news feed. For many people that is an advantage.
+- **Not every app can do everything.** Gajim, for example, does not receive calls. If calls matter to you, choose Conversations, Monal or Dino.
 
-- [x] Emojis
-- [x] Images
-- [x] Audio clips
-- [x] Video clips
-- [x] Files of various types
-- [x] Location sharing
-- [x] Audio and video calls
-- [x] Voice messages
+---
 
-The following features are available:
-
-- [x] Message delivery receipts
-- [x] Read receipts
-- [x] Typing indicators
-- [x] Group chat
-- [x] Encrypted communication
-- [x] Contact avatars
-- [x] Desktop synchronization
-- [x] Compatibility with the most popular operating systems
-
-The interface may not look as polished as mainstream messaging platforms, but most of the core features are there. Your experience will largely depend on the client you choose. If you're looking for a modern interface and all the latest features, my personal recommendation is [Conversations](https://conversations.im/), currently available only on Android.
-
-## Reasons to Use XMPP
-
-Using XMPP is fairly straightforward. The more interesting question may be: why use XMPP at all? Open standards and decentralization offer many advantages that mainstream platforms, despite their popularity, simply cannot provide.
-
-### Privacy
-
-XMPP is as private as you want it to be. Just like email, your provider can potentially read all messages you send as well as the associated metadata. Fortunately, you can protect the content of your conversations by enabling encryption. Several options exist, but the most modern and secure solution currently available is [OMEMO](https://conversations.im/omemo/). It is based on the Signal protocol used by the well-known private messaging application.
-
-Most XMPP server operators are small organizations with no interest in scanning or monetizing your conversations. However, if you want complete control, you can always run your own XMPP server.
-
-When encryption is enabled, the keys responsible for encrypting traffic are stored on your device rather than on the server. This is important because it ensures that even someone with physical access to the server cannot read or analyze your messages.
-
-If you prefer, you can disable message history storage on the server. This feature is known as MAM (Message Archive Management). It's simply a setting in your client application that can be turned on or off. When disabled, messages that have been successfully delivered to your device are removed from the server. The downside is that you'll lose synchronization if you use more than one client. Still, having the choice is what matters.
-
-### Decentralization
-
-Centralized services come with many conveniences. It's easy to find contacts, everyone shares the same experience, and updates can be rolled out to everyone at the same time. Yet we're increasingly becoming aware of the downsides. Centralized services give a single company complete control over important questions such as:
-
-- What counts as acceptable speech?
-- Who gets blocked?
-- Who is allowed to create an account?
-- What happens to user communications?
-- What happens to metadata?
-- What happens to shared files and photos?
-
-On platforms that live from advertising, one thing is certain. The data will be processed. Analyzed repeatedly, carefully labeled, and used to sell you to marketing companies eager to profit from it. And nobody will ask whether you agree.
-
-Or perhaps they already did.
-
-Remember that little button labeled <kbd>I Agree</kbd>?
-
-*Did you actually read what you agreed to before accepting yet another privacy policy?*
-
-*Probably not.*
-
-Who has time to read dozens of pages filled with legal jargon? That's precisely the point. These agreements are written by teams of lawyers to be as long, boring, and difficult to understand as possible. The goal is simple: get you to click the button without thinking about the consequences.
-
-You can read more about this at [biggestlieonline.com](https://www.biggestlieonline.com/).
-
-> **Homework Assignment**
->
-> If you use Viber, tap the three dots labeled `More`, then go to `Settings`, `Privacy`, `Personal data`, and finally `Manage ad preferences`.
->
-> The names of the menus can change with newer versions.
->
-> You'll discover a seemingly endless list of marketing companies receiving your data every day, perhaps every minute.
->
-> *I can already imagine your eyes widening. Welcome to the real world.*
-
-With XMPP, things work very differently. Nobody can stop you from creating an XMPP account, just as nobody can stop you from using email. There are no ads, promotional offers, or marketing companies. There are no endless end-user license agreements either.
-
-If usage rules exist, they are usually published on the provider's website and can often be read in less than a minute. As an example, you can review the terms provided by [Chatrix.One](https://docs.chatrix.one/en/terms/).
-
-### Flexibility and Freedom of Choice
-
-Most chat platforms limit your choice of software. You're expected to use either the official application or the official website. Companies decide whether third-party developers are allowed to build compatible software, and even when they are, those applications may not support every feature.
-
-As a standard rather than a platform, XMPP allows you to use whichever client you prefer, just as you can choose any email application. Whether your software supports the latest features depends on the developer of your chosen client, not on whether a company grants permission.
-
-## Drawbacks of XMPP
-
-One downside of XMPP is that many applications lack the addictive polish and highly optimized user interfaces found in mainstream messaging apps. It also lacks the gossip-driven social element common to today's social networks.
-
-XMPP communication tends to be more practical and purpose-driven. You spend less time staring at your screen and more time focusing on things that actually matter in your life.
-
-## The Test of Time
-
-Chat platforms come and go. At one point people primarily used AOL Instant Messenger, then moved to Google Talk, Facebook Messenger, WhatsApp, or Discord. These migrations often happen because services shut down, undergo radical redesigns, or implement controversial policy changes.
-
-Like email, XMPP has been around for a very long time and has proven itself to be a reliable technology. With more than two decades of history behind it, it has clearly stood the test of time. If you can convince your contacts to make the switch, all of you can continue using it for as long as you wish.
-
-## Should You Use XMPP?
-
-Despite its age, or perhaps because of it, XMPP remains a reliable option for people looking for an alternative way to communicate online with family, friends, and colleagues. In fact, entire organizations have adopted XMPP for their internal communications.
-
-Mainstream messaging platforms increasingly track and monetize our conversations. XMPP providers offer a quieter corner of the internet where, thanks to modern encryption methods, you can chat without constant surveillance.
-
-If you're looking for a Bulgarian server, [Chatrix.One](https://chatrix.one/) might be exactly the place you're looking for.
+*First published in 2019, rewritten in December 2026 together with our app guides. Questions? Write to us at admin@chatrix.one.*
