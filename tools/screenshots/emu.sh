@@ -3,6 +3,7 @@
 # audit emulators (own AVD names, own DNS on 127.0.0.2, see server-setup.sh).
 #   emu.sh create <name>          make an AVD (Pixel 7 size, Android 17 AOSP)
 #   emu.sh start <name> [port]    boot headless (port 5554 default, 5556 for a 2nd phone)
+#                                 CAMERA=<mp4> plays that film as the front camera (video calls)
 #   emu.sh install <apk> [serial] install / update an app
 #   emu.sh tidy [serial]          clean status bar (phone's time, full battery), no animations
 #   emu.sh shot <file> [serial]   full-size PNG screenshot
@@ -29,6 +30,7 @@ start)
   $ADB devices | grep -q "^$SER" && { echo "$SER already running" >&2; exit 2; }
   nohup $ANDROID_HOME/emulator/emulator -avd "$N" -port "$PORT" -no-window -no-audio \
     -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -dns-server 127.0.0.2 \
+    ${CAMERA:+-camera-front "videofile:$CAMERA"} \
     > "/srv/blog-screens/runs/$N.log" 2>&1 &
   t0=$(date +%s)
   timeout 120 $ADB -s "$SER" wait-for-device || { echo "no device" >&2; exit 3; }

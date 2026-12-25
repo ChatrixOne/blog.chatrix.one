@@ -53,5 +53,18 @@ ssh nuc '/root/windows-vm/win.py click:400,300 type:hello wait:1 shot:name'
 # after: DNS back to 9.9.9.9, windows-net.sh stop, stop CT 140
 ```
 
+Linux Mint session (Dino calls, December 2026): a temporary VM started from the
+live ISO, driven with the same tools: `VMID=<id> win.py ...` and
+`VM_MAC=<its network card> windows-net.sh start nosite`. The phone answers with a
+film as its front camera: `CAMERA=<film.mp4> emu.sh start c 5554`. What we learned:
+
+- The sound card of the VM stalls and then Dino sends no sound at all. Make a
+  null sink with `pactl` and set it as the default speaker before the call.
+- With a simulated webcam (PipeWire or v4l2loopback) Dino sent the picture or
+  nothing, never picture and sound together. A voice call works in full. Not
+  tested with a real webcam.
+- Closing the call screen on the phone does not end the call: the next one is
+  declined. `am force-stop eu.siacs.conversations` clears it.
+
 Use `nosite` for every login except when the real website must be in the picture:
 some apps ask the website how to connect and would reach the real server.

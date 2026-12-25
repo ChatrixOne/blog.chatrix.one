@@ -1,0 +1,27 @@
+{{- /*
+  A short film with its description, in the same frame as a figure. The film is
+  downloaded only when the reader presses play; until then the poster is shown.
+
+    {{< clip src="/images/posts/<post>/call.mp4" poster="/images/posts/<post>/call.png"
+        alt="..." caption="..." >}}
+
+  The poster must have the same proportions as the film: its size reserves the
+  place on the page. A missing file or parameter stops the build.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $poster := .Get "poster" -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- if or (not $src) (not $poster) (not $alt) (not $caption) -}}
+  {{- errorf "clip: src, poster, alt and caption are required (%s)" .Position -}}
+{{- end -}}
+{{- range slice $src $poster -}}
+  {{- if not (fileExists (printf "static%s" .)) -}}
+    {{- errorf "clip: missing static%s (%s)" . $.Position -}}
+  {{- end -}}
+{{- end -}}
+{{- $img := imageConfig (printf "static%s" $poster) -}}
+<figure>
+  <video controls muted playsinline preload="none" src="{{ $src }}" poster="{{ $poster }}" width="{{ $img.Width }}" height="{{ $img.Height }}" aria-label="{{ $alt }}"></video>
+  <figcaption>{{ $caption }}</figcaption>
+</figure>

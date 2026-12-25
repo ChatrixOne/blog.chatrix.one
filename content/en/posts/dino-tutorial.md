@@ -94,6 +94,25 @@ If you want to know what encryption protects and what it does not, read [XMPP en
 
 Open the chat with your friend and click the **phone icon** at the top right. Choose **Audio call** or **Video call**.
 
+{{< figure src="/images/posts/dino-tutorial/25-call-menu.png" alt="A chat in Dino with the phone icon menu open: Audio call and Video call" caption="An audio call needs only a microphone. Headphones with a built-in one are enough." >}}
+
+Dino opens a new window and shows **Calling...** until your friend answers. When a small padlock appears at the top left, you are connected. Click it and Dino will confirm: "This call is encrypted with OMEMO", the same encryption that protects your messages.
+
+{{< figure src="/images/posts/dino-tutorial/26-audio-call.png" alt="The window of an audio call in Dino with a padlock at the top left and three buttons at the bottom" caption="The buttons are for the microphone, for the camera and for ending the call." >}}
+
+> **Can't your friend hear you?** Click the small arrow next to the microphone and choose the right one from the list. You choose the speakers in the same place.
+
+A video call starts the same way. If the buttons disappear, move the mouse over the picture.
+
+{{< clip src="/images/posts/dino-tutorial/27-video-call.mp4" poster="/images/posts/dino-tutorial/27-video-call.png" alt="A video call in Dino: Ivan chooses Video call, Dino shows Calling and then Georgi appears on the screen" caption="Ivan calls Georgi: 16 seconds, without sound. We cut out the wait for the answer." >}}
+
+This is what your friend sees on their phone:
+
+{{< shots >}}
+{{< shot src="/images/posts/dino-tutorial/28-phone-ringing.png" alt="Conversations on Android shows an incoming video call from Ivan with the buttons Dismiss and Answer" caption="To pick up, Georgi taps Answer" >}}
+{{< shot src="/images/posts/dino-tutorial/29-phone-video-call.png" alt="The video call in Conversations: Ivan in the middle and Georgi in the small picture" caption="The small picture is his own camera" >}}
+{{< /shots >}}
+
 Your friend needs an app that supports calls too, for example Conversations or Chatrix.One on Android, Monal on iPhone, or Dino. The phone icon appears in every one-to-one chat, so ask your friend first which app they use. If it is Gajim, your friend will not receive the call.
 
 ---
@@ -107,4 +126,4 @@ Your friend needs an app that supports calls too, for example Conversations or C
 
 ---
 
-*The screenshots were taken with Dino 0.5 from Flathub on Linux Mint. In December 2026 we compared the labels with the source code of version 0.5.1, and they are the same. Questions? Write to us at admin@chatrix.one.*
+*The screenshots were taken with Dino 0.5 from Flathub on Linux Mint. In December 2026 we compared the labels with the source code of version 0.5.1, and they are the same. The calls are between Dino 0.5 on Linux Mint 27 and Conversations 2.21.5 on Android, with test accounts and generated portraits instead of cameras. Questions? Write to us at admin@chatrix.one.*

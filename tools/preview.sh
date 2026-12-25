@@ -18,7 +18,7 @@ slug=${1:-}
 
 hugo --quiet -D -F --baseURL "https://chatrix.eu/$N/" -d "$D"
 find "$D" -name '*.html' -print0 | xargs -0 -r sed -i -E \
-  "s#(href|src|srcset|content|action)=\"/([^/\"])#\1=\"/$N/\2#g; s#(href|src|srcset|content|action)=\"/\"#\1=\"/$N/\"#g"
+  "s#(href|src|srcset|poster|content|action)=\"/([^/\"])#\1=\"/$N/\2#g; s#(href|src|srcset|poster|content|action)=\"/\"#\1=\"/$N/\"#g"
 # Hugo itself already puts the folder in front of some links: not twice
 find "$D" -name '*.html' -print0 | xargs -0 -r sed -i "s#/$N/$N/#/$N/#g"
 find "$D" -name '*.css' -print0 | xargs -0 -r sed -i -E \

@@ -11,7 +11,9 @@
 # Nothing is enabled at boot. Usage: windows-net.sh start [nosite] | stop
 set -euo pipefail
 [[ $(hostname) == android-test ]] || { echo "only for CT 140 android-test" >&2; exit 1; }
-VM_MAC=bc:24:11:04:a4:ab
+# another VM: VM_MAC=<its card> windows-net.sh start (the Linux Mint one for Dino)
+VM_MAC=${VM_MAC:-bc:24:11:04:a4:ab}
+[[ $VM_MAC =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]] || { echo "bad VM_MAC" >&2; exit 1; }
 IP=10.10.99.40
 D=chatrix.one
 case ${1:-} in

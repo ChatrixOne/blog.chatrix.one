@@ -10,12 +10,13 @@ win.py step [step ...]; steps run in order:
 Positions are pixels of the 1280x800 screen.
 """
 import json
+import os
 import re
 import socket
 import sys
 import time
 
-VMID = 150
+VMID = int(os.environ.get("VMID", "150"))  # 160 = the temporary Linux Mint VM
 SOCK = f"/var/run/qemu-server/{VMID}.qmp"
 SHOTS = "/root/windows-vm/shots"
 W, H = 1280, 800
