@@ -80,7 +80,7 @@ In a private group, a message counts as read only when everyone has read it.
     alt="A voice message from Ivan shown as a sound wave, 12 seconds long, with a speed button set to 1.5x" >}}
 Voice messages show their sound as a wave, so you can see the pauses and jump to any part of it.
 
-The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. This way, a long message from a friend who talks slowly takes half the time.
+The small button in the corner changes the speed: **1×**, **1.5×** or **2×**. This way, it takes you less time to listen to voice messages from a friend who talks slowly.
 {{< /feature >}}
 
 {{< feature shot="10-link" flip=true title="Link previews, when you want them"

@@ -1,7 +1,6 @@
 ---
 title:       "Жестове и реакции в Chatrix.One"
-date:        2026-12-29
-draft:       true
+date:        2026-12-25
 description: "Отговорете с едно плъзгане: реагирайте, цитирайте и копирайте съобщения в Chatrix.One за Android, изберете свои жестове и получавайте известие, когато някой реагира."
 image:       "/images/posts/chatrix-one-gestures-reactions/card-bg.jpg"
 tags:        ["ръководство", "android", "chatrix-one", "xmpp"]

@@ -1,7 +1,6 @@
 ---
 title:       "Gestures and Reactions in Chatrix.One"
-date:        2026-12-29
-draft:       true
+date:        2026-12-25
 description: "Answer with one swipe: react to, quote and copy messages in Chatrix.One for Android, choose your own gestures and get a notification when someone reacts."
 image:       "/images/posts/chatrix-one-gestures-reactions/card-en.jpg"
 tags:        ["guide", "android", "chatrix-one", "xmpp"]
