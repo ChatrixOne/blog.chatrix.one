@@ -436,6 +436,7 @@ ul, ol { margin: 0; padding: 0; }
 .prose figure:not([class]), .prose .shot { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
 .prose figure:not([class]) { width: fit-content; max-width: 100%; margin: 28px auto 36px; }
 .prose figure:not([class]) img, .prose .shot img { display: block; margin: 0 auto; border-radius: 0; }
+.prose figure:not([class]) video { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .prose figcaption, .android-frame-caption { box-sizing: border-box; padding: 12px 20px; border-top: 3px solid var(--accent); text-align: center; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
 /* width 0 + min-width 100%: a long description wraps and never widens the frame */
 .prose figure:not([class]) figcaption { width: 0; min-width: 100%; }
