@@ -2,12 +2,12 @@
 title:       "Chatrix.One: A Free Bulgarian XMPP Chat Server"
 date:        2019-06-15
 weight:      1
-description: "Who runs the Bulgarian XMPP (Jabber) server Chatrix.One, what it costs, what it knows about you and how to join, without a phone number or an email address."
+description: "Who runs the Bulgarian XMPP (Jabber) server Chatrix.One, what it costs, what personal data it keeps and how to join, without a phone number or an email address."
 tags:        ["xmpp", "news", "service", "communication"]
 image:       "/images/posts/chatrix-logo.svg"
 ---
 
-Viktor has decided to try XMPP. The app was easy to choose, but he also needs a server, and there are dozens of them. His account and his contacts will be there, so first he wants to know who runs it, what it costs and what it will know about him.
+Viktor has decided to try XMPP. The app was easy to choose, but he also needs a server, and there are dozens of them. His account and his contacts will be there, so first he wants to know who runs it, what it costs and what personal data they will keep about him.
 
 Here are the answers for Chatrix.One.
 
@@ -15,17 +15,19 @@ Here are the answers for Chatrix.One.
 
 ## What Is Chatrix.One?
 
-Chatrix.One is a free Bulgarian chat server that has been open to everyone since 2018. Its administrator is in Sofia, the capital of Bulgaria, and the server itself is in a data centre in Switzerland, powered by 100% renewable energy.
+Chatrix.One is a free Bulgarian chat server that has been open to everyone since 2018. Its administrator is in Sofia, the capital of Bulgaria, and the server itself is in the Swiss data centre of ORACLE, in Zurich. It is powered by 100% renewable energy.
 
-You choose an app for your phone or computer and use it for messages, files, voice messages, group chats, and voice and video calls. The server is part of the XMPP (Jabber) network, so you can also write to people on other servers, as you do with email.
+You choose an app for your phone, tablet or computer, and you are ready to send messages, files and voice messages, create groups and make voice and video calls. The server is part of the XMPP (Jabber) network, so you can also write to people on other servers, as you do with email.
 
 ---
 
 ## Who Runs It and What Does It Cost?
 
-Chatrix.One is looked after by [MrEddX](https://github.com/MrEddX), a Linux system administrator who likes to keep their own data under control and is happy to offer the same to others. For you the service is free, with no ads and no paid version.
+Chatrix.One is looked after by [MrEddX](https://github.com/MrEddX), a Linux system administrator who likes to keep their own data under control and is happy to offer the same to others. For you the service is free, with no ads and no tracking.
 
 This has a downside that we cannot hide. Everything depends on one person. But even if the server stops one day, the network will continue to exist. You open an account on another server and go on chatting with the same people.
+
+If you would like to help with the costs of the server, you can make a [donation](https://docs.chatrix.one/en/faq/#how-can-i-become-a-sponsor). There is no fixed amount, and with Monero you can donate anonymously. As a thank-you, you get more space for files, and your account will not be deleted, even if you do not use it for a long time.
 
 ---
 
@@ -63,8 +65,8 @@ Not sure what to choose, or using Windows? Start with [XMPP for Beginners](/en/p
 - **Use your account, at least from time to time.** An account that has not been used for 180 days is deleted. You get a warning 30 days earlier, and logging in is enough to keep it.
 - **The rules take about five minutes to read.** You will find them [here](https://docs.chatrix.one/en/terms/). If you are under 16, you need the consent of a parent.
 - **Is something not working?** [status.chatrix.one](https://status.chatrix.one) shows whether the problem is with us.
-- **We are on the XMPP Providers list** in [Category B](/en/posts/category-a-provider/), because we create new accounts through our website and not directly in the apps.
-- **Curious about the technology?** The server runs on ejabberd, and the technical data is on the [status page](https://docs.chatrix.one/en/status/).
+- **We are on the XMPP Providers list** in [Category B](/en/posts/category-a-provider/), because we create new accounts through our website and not directly in the apps. This does not mean in any way that the server lacks features. Quite the opposite. Chatrix.One is one of the well-maintained servers and offers everything you need to communicate in the best possible way.
+- **Need technical information?** The server runs on ejabberd, and the technical data is on the [status page](https://docs.chatrix.one/en/status/).
 
 [![Rating of Chatrix.One in XMPP Providers](https://data.xmpp.net/providers/v2/badges/chatrix.one.svg)](https://providers.xmpp.net/provider/chatrix.one/)
 
