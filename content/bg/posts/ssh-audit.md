@@ -3,7 +3,7 @@ title:       "SSH-Audit - Инструмент за проверка на сиг
 date:        2024-01-23
 description: "Лошо конфигурираният SSH сървър е сигурна рецепта за предстоящо бедствие. Как да използваме SSH-Audit за подобряване на сигурността."
 tags:        ["linux", "сигурност", "инструменти", "ssh"]
-image:       "/images/posts/ssh_audit/ssh-audit.jpg"
+image:       "/images/posts/ssh_audit/card.jpg"
 ---
 
 ## Въведение

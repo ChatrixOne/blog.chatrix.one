@@ -5,7 +5,7 @@ url:         "/posts/XMPP-communication"
 weight:      2
 description: "Какво е XMPP (Jabber), кое чат приложение да изберете за Android, iPhone, Linux или Windows и как да изпратите първото си криптирано съобщение без телефонен номер."
 tags:        ["xmpp", "комуникация", "ръководство"]
-image:       "/images/posts/xmpp_communication/xmpp.jpg"
+image:       "/images/posts/xmpp_communication/card.jpg"
 ---
 
 Мария иска да си пише с всичките си приятели на едно място. Виктор има телефон с Android, Елена е с iPhone, лаптопът на Георги е с Linux, а самата Мария по цял ден работи на компютър с Windows. Освен това Виктор не желае да дава телефонния си номер.

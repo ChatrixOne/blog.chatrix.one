@@ -4,7 +4,7 @@ date:        2019-06-15
 weight:      1
 description: "Who runs the Bulgarian XMPP (Jabber) server Chatrix.One, what it costs, what personal data it keeps and how to join, without a phone number or an email address."
 tags:        ["xmpp", "news", "service", "communication"]
-image:       "/images/posts/chatrix-logo.svg"
+image:       "/images/posts/bulgarian-xmpp-server/card.jpg"
 ---
 
 Viktor has decided to try XMPP. The app was easy to choose, but he also needs a server, and there are dozens of them. His account and his contacts will be there, so first he wants to know who runs it, what it costs and what personal data they will keep about him.

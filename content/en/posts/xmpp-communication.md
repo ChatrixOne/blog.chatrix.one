@@ -4,7 +4,7 @@ date:        2019-04-05
 weight:      2
 description: "What XMPP (Jabber) is, which chat app to choose for Android, iPhone, Linux or Windows, and how to send your first encrypted message without a phone number."
 tags:        ["xmpp", "communication", "guide"]
-image:       "/images/posts/xmpp_communication/xmpp.jpg"
+image:       "/images/posts/xmpp_communication/card.jpg"
 ---
 
 Maria wants to chat with all her friends in one place. Viktor has an Android phone, Elena has an iPhone, Georgi's laptop runs Linux, and Maria herself works on a Windows computer all day. Viktor has one more condition: he will not give anyone his phone number.
