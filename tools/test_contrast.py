@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Grey text of the dark theme must stay readable: python3 -I tools/test_contrast.py
+"""Grey text must stay readable in both themes: python3 -I tools/test_contrast.py
 
 WCAG AA asks for a contrast of 4.5 for normal text. Descriptions and dates
-(--ink-mute) had 2.5 once.
+(--ink-mute) once had 2.5 in the dark theme and 3.0 in the light one.
 """
 import re
 import unittest
@@ -31,11 +31,11 @@ class Contrast(unittest.TestCase):
     def test_known_value(self):
         self.assertAlmostEqual(contrast("#000000", "#ffffff"), 21, places=3)
 
-    def test_dark_theme(self):
+    def test_both_themes(self):
         for text in ("ink", "ink-soft", "ink-mute"):
             self.assertEqual(len(values(text)), 3, text)
             for back in ("bg", "bg-elev", "bg-card"):
-                for t, b in zip(values(text)[1:], values(back)[1:], strict=True):
+                for t, b in zip(values(text), values(back), strict=True):
                     with self.subTest(f"{text} on {back}"):
                         self.assertGreaterEqual(contrast(t, b), 4.5)
 
