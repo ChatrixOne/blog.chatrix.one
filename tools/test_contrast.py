@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Grey text must stay readable in both themes: python3 -I tools/test_contrast.py
+"""Grey and green text must stay readable in both themes: python3 -I tools/test_contrast.py
 
 WCAG AA asks for a contrast of 4.5 for normal text. Descriptions and dates
-(--ink-mute) once had 2.5 in the dark theme and 3.0 in the light one.
+(--ink-mute) once had 2.5 in the dark theme and 3.0 in the light one, green text
+(--accent-text) 2.4 on the tags of the light theme.
 """
 import re
 import unittest
@@ -32,12 +33,23 @@ class Contrast(unittest.TestCase):
         self.assertAlmostEqual(contrast("#000000", "#ffffff"), 21, places=3)
 
     def test_both_themes(self):
-        for text in ("ink", "ink-soft", "ink-mute"):
+        for text in ("ink", "ink-soft", "ink-mute", "accent-text"):
             self.assertEqual(len(values(text)), 3, text)
             for back in ("bg", "bg-elev", "bg-card"):
                 for t, b in zip(values(text), values(back), strict=True):
                     with self.subTest(f"{text} on {back}"):
                         self.assertGreaterEqual(contrast(t, b), 4.5)
+
+    def test_tags(self):
+        """Green on a thin layer of green (--accent-soft)."""
+        soft = re.findall(r"--accent-soft:\s*rgba\((\d+),(\d+),(\d+),([\d.]+)\)", CSS)
+        for back in ("bg", "bg-card"):
+            for text, layer, b in zip(values("accent-text"), soft, values(back), strict=True):
+                part = float(layer[3])
+                mixed = "#" + "".join(f"{round(int(c) * part + int(b[i:i + 2], 16) * (1 - part)):02x}"
+                                      for c, i in zip(layer, (1, 3, 5)))
+                with self.subTest(f"tag on {back} {b}"):
+                    self.assertGreaterEqual(contrast(text, mixed), 4.5)
 
 
 if __name__ == "__main__":
