@@ -3,7 +3,7 @@ title:       "Farewell, ICQ!"
 date:        2024-05-22
 description: "The end of an era and a look at the future of open protocols."
 tags:        ["xmpp", "news", "icq"]
-image:       "/images/posts/rip-icq.jpg"
+image:       "/images/posts/rip-icq/card.jpg"
 ---
 
 With **ICQ** shutting down on 26 June 2024, I cannot help feeling nostalgic. Do you remember your old **ICQ** number /**UIN**/? I remember mine: 89599910. What about you?

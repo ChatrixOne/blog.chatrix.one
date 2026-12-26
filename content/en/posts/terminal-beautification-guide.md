@@ -11,7 +11,7 @@ tags:
 categories:
   - guides
 draft: false
-image: "/images/posts/terminal-beautification-guide/terminal-glow.png"
+image: "/images/posts/terminal-beautification-guide/card.jpg"
 ---
 
 I spend most of my day SSH'd into servers. For years that meant staring at a white-on-black PuTTY window, squinting at walls of text, and constantly running `git status` because my prompt told me absolutely nothing. One day I decided to fix that for good.
@@ -27,6 +27,8 @@ Here is what the end result gives you:
 - Syntax-highlighted file previews instead of plain `cat` output
 - A fuzzy finder for files and command history
 - A color scheme that is easy on the eyes for long sessions
+
+{{< figure src="/images/posts/terminal-beautification-guide/terminal-glow.png" alt="A dark terminal with a colorful file list with icons, and the fzf search window below it" caption="The file list after the setup. Below it is the fzf search." >}}
 
 Let's get into it.
 

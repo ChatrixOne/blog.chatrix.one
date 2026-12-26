@@ -3,7 +3,7 @@ title: "XMPP: The Unkillable Protocol That Refuses to Sell Out"
 date: 2026-06-12
 draft: false
 tags: ["xmpp", "Networking", "privacy", "Open Source"]
-image: "/images/posts/xmpp-unkillable-protocol/xmpp-network-header.jpg"
+image: "/images/posts/xmpp-unkillable-protocol/card.jpg"
 description: "A detailed technical look at XMPP: how the protocol works, its XML streams, stanzas, federation model, encryption, and why it has survived for 25+ years."
 ---
 

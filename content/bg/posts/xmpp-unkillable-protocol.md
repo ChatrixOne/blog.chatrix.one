@@ -3,7 +3,7 @@ title: "XMPP: Безсмъртният протокол, който отказв
 date: 2026-06-12
 draft: false
 tags: ["xmpp", "Мрежи", "поверителност", "Отворен код"]
-image: "/images/posts/xmpp-unkillable-protocol/xmpp-network-header.jpg"
+image: "/images/posts/xmpp-unkillable-protocol/card.jpg"
 description: "Задълбочен технически преглед на XMPP: как работи протоколът, неговите XML потоци и строфи (stanzas), федерацията, криптирането и защо е оцелял повече от 25 години."
 ---
 
