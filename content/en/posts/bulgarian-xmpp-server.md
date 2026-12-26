@@ -1,6 +1,7 @@
 ---
 title:       "Chatrix.One: A Free Bulgarian XMPP Chat Server"
 date:        2019-06-15
+lastmod:     2026-12-25
 weight:      1
 description: "Who runs the Bulgarian XMPP (Jabber) server Chatrix.One, what it costs, what personal data it keeps and how to join, without a phone number or an email address."
 tags:        ["xmpp", "news", "service", "communication"]

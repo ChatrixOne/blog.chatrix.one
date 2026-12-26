@@ -1,6 +1,7 @@
 ---
 title: "How I Made My Terminal Beautiful (And Actually Enjoy Staring at It All Day)"
 date: 2026-06-06
+lastmod: 2026-12-24
 description: "A complete guide to transforming a boring black-and-white SSH terminal into a colorful, informative, eye-friendly workspace with Zsh, Powerlevel10k, and modern CLI tools."
 tags:
   - linux

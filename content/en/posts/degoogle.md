@@ -1,6 +1,7 @@
 ---
 title:       "How to Remove Google from Our Lives?"
 date:        2024-04-22
+lastmod:     2026-12-24
 description: "I have nothing to hide, but I have nothing to show you either, Google! Practical tips for removing Google and its services from your Android smartphone."
 tags:        ["android", "privacy", "google", "guide"]
 image:       "/images/posts/degoogle-our-life/card.jpg"

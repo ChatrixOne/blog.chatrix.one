@@ -1,6 +1,7 @@
 ---
 title:       "XMPP за начинаещи: как да изберете приложение и да започнете"
 date:        2019-04-05
+lastmod:     2026-12-25
 url:         "/posts/XMPP-communication"
 weight:      2
 description: "Какво е XMPP (Jabber), кое чат приложение да изберете за Android, iPhone, Linux или Windows и как да изпратите първото си криптирано съобщение без телефонен номер."

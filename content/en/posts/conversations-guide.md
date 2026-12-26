@@ -1,6 +1,7 @@
 ---
 title:       "Conversations on Android: Encrypted Chat Without a Phone Number"
 date:        2026-05-09
+lastmod:     2026-12-24
 description: "Install the Conversations chat app on your Android phone, create a free XMPP account on Chatrix.One and send your first encrypted message. A step-by-step guide with screenshots."
 image:       "/images/posts/conversations-guide/card-en.jpg"
 tags:        ["guide", "android", "conversations", "xmpp"]

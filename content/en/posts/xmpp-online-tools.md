@@ -1,6 +1,7 @@
 ---
 title:       "Online Tools for XMPP Server Operators"
 date:        2022-06-09
+lastmod:     2026-12-24
 description: "A collection of online tools for testing and checking the configuration of an XMPP server."
 tags:        ["xmpp", "tools", "security"]
 image:       "/images/posts/xmpp_online_tools/card.jpg"

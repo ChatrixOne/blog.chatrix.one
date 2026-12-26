@@ -1,6 +1,7 @@
 ---
 title:       "Conversations за Android: криптиран чат без телефонен номер"
 date:        2026-05-09
+lastmod:     2026-12-24
 description: "Как да инсталирате чат приложението Conversations на Android, да създадете безплатен XMPP профил в Chatrix.One и да изпратите първото си криптирано съобщение. Стъпка по стъпка, със снимки."
 image:       "/images/posts/conversations-guide/card-bg.jpg"
 tags:        ["ръководство", "android", "conversations", "xmpp"]

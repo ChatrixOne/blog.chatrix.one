@@ -1,6 +1,7 @@
 ---
 title: "Gajim за Linux: криптиран чат без телефонен номер"
 date: 2026-05-26
+lastmod: 2026-12-24
 description: "Как да инсталирате чат приложението Gajim на Linux, да създадете безплатен XMPP профил в Chatrix.One и да включите криптирането за всички разговори. Стъпка по стъпка, без терминал."
 tags: ["linux", "xmpp", "gajim", "поверителност", "чат", "урок"]
 image: "/images/posts/gajim-tutorial/card.jpg"

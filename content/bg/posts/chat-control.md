@@ -1,6 +1,7 @@
 ---
 title:       "Chat Control - Цената на сигурността"
 date:        2025-11-04
+lastmod:     2026-12-24
 description: "Ще пожертва ли Европа цифровите си свободи? Анализ на Chat Control и рисковете за децентрализираните комуникационни мрежи."
 tags:        ["xmpp", "новини", "сигурност", "европа", "поверителност"]
 image:       "/images/posts/chat-control/chat-control.jpeg"

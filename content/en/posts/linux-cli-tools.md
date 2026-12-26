@@ -1,6 +1,7 @@
 ---
 title:       "Linux Terminal - Favourite Tools"
 date:        2023-11-30
+lastmod:     2026-12-24
 description: "A collection of favourite Linux command line tools, from terminal multiplexers to file managers."
 tags:        ["linux", "tools", "terminal", "collection"]
 image:       "/images/posts/linux_cli_tools/card.jpg"

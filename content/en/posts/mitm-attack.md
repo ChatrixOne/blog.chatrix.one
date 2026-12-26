@@ -1,6 +1,7 @@
 ---
 title:       "The MITM Attack on Jabber.ru"
 date:        2023-10-25
+lastmod:     2026-12-24
 description: "Following a recent incident affecting the public XMPP service provided by jabber.ru and xmpp.ru, we received questions from users asking whether they should be concerned."
 tags:        ["xmpp", "security", "news", "mitm"]
 image:       "/images/posts/mitm-attack/card.jpg"

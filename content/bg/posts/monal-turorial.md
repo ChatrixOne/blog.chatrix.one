@@ -1,6 +1,7 @@
 ---
 title: "Monal за iPhone: криптиран чат без телефонен номер"
 date: 2026-06-05
+lastmod: 2026-12-24
 description: "Как да инсталирате чат приложението Monal на iPhone, да създадете безплатен XMPP профил в Chatrix.One и да изпратите първото си криптирано съобщение. Стъпка по стъпка, със снимки."
 tags: ["ios", "iphone", "xmpp", "monal", "поверителност", "чат", "урок"]
 image: "/images/posts/monal-tutorial/card.jpg"

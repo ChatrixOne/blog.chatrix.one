@@ -1,6 +1,7 @@
 ---
 title: "Dino on Linux: Encrypted Chat and Calls from Your Computer"
 date: 2026-05-27
+lastmod: 2026-12-25
 description: "Install the Dino chat app on Linux, create a free XMPP account on Chatrix.One, send your first encrypted message and call a friend. A step-by-step guide with screenshots, no terminal needed."
 tags: ["linux", "xmpp", "dino", "privacy", "chat", "tutorial"]
 image: "/images/posts/dino-tutorial/card.jpg"

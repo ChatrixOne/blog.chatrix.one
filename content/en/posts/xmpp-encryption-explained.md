@@ -1,6 +1,7 @@
 ---
 title: "How Your XMPP Messages Are Protected: Encryption Explained Simply"
 date: 2026-05-19
+lastmod: 2026-12-24
 draft: false
 tags: ["xmpp", "encryption", "omemo", "privacy", "security"]
 categories: ["Privacy"]

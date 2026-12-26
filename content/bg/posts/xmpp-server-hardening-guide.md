@@ -1,6 +1,7 @@
 ---
 title:        "Как да защитите XMPP сървър: Практическо ръководство стъпка по стъпка"
 date:         2026-05-19
+lastmod:      2026-12-24
 draft:        false
 tags:         ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
 categories:   ["guides"]

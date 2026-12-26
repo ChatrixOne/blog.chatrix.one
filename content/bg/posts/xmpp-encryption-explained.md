@@ -1,6 +1,7 @@
 ---
 title: "Как се защитават съобщенията ви в XMPP: Обяснение на криптирането на достъпен език"
 date: 2026-05-19
+lastmod: 2026-12-24
 draft: false
 tags: ["xmpp", "encryption", "omemo", "privacy", "security", "криптиране", "шифроване", "поверителност"]
 categories: ["Privacy"]

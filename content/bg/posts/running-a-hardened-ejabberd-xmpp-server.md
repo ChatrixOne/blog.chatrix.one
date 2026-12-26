@@ -1,6 +1,7 @@
 ---
 title: "Собствен XMPP сървър с ejabberd: защитен и с регистрация без ботове"
 date: "2026-05-21"
+lastmod: 2026-12-24
 author: "Chatrix.One"
 tags: ["ejabberd", "xmpp", "ръководство", "linux", "сигурност", "поверителност"]
 description: "Как да инсталирате собствен XMPP сървър с ejabberd на Debian или Ubuntu: DNS, сертификати, nginx, защитна стена и регистрация само с покана, защитена с hCaptcha."

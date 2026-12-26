@@ -6,7 +6,8 @@
 Found once, checked always: tags that were no links, every tag page titled
 "Blog", English dates on Bulgarian pages, pinned posts without the label on
 the home page. Also: no link inside a link (browsers tear the card apart),
-links in the contents lead to a section, no post recommends itself.
+links in the contents lead to a section, no post recommends itself, every
+page links to its RSS feed, and wrong addresses get our own 404 page.
 """
 import re
 import sys
@@ -76,6 +77,11 @@ def check(html, url, exists):
             out.append(f"contents lead nowhere: #{unquote(link.fragment)}")
         if "post-related-card" in around and path == url:
             out.append("recommends itself")
+    feed = "/en/index.xml" if url.startswith("/en/") else "/index.xml"
+    if not any(urlsplit(h).path == feed for h, _ in p.links):
+        out.append("no link to the RSS feed")
+    if url == "/404.html" and not {"/", "/en/"} <= {h for h, around in p.links if "not-found" in around}:
+        out.append("does not lead to the blog in both languages")
     if re.match(r"/(en/)?tags/(?!page/)[^/]+/", url) and not p.h1.strip().startswith("#"):
         out.append(f"tag page without the tag's name: {p.h1.strip()!r}")
     if not url.startswith("/en/"):
@@ -88,6 +94,7 @@ def main(root):
     pages = sorted(root.rglob("index.html"))
     if not pages:
         sys.exit(f"no pages in {root}: build the site first")
+    pages.append(root / "404.html")  # missing: stops here with an error
 
     def exists(path):
         return (root / path.strip("/") / "index.html").is_file()
@@ -98,7 +105,7 @@ def main(root):
         if re.search(r'http-equiv="?refresh', html):  # redirect page made by Hugo
             continue
         rel = f.parent.relative_to(root).as_posix()
-        url = "/" if rel == "." else f"/{rel}/"
+        url = "/404.html" if f.name == "404.html" else "/" if rel == "." else f"/{rel}/"
         for problem in check(html, url, exists):
             print(f"{url}: {problem}")
             bad += 1

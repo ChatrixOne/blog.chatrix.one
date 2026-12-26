@@ -1,6 +1,7 @@
 ---
 title:       "Chatrix.One: безплатен български чат сървър (XMPP)"
 date:        2019-06-15
+lastmod:     2026-12-25
 url:         "/posts/Bulgarian-XMPP-server"
 weight:      1
 description: "Кой стои зад българския XMPP (Jabber) сървър Chatrix.One, колко струва, какви лични данни съхранява и как да се регистрирате без телефонен номер и без имейл адрес."

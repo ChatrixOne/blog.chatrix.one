@@ -1,0 +1,62 @@
+{{- /* GitHub Pages shows /404.html for every wrong address, English ones too, so
+       both languages are in the page. The script at the end leaves one: English
+       for addresses under /en/, otherwise Bulgarian. Without JavaScript both stay.
+       The error in the chat is a real XMPP one: item-not-found, code 404 (XEP-0086). */ -}}
+{{ define "main" }}
+<section class="blog-section">
+  <div class="blog-inner not-found">
+    <div class="nf-code" aria-hidden="true">4<span class="nf-zero">{{ partial "brand-logo.html" 84 }}</span>4</div>
+    {{- range sort .Site.Home.AllTranslations "Language.Weight" }}
+    {{- $bg := eq .Language.Lang "bg" }}
+    <div class="nf-lang" lang="{{ .Language.Lang }}">
+      <h1>{{ if $bg }}Грешка в комуникацията{{ else }}Communication error{{ end }}</h1>
+      <div class="nf-chat">
+        <div class="nf-head">
+          {{ partial "brand-logo.html" 26 }}
+          <div>
+            <div class="nf-name">blog.chatrix.one</div>
+            <div class="nf-status">{{ if $bg }}на линия, леко озадачен{{ else }}online, slightly confused{{ end }}</div>
+          </div>
+        </div>
+        <div class="nf-me">
+          <p class="nf-bubble">{{ if $bg }}Здравей! Търся <span class="nf-path">една страница</span>{{ else }}Hi! I am looking for <span class="nf-path">a page</span>{{ end }}</p>
+          <p class="nf-failed">✗ {{ if $bg }}Не е доставено{{ else }}Not delivered{{ end }}</p>
+        </div>
+        <p class="nf-bubble">{{ if $bg }}Тук няма такава страница. Проверих два пъти.{{ else }}There is no such page here. I checked twice.{{ end }}</p>
+        <pre class="nf-bubble nf-stanza"><code>&lt;error code="404" type="cancel"&gt;
+  &lt;item-not-found/&gt;
+&lt;/error&gt;</code></pre>
+        <p class="nf-bubble">{{ if $bg }}Или адресът е сгрешен, или страницата е напуснала групата. 👋{{ else }}Either the address is wrong, or the page has left the group. 👋{{ end }}</p>
+        <p class="nf-bubble">{{ if $bg }}Другите статии са си на мястото.{{ else }}The other articles are still here.{{ end }}</p>
+      </div>
+      <div class="nf-actions">
+        <a class="btn btn-secondary" href="{{ .RelPermalink }}">{{ if $bg }}Към блога{{ else }}Go to the blog{{ end }}</a>
+        <button type="button" class="nf-switch" hidden>{{ if $bg }}In English{{ else }}На български{{ end }}</button>
+      </div>
+    </div>
+    {{- end }}
+  </div>
+</section>
+<script>
+(function () {
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('.nf-lang'));
+  function show(lang) {
+    blocks.forEach(function (b) { b.hidden = b.lang !== lang; });
+  }
+  /* The address is foreign text: only as text, and only its end */
+  var path = location.pathname;
+  try { path = decodeURIComponent(path); } catch (e) { /* broken encoding: show it as it is */ }
+  if (path.length > 40) path = '…' + path.slice(-39);
+  if (!/\/404\.html$/.test(path)) {
+    document.querySelectorAll('.nf-path').forEach(function (e) { e.textContent = path; });
+  }
+  blocks.forEach(function (b) {
+    var button = b.querySelector('.nf-switch');
+    button.lang = b.lang === 'bg' ? 'en' : 'bg';
+    button.hidden = false;
+    button.addEventListener('click', function () { show(button.lang); });
+  });
+  show(/\/en\//.test(location.pathname) ? 'en' : 'bg');
+})();
+</script>
+{{ end }}

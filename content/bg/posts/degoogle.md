@@ -1,6 +1,7 @@
 ---
 title:       "Как да премахнем Google от нашия личен живот?"
 date:        2024-04-22
+lastmod:     2026-12-24
 description: "Нямам какво да крия, но нямам и какво да ти покажа Google! Практически съвети за премахване на Google от вашия смартфон."
 tags:        ["android", "поверителност", "google", "ръководство"]
 image:       "/images/posts/degoogle-our-life/card.jpg"

@@ -1,6 +1,7 @@
 ---
 title: "XMPP: Безсмъртният протокол, който отказва да се продаде"
 date: 2026-06-12
+lastmod: 2026-12-24
 draft: false
 tags: ["xmpp", "Мрежи", "поверителност", "Отворен код"]
 image: "/images/posts/xmpp-unkillable-protocol/card.jpg"

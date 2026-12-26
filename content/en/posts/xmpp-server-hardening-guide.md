@@ -1,6 +1,7 @@
 ---
 title:          "How to Harden an XMPP Server: A Practical Step-by-Step Guide"
 date:           2026-05-19
+lastmod:        2026-12-24
 draft:          false
 tags:           ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
 categories:     ["guides"]

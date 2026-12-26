@@ -42,8 +42,9 @@ jobs:
           python3 -I tools/test_check_external.py
           python3 -I tools/check_external.py public
 
-      - name: Tags, contents and dates (whole site)
+      - name: Tags, contents, dates and readable colours (whole site)
         run: |
+          python3 -I tools/test_contrast.py
           python3 -I tools/test_check_nav.py
           python3 -I tools/check_nav.py public
 

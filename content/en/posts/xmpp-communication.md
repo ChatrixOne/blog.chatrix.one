@@ -1,6 +1,7 @@
 ---
 title:       "XMPP for Beginners: Choose an App and Start Chatting"
 date:        2019-04-05
+lastmod:     2026-12-25
 weight:      2
 description: "What XMPP (Jabber) is, which chat app to choose for Android, iPhone, Linux or Windows, and how to send your first encrypted message without a phone number."
 tags:        ["xmpp", "communication", "guide"]

@@ -1,6 +1,7 @@
 ---
 title: "XMPP: The Unkillable Protocol That Refuses to Sell Out"
 date: 2026-06-12
+lastmod: 2026-12-24
 draft: false
 tags: ["xmpp", "Networking", "privacy", "Open Source"]
 image: "/images/posts/xmpp-unkillable-protocol/card.jpg"

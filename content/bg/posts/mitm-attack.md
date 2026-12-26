@@ -1,6 +1,7 @@
 ---
 title:       "MITM атаката спрямо Jabber.ru"
 date:        2023-10-25
+lastmod:     2026-12-24
 description: "Публичните XMPP услуги на jabber.ru и xmpp.ru бяха подложени на прихващане на криптиран трафик. Анализ и мерките на Chatrix.One."
 tags:        ["xmpp", "сигурност", "новини"]
 image:       "/images/posts/mitm-attack/card.jpg"

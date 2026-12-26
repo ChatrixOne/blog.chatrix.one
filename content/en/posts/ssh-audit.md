@@ -1,6 +1,7 @@
 ---
 title:       "SSH-Audit - Security Checking Tool"
 date:        2024-01-23
+lastmod:     2026-12-24
 description: "A poorly configured SSH server is a sure recipe for an upcoming disaster. How to use SSH-Audit to improve security."
 tags:        ["security", "linux", "tools", "ssh"]
 image:       "/images/posts/ssh_audit/card.jpg"

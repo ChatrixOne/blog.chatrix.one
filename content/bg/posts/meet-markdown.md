@@ -1,6 +1,7 @@
 ---
 title:       "Запознайте се с Markdown"
 date:        2021-04-30
+lastmod:     2026-12-26
 description: "Пълно ръководство за Markdown форматиране: от заглавия и списъци до таблици, код и диаграми."
 tags:        ["документи", "markdown", "ръководство"]
 image:       "/images/posts/meet_markdown/card.jpg"

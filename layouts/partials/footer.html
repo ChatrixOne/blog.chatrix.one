@@ -24,6 +24,7 @@
           <li><a href="{{ .Site.Params.mainsite }}">{{ if eq .Lang "bg" }}Основен сайт{{ else }}Main site{{ end }}</a></li>
           <li><a href="{{ if eq .Lang "bg" }}https://docs.chatrix.one{{ else }}https://docs.chatrix.one/en{{ end }}" target="_blank" rel="noopener noreferrer">{{ if eq .Lang "bg" }}Документация{{ else }}Documentation{{ end }}</a></li>
           <li><a href="{{ if eq .Lang "bg" }}https://docs.chatrix.one/status/{{ else }}https://docs.chatrix.one/en/status/{{ end }}" target="_blank" rel="noopener noreferrer">{{ if eq .Lang "bg" }}Статус{{ else }}Status{{ end }}</a></li>
+          <li><a href="{{ "index.xml" | relLangURL }}" type="application/rss+xml">RSS</a></li>
         </ul>
       </div>
 

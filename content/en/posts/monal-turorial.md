@@ -1,6 +1,7 @@
 ---
 title: "Monal on iPhone: Encrypted Chat Without a Phone Number"
 date: 2026-06-05
+lastmod: 2026-12-24
 description: "Install the Monal chat app on your iPhone, create a free XMPP account on Chatrix.One and send your first encrypted message. A step-by-step guide with screenshots."
 tags: ["ios", "iphone", "xmpp", "monal", "privacy", "chat", "tutorial"]
 image: "/images/posts/monal-tutorial/card.jpg"

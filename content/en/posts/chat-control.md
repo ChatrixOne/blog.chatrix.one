@@ -1,6 +1,7 @@
 ---
 title:       "Chat Control - The Price of Security"
 date:        2025-11-04
+lastmod:     2026-12-24
 description: "Over recent months Europe has been facing important decisions about the future of its digital infrastructure. At the centre of these debates sits the Chat Control proposal."
 tags:        ["xmpp", "news", "privacy", "europe", "security"]
 image:       "/images/posts/chat-control.jpeg"

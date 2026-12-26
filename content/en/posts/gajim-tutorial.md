@@ -1,6 +1,7 @@
 ---
 title: "Gajim on Linux: Encrypted Chat Without a Phone Number"
 date: 2026-05-26
+lastmod: 2026-12-24
 description: "Install the Gajim chat app on Linux, create a free XMPP account on Chatrix.One and turn on encryption for every chat. A step-by-step guide with screenshots, no terminal needed."
 tags: ["linux", "xmpp", "gajim", "privacy", "chat", "tutorial"]
 image: "/images/posts/gajim-tutorial/card.jpg"

@@ -1,6 +1,7 @@
 ---
 title:       "Meet Markdown"
 date:        2021-04-30
+lastmod:     2026-12-26
 description: "A complete guide to Markdown formatting: from headings and lists to tables, code and diagrams."
 tags:        ["documents", "markdown", "guide"]
 image:       "/images/posts/meet_markdown/card.jpg"

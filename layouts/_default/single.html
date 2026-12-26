@@ -10,6 +10,12 @@
     <header class="single-post-header">
       <div class="single-post-meta">
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+        {{- $bg := eq .Site.Language.Lang "bg" }}
+        {{- /* "lastmod" in the front matter: set it when the text changes in substance, not for typos or pictures */ -}}
+        {{- if and .Params.lastmod (gt .Lastmod .Date) }}
+        <span class="single-post-info">{{ if $bg }}Обновена:{{ else }}Updated:{{ end }} <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ partial "date.html" .Lastmod }}</time></span>
+        {{- end }}
+        <span class="single-post-info">{{ if $bg }}Време за четене: {{ .ReadingTime }} мин.{{ else }}{{ .ReadingTime }} min read{{ end }}</span>
         {{ partial "tags.html" (dict "page" .) }}
       </div>
       <h1 class="single-post-title">{{ .Title }}</h1>
