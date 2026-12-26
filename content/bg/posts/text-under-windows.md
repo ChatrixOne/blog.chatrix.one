@@ -3,7 +3,7 @@ title:       "Работа с текст под Windows"
 date:        2020-02-26
 description: "Преглед на най-добрите инструменти с отворен код за работа с текст, документи, PDF и бележки под Windows."
 tags:        ["софтуер", "windows", "инструменти"]
-image:       "/images/posts/text_under_windows/windows-text-editors.jpg"
+image:       "/images/posts/text_under_windows/card.jpg"
 ---
 
 ## Какво представлява MS Windows?

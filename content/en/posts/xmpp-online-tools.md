@@ -3,7 +3,7 @@ title:       "Online Tools for XMPP Server Operators"
 date:        2022-06-09
 description: "A collection of online tools for testing and checking the configuration of an XMPP server."
 tags:        ["xmpp", "tools", "security"]
-image:       "/images/posts/xmpp_online_tools/xmpp-tools.jpg"
+image:       "/images/posts/xmpp_online_tools/card.jpg"
 ---
 
 The beauty of XMPP is that there is always a choice. From the architecture and operating system, through the platform, all the way to the app your users will communicate with. At every step you have a set of options. That is why an XMPP server can be built on a credit-card-sized board like a Raspberry Pi, or on a cluster of dozens of VPS machines in a data centre.

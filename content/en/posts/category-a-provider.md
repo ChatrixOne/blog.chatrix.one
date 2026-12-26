@@ -3,7 +3,7 @@ title:       "Chatrix.One - Category A XMPP Provider"
 date:        2024-07-22
 description: "On 17.07.2024 Chatrix.One was listed on XMPP Providers with the maximum rating, Category A."
 tags:        ["xmpp", "news"]
-image:       "/images/posts/xmpp-providers-category-A/xmpp-providers.jpeg"
+image:       "/images/posts/xmpp-providers-category-A/card.jpg"
 ---
 
 On 17.07.2024 Chatrix.One was included in the [XMPP Providers](https://providers.xmpp.net/) list! Even better, the service received the maximum score, **Category A**. The badge with the current rating is available on the [status page](https://docs.chatrix.one/status/).

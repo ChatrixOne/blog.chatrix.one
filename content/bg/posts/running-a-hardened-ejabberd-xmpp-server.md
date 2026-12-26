@@ -4,7 +4,7 @@ date: "2026-05-21"
 author: "Chatrix.One"
 tags: ["ejabberd", "xmpp", "ръководство", "linux", "сигурност", "поверителност"]
 description: "Как да инсталирате собствен XMPP сървър с ejabberd на Debian или Ubuntu: DNS, сертификати, nginx, защитна стена и регистрация само с покана, защитена с hCaptcha."
-image: "/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg"
+image: "/images/posts/running-a-hardened-ejabberd-xmpp-server/card.jpg"
 ---
 
 Искате собствен XMPP сървър. Не защото е модерно, а защото желаете сами да управлявате комуникацията си: без реклами, без телеметрия и без условия, които се променят на всеки шест месеца. Това са добри причини.

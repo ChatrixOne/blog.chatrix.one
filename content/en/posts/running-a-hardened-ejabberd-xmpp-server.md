@@ -4,7 +4,7 @@ date: "2026-05-21"
 author: "Chatrix.One"
 tags: ["ejabberd", "xmpp", "self-hosting", "privacy", "linux", "nginx", "security", "hardening"]
 description: "A complete guide to spinning up a production-ready ejabberd XMPP server on Debian/Ubuntu, with DNS, SSL, nginx reverse proxy, firewall rules, and invite-only registration behind hCaptcha."
-image: "/images/posts/running-a-hardened-ejabberd-xmpp-server/running-a-hardened-ejabberd-xmpp-server.jpg"
+image: "/images/posts/running-a-hardened-ejabberd-xmpp-server/card.jpg"
 ---
 
 So you want to run your own XMPP server. Not because it is trendy, but because you want a communication platform you actually control, with no ads, no telemetry, and no terms of service that change every six months. Good reasons all of them.

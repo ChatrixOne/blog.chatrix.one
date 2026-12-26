@@ -3,7 +3,7 @@ title:       "Linux Terminal - Favourite Tools"
 date:        2023-11-30
 description: "A collection of favourite Linux command line tools, from terminal multiplexers to file managers."
 tags:        ["linux", "tools", "terminal", "collection"]
-image:       "/images/posts/linux_cli_tools/linux-cli-tools.jpg"
+image:       "/images/posts/linux_cli_tools/card.jpg"
 ---
 
 Once you have tasted the beauty and flexibility of the Linux command line (Linux CLI), also known as the terminal, it is hard to go back to the colourful programs in a graphical environment. System administrators spend a large part of their day staring at the Linux command line. For this reason, many of them prefer to make it look nicer and make their lives easier with additional tools that make the work faster and, why not, more fun.

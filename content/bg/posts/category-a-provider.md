@@ -3,7 +3,7 @@ title:       "Chatrix.One - доставчик категория A"
 date:        2024-07-22
 description: "На 17.07.2024г. Chatrix.One беше включен в списъка на XMPP Providers с максимален резултат: доставчик категория А."
 tags:        ["xmpp", "новини", "услуга"]
-image:       "/images/posts/xmpp-providers-category-A/xmpp-providers.jpeg"
+image:       "/images/posts/xmpp-providers-category-A/card.jpg"
 ---
 
 На 17.07.2024г. Chatrix.One беше включен в списъка с доставчиците на XMPP Providers! Още по-радостната новина е, че услугата беше оценена с максимален резултат - доставчик **категория А**. Етикетът с текущата оценка е на [статус страницата](https://docs.chatrix.one/status/).

@@ -3,7 +3,7 @@ title:       "Online Tools for System Administrators"
 date:        2021-09-01
 description: "A collection of free online tools useful for system administrators, from diagnostics to archives."
 tags:        ["tools", "sysadmin", "collection"]
-image:       "/images/posts/online_sysadmin_tools/online-sysadmin-tools.jpg"
+image:       "/images/posts/online_sysadmin_tools/card.jpg"
 ---
 
 Although this article is titled *"Online Tools for System Administrators"*, many of the services listed here can be useful to a wider audience. The collection consists mainly of free services, though some offer a paid version with extra features.

@@ -3,7 +3,7 @@ title:       "Working with Text on Windows"
 date:        2020-02-26
 description: "A look at the best open source tools for working with text, documents, PDFs and notes on Windows."
 tags:        ["software", "windows", "tools"]
-image:       "/images/posts/text_under_windows/windows-text-editors.jpg"
+image:       "/images/posts/text_under_windows/card.jpg"
 ---
 
 ## What is MS Windows?
