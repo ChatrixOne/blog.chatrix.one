@@ -92,7 +92,7 @@
       <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;">
         v2.0 &middot; {{ now.Year }} &middot;
         {{ if eq .Lang "bg" }}Обновено:{{ else }}Updated:{{ end }}
-        {{ now.Format "Jan 02, 2006" }}
+        {{ partial "date.html" now }}
       </span>
     </div>
 

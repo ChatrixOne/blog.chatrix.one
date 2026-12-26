@@ -1,0 +1,25 @@
+{{- /* One post in a list (home page, tag pages). The title is the link and covers
+       the whole card (CSS); the tags lie above it. A link around everything
+       would not allow links inside. */ -}}
+{{- $bg := eq .Site.Language.Lang "bg" -}}
+<article class="post-card{{ if .Params.weight }} is-pinned{{ end }}">
+  {{- with .Params.image }}
+  <div class="post-card-img">
+    <img src="{{ if hasPrefix . "http" }}{{ . }}{{ else }}{{ . | relURL }}{{ end }}" alt="" loading="lazy">
+  </div>
+  {{- end }}
+  <div class="post-card-body">
+    {{- if .Params.weight }}
+    <div class="post-pinned-badge">{{ if $bg }}📌 Закачено{{ else }}📌 Pinned{{ end }}</div>
+    {{- end }}
+    <div class="post-card-top">
+      <time class="post-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+      {{ partial "tags.html" (dict "page" . "limit" 2) }}
+    </div>
+    <h2 class="post-title"><a href="{{ .RelPermalink }}" class="post-card-link">{{ .Title }}</a></h2>
+    {{- with .Description }}
+    <p class="post-excerpt">{{ . }}</p>
+    {{- end }}
+    <span class="post-read-more" aria-hidden="true">{{ if $bg }}Прочети →{{ else }}Read more →{{ end }}</span>
+  </div>
+</article>

@@ -1,0 +1,8 @@
+{{- /* Folded list of the main sections (level 2, see config), for posts with
+       enough of them. Plain HTML, works without JavaScript. */ -}}
+{{- if ge (len (findRE `<li>` .TableOfContents)) 5 }}
+<details class="post-toc">
+  <summary>{{ if eq .Site.Language.Lang "bg" }}Съдържание{{ else }}Contents{{ end }}</summary>
+  {{ .TableOfContents }}
+</details>
+{{- end -}}

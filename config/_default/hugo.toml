@@ -34,6 +34,22 @@ defaultContentLanguageInSubdir = false
     [markup.goldmark.extensions.typographer]
       disable = true
 
+  # Contents of a post (partial toc.html): main sections only
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel   = 2
+
+# "More to read" under a post: posts with the same tags. A tag on more than
+# half of all posts (xmpp) says nothing about the topic and is left out.
+[related]
+  threshold    = 0
+  includeNewer = true
+  toLower      = true
+  [[related.indices]]
+    name   = "tags"
+    weight = 100
+    cardinalityThreshold = 50
+
 [params]
   author         = "Chatrix.One"
   github         = "https://github.com/ChatrixOne"

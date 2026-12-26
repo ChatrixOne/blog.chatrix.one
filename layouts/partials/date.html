@@ -1,0 +1,3 @@
+{{- /* A date as people of the page's language write it: Dec 25, 2026 / 25.12.2026 г.
+       {{ partial "date.html" .Date }} */ -}}
+{{- return time.Format ":date_medium" . -}}

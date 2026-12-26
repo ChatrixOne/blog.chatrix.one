@@ -12,32 +12,7 @@
     {{ if $paginator.Pages }}
     <div class="blog-grid">
       {{ range $paginator.Pages }}
-      <article class="post-card">
-        <a href="{{ .RelPermalink }}" class="post-card-link">
-          {{ if .Params.image }}
-          <div class="post-card-img">
-            <img src="{{ if hasPrefix .Params.image "http" }}{{ .Params.image }}{{ else }}{{ .Params.image | relURL }}{{ end }}" alt="{{ .Title }}" loading="lazy">
-          </div>
-          {{ end }}
-          <div class="post-card-top">
-            <time class="post-date" datetime="{{ .Date.Format "2006-01-02" }}">
-              {{ .Date.Format "Jan 02, 2006" }}
-            </time>
-            {{ if .Params.tags }}
-            <div class="post-tags">
-              {{ range first 2 .Params.tags }}
-              <span class="post-tag">{{ . }}</span>
-              {{ end }}
-            </div>
-            {{ end }}
-          </div>
-          <h2 class="post-title">{{ .Title }}</h2>
-          {{ if .Description }}
-          <p class="post-excerpt">{{ .Description }}</p>
-          {{ end }}
-          <span class="post-read-more">{{ if eq .Site.Language.Lang "bg" }}Прочети →{{ else }}Read more →{{ end }}</span>
-        </a>
-      </article>
+      {{ partial "post-card.html" . }}
       {{ end }}
     </div>
 

@@ -1,0 +1,16 @@
+{{- /* Tags of a post as links to the tag pages. "limit" 0 or missing: all of them.
+       {{ partial "tags.html" (dict "page" . "limit" 2) }} */ -}}
+{{- $tags := .page.Params.tags -}}
+{{- if and $tags .limit }}{{ $tags = first .limit $tags }}{{ end -}}
+{{- with $tags }}
+<div class="post-tags">
+  {{- range . }}
+  {{- $tag := . }}
+  {{- with site.GetPage (printf "/tags/%s" .) }}
+  <a class="post-tag" href="{{ .RelPermalink }}">{{ $tag }}</a>
+  {{- else }}
+  {{- errorf "tag %q of %s has no page" $tag $.page.Path }}
+  {{- end }}
+  {{- end }}
+</div>
+{{- end -}}

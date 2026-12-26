@@ -4,19 +4,13 @@
 
     <a href="{{ "/" | relLangURL }}" class="post-back">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      {{ if eq .Site.Language.Lang "bg" }}← Към блога{{ else }}← Back to blog{{ end }}
+      {{ if eq .Site.Language.Lang "bg" }}Към блога{{ else }}Back to blog{{ end }}
     </a>
 
     <header class="single-post-header">
       <div class="single-post-meta">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time>
-        {{ if .Params.tags }}
-        <div class="post-tags">
-          {{ range .Params.tags }}
-          <span class="post-tag">{{ . }}</span>
-          {{ end }}
-        </div>
-        {{ end }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+        {{ partial "tags.html" (dict "page" .) }}
       </div>
       <h1 class="single-post-title">{{ .Title }}</h1>
       {{ if .Description }}
@@ -30,6 +24,8 @@
     </div>
     {{ end }}
 
+    {{ partial "toc.html" . }}
+
     <div class="single-post-body prose">
       {{ .Content }}
     </div>
@@ -40,18 +36,20 @@
         {{ partial "brand-logo.html" 18 }}
         Chatrix.One
       </span>
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
     </div>
 
     <!-- More to read -->
-    {{ $related := (first 3 (where (.Site.RegularPages.ByDate.Reverse) "Permalink" "ne" .Permalink)) }}
+    {{- /* Same topic first (shared tags, see [related] in the config), then the newest */ -}}
+    {{ $others := where .Site.RegularPages.ByDate.Reverse "Permalink" "ne" .Permalink }}
+    {{ $related := first 3 (union (.Site.RegularPages.Related .) $others) }}
     {{ if $related }}
     <section class="post-related">
       <h2 class="post-related-title">{{ if eq .Site.Language.Lang "bg" }}Още за четене{{ else }}More to read{{ end }}</h2>
       <div class="post-related-grid">
         {{ range $related }}
         <a href="{{ .RelPermalink }}" class="post-related-card">
-          <div class="post-related-date">{{ .Date.Format "02/01/2006" }}</div>
+          <div class="post-related-date">{{ partial "date.html" .Date }}</div>
           <div class="post-related-name">{{ .Title }}</div>
           <div class="post-related-excerpt">{{ .Description | truncate 80 }}</div>
         </a>

@@ -339,6 +339,8 @@ ul, ol { margin: 0; padding: 0; }
 .blog-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .blog-header { margin-bottom: 48px; }
 .blog-page-title { font-size: 46px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 8px; }
+/* Tag names can be one long word */
+.blog-page-title--tag { font-size: clamp(32px, 9vw, 46px); overflow-wrap: anywhere; }
 .blog-page-sub { font-size: 18px; color: var(--ink-mute); }
 .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
 .blog-empty { color: var(--ink-mute); font-size: 14px; font-family: 'IBM Plex Mono', monospace; }
@@ -354,7 +356,7 @@ ul, ol { margin: 0; padding: 0; }
   border-radius: 6px;
   padding: 3px 8px;
   margin-bottom: 8px;
-  display: inline-block;
+  align-self: flex-start;
 }
 .post-card.is-pinned {
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
@@ -382,14 +384,21 @@ ul, ol { margin: 0; padding: 0; }
 }
 .post-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow: var(--shadow-md); }
 .post-card:hover::before { transform: translateY(0); }
-.post-card-link { display: flex; flex-direction: column; flex: 1; padding: 24px; color: inherit; }
-.post-card-img { margin: -24px -24px 0 -24px; aspect-ratio: 16/9; overflow: hidden; background: var(--bg-elev); }
+.post-card-body { display: flex; flex-direction: column; align-items: stretch; flex: 1; padding: 18px 24px 24px; }
+/* The title link covers the whole card; the tags lie above it */
+.post-card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.post-card-link:focus-visible { outline: none; }
+.post-card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 18px; }
+.post-card .post-tag { position: relative; z-index: 1; }
+.post-card-img { aspect-ratio: 16/9; overflow: hidden; background: var(--bg-elev); }
 .post-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
 .post-card:hover .post-card-img img { transform: scale(1.04); }
 .post-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .post-date { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink-mute); letter-spacing: 0.05em; }
 .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .post-tag { font-size: 12px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 2px 7px; }
+a.post-tag { transition: color .2s, background .2s; }
+a.post-tag:hover { color: var(--accent-ink); background: var(--accent); }
 .post-title { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 10px; }
 .post-excerpt { font-size: 15px; color: var(--ink-mute); line-height: 1.55; flex: 1; margin-bottom: 16px; }
 .post-read-more { margin-top: auto; padding-top: 12px; font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: var(--accent); letter-spacing: 0.04em; }
@@ -411,11 +420,21 @@ ul, ol { margin: 0; padding: 0; }
 .single-post-image { margin-bottom: 40px; border-radius: 33px; overflow: hidden; aspect-ratio: 16/9; }
 .single-post-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* ── CONTENTS ────────────────────────────────────────────────────── */
+.post-toc { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 40px; }
+.post-toc summary { cursor: pointer; padding: 14px 20px; font-size: 17px; font-weight: 600; color: var(--ink); }
+.post-toc summary:hover { color: var(--accent); }
+.post-toc ul { list-style: none; padding: 0 20px 12px; }
+.post-toc a { display: block; padding: 6px 0; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }
+.post-toc a:hover { color: var(--accent); }
+/* A section opened by a link must not hide under the top bar (60px) */
+.prose :is(h1, h2, h3, h4, h5, h6)[id] { scroll-margin-top: 80px; }
+
 /* ── PROSE ───────────────────────────────────────────────────────── */
 .prose { font-size: 20px; line-height: 1.8; color: var(--ink-soft); }
 .prose h2 { font-size: 28px; color: var(--ink); margin: 44px 0 14px; font-weight: 600; letter-spacing: -0.02em; }
 .prose h3 { font-size: 23px; color: var(--ink); margin: 30px 0 10px; font-weight: 600; }
-.prose h4 { font-size: 15px; color: var(--ink); margin: 24px 0 8px; font-weight: 600; }
+.prose h4 { font-size: 20px; color: var(--ink); margin: 24px 0 8px; font-weight: 600; }
 .prose p { margin-bottom: 18px; }
 .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .prose strong { color: var(--ink); font-weight: 600; }

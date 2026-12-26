@@ -2,44 +2,25 @@
 <section class="blog-section">
   <div class="blog-inner">
 
+    {{- $bg := eq .Site.Language.Lang "bg" }}
     <div class="blog-header">
-      <h1 class="blog-page-title">{{ if eq .Site.Language.Lang "bg" }}Блог{{ else }}Blog{{ end }}</h1>
+      {{- if eq .Kind "term" }}
+      <h1 class="blog-page-title blog-page-title--tag">#{{ lower .Data.Term }}</h1>
+      <p class="blog-page-sub">
+        {{- $n := len .Pages }}
+        {{- if $bg }}{{ $n }} {{ if eq $n 1 }}статия{{ else }}статии{{ end }}{{ else }}{{ $n }} {{ if eq $n 1 }}article{{ else }}articles{{ end }}{{ end -}}
+      </p>
+      {{- else }}
+      <h1 class="blog-page-title">{{ if eq .Data.Plural "tags" }}{{ if $bg }}Етикети{{ else }}Tags{{ end }}{{ else if eq .Data.Plural "categories" }}{{ if $bg }}Категории{{ else }}Categories{{ end }}{{ else }}{{ if $bg }}Блог{{ else }}Blog{{ end }}{{ end }}</h1>
       <p class="blog-page-sub">{{ .Site.Params.description }}</p>
+      {{- end }}
     </div>
 
     {{ $paginator := .Paginate (.Pages.ByWeight) }}
     {{ if $paginator.Pages }}
     <div class="blog-grid">
-      {{ range $i, $page := $paginator.Pages }}
-      <article class="post-card reveal{{ if $page.Params.weight }} is-pinned{{ end }}">
-        <a href="{{ $page.RelPermalink }}" class="post-card-link">
-          {{ if $page.Params.image }}
-          <div class="post-card-img">
-            <img src="{{ if hasPrefix $page.Params.image "http" }}{{ $page.Params.image }}{{ else }}{{ $page.Params.image | relURL }}{{ end }}" alt="{{ $page.Title }}" loading="lazy">
-          </div>
-          {{ end }}
-          <div class="post-card-content">
-          {{ if $page.Params.weight }}<div class="post-pinned-badge">{{ if eq $.Site.Language.Lang "bg" }}📌 Закачено{{ else }}📌 Pinned{{ end }}</div>{{ end }}
-          <div class="post-card-top">
-            <time class="post-date" datetime="{{ $page.Date.Format "2006-01-02" }}">
-              {{ $page.Date.Format "Jan 02, 2006" }}
-            </time>
-            {{ if $page.Params.tags }}
-            <div class="post-tags">
-              {{ range first 2 $page.Params.tags }}
-              <span class="post-tag">{{ . }}</span>
-              {{ end }}
-            </div>
-            {{ end }}
-          </div>
-          <h2 class="post-title">{{ $page.Title }}</h2>
-          {{ if $page.Description }}
-          <p class="post-excerpt">{{ $page.Description }}</p>
-          {{ end }}
-          <span class="post-read-more">{{ if eq $.Site.Language.Lang "bg" }}Прочети →{{ else }}Read more →{{ end }}</span>
-          </div>
-        </a>
-      </article>
+      {{ range $paginator.Pages }}
+      {{ partial "post-card.html" . }}
       {{ end }}
     </div>
 
