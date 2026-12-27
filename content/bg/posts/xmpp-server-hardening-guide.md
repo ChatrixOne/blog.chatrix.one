@@ -6,7 +6,7 @@ draft:        false
 tags:         ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
 categories:   ["guides"]
 description:  "Практическо ръководство за защита на собствен XMPP сървър: операционна система, защитна стена, TLS, настройки на ejabberd и PostgreSQL."
-image:        "/images/posts/xmpp-server-hardening/xmpp-server-hardening.jpg"
+image:        "/images/posts/xmpp-server-hardening/card.jpg"
 ---
 
 Да поддържате собствен XMPP сървър е едно от най-добрите решения, които можете да вземете, ако държите на личната комуникация. Няма реклами, няма телеметрия, няма компания, която да чете съобщенията Ви. Но лошо конфигуриран сървър може да е по-опасен от комерсиална услуга, защото вече Вие носите отговорност за сигурността.

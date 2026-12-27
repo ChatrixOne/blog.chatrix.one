@@ -6,7 +6,7 @@ draft:          false
 tags:           ["xmpp", "security", "ejabberd", "linux", "hardening", "sysadmin"]
 categories:     ["guides"]
 description:   "A practical guide to securing a self-hosted XMPP server, covering OS hardening, firewall rules, TLS configuration, ejabberd settings, and PostgreSQL security."
-image:        "/images/posts/xmpp-server-hardening/xmpp-server-hardening.jpg"
+image:        "/images/posts/xmpp-server-hardening/card.jpg"
 
 ---
 

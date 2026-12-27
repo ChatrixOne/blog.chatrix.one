@@ -6,7 +6,7 @@ draft: false
 tags: ["xmpp", "encryption", "omemo", "privacy", "security", "криптиране", "шифроване", "поверителност"]
 categories: ["Privacy"]
 description: "Обяснение на достъпен език за това как криптирането от край до край защитава вашите текстови съобщения, прикачени файлове, гласови и видео разговори в XMPP."
-image: "/images/posts/xmpp-encryption-explained/xmpp-encryption-explained.jpg"
+image: "/images/posts/xmpp-encryption-explained/card.jpg"
 
 ---
 

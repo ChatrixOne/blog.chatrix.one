@@ -6,7 +6,7 @@ draft: false
 tags: ["xmpp", "encryption", "omemo", "privacy", "security"]
 categories: ["Privacy"]
 description: "A plain-language explanation of how end-to-end encryption protects your text messages, file attachments, voice calls, and video calls on XMPP."
-image: "/images/posts/xmpp-encryption-explained/xmpp-encryption-explained.jpg"
+image: "/images/posts/xmpp-encryption-explained/card.jpg"
 
 ---
 

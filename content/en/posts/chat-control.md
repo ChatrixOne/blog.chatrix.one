@@ -4,7 +4,7 @@ date:        2025-11-04
 lastmod:     2026-12-24
 description: "Over recent months Europe has been facing important decisions about the future of its digital infrastructure. At the centre of these debates sits the Chat Control proposal."
 tags:        ["xmpp", "news", "privacy", "europe", "security"]
-image:       "/images/posts/chat-control.jpeg"
+image:       "/images/posts/chat-control/card.jpg"
 ---
 
 Over recent months Europe has been facing important decisions about the future of its digital infrastructure, decisions that could affect both the personal security of citizens and the competitiveness of the continent against global technology giants. At the centre of these debates sits the regulation known as **Chat Control**, proposed by the European Commission in 2022 and pushed forward in 2025 by the Danish presidency of the Council. It aims to strengthen measures against child sexual exploitation through scanning of online messages, and the version that was due for a vote in October 2025 made this mandatory even for encrypted ones. If adopted, this proposal could have serious consequences for decentralised communication networks in Europe, while at the same time calling into question the core principles of digital sovereignty and personal privacy.
