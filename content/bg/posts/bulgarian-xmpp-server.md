@@ -1,7 +1,7 @@
 ---
 title:       "Chatrix.One: безплатен български чат сървър (XMPP)"
 date:        2019-06-15
-lastmod:     2026-12-25
+lastmod:     2026-12-27
 url:         "/posts/Bulgarian-XMPP-server"
 weight:      1
 description: "Кой стои зад българския XMPP (Jabber) сървър Chatrix.One, колко струва, какви лични данни съхранява и как да се регистрирате без телефонен номер и без имейл адрес."
@@ -25,11 +25,21 @@ Chatrix.One е безплатен български чат сървър, отв
 
 ## Кой го поддържа и колко струва?
 
-За Chatrix.One се грижи [MrEddX](https://github.com/MrEddX), Linux системен администратор, който предпочита сам да управлява данните си и с удоволствие предлага същата възможност и на други хора. За Вас услугата е безплатна, без реклами и без проследяване.
+За Chatrix.One се грижи [MrEddX](https://github.com/MrEddX), сертифициран Linux системен администратор, който предпочита сам да управлява данните си и с удоволствие предлага същата възможност и на други хора. За Вас услугата е безплатна, без реклами и без проследяване.
 
 Това има и недостатък, който няма как да скрием. Всичко зависи от един човек. Но дори сървърът да спре някой ден, мрежата ще продължи да съществува. Създавате профил на друг сървър и продължавате да си пишете със същите хора.
 
 Ако желаете да помогнете за разходите на сървъра, можете да направите [дарение](https://docs.chatrix.one/faq/#как-мога-да-стана-спонсор). Няма определена сума, а с Monero можете да дарите и анонимно. Като благодарност получавате повече място за файлове, а профилът Ви няма да бъде изтрит, дори да не го използвате дълго време.
+
+---
+
+## Принос към ejabberd и Converse.js
+
+Chatrix.One работи със свободен софтуер, а MrEddX допринася за развитието му. [ejabberd](https://github.com/processone/ejabberd) е самият сървър, а [Converse.js](https://github.com/conversejs/converse.js) е приложението, което използваме за нашия [уеб чат](https://chatrix.one/webchat/).
+
+- **Кодът на ejabberd:** MrEddX съобщава за грешки и предлага поправки, като няколко от тях вече са част от кода. Например блокиран потребител [вече не може да влиза в стаите](https://github.com/processone/ejabberd/issues/4622) с профил от друг сървър, а [слабите пароли се отхвърлят](https://github.com/processone/ejabberd/issues/4646) и на уеб страницата за смяна на парола. [Всички сигнали](https://github.com/processone/ejabberd/issues?q=author%3AMrEddX) ще намерите в GitHub.
+- **Българският превод:** MrEddX превежда [ejabberd](https://github.com/processone/ejabberd-po/commits?author=MrEddX) и [Converse.js](https://github.com/conversejs/converse.js/commits?author=MrEddX) от 2023 г.
+- **Благодарности:** ProcessOne, компанията, която разработва ejabberd, благодари на MrEddX в статиите си за новите версии: за кода в [26.09](https://www.process-one.net/blog/ejabberd-26-09/#a-nameackaacknowledgments) и [26.12](https://www.process-one.net/blog/ejabberd-26-12/#a-nameackaacknowledgments), а за превода в [23.10](https://www.process-one.net/blog/ejabberd-23-10/#acknowledgments), [26.07](https://www.process-one.net/blog/ejabberd-26-07/#a-nameackaacknowledgments) и други.
 
 ---
 
