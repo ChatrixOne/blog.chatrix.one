@@ -9,7 +9,10 @@ import re
 import unittest
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parent.parent / "static/css/styles.css").read_text(encoding="utf-8")
+REPO = Path(__file__).resolve().parent.parent
+CSS = (REPO / "static/css/styles.css").read_text(encoding="utf-8")
+DIAGRAMS = (REPO / "static/js/diagrams.js").read_text(encoding="utf-8")
+BASE = (REPO / "layouts/_default/baseof.html").read_text(encoding="utf-8")
 
 
 def luminance(color):
@@ -50,6 +53,16 @@ class Contrast(unittest.TestCase):
                                       for c, i in zip(layer, (1, 3, 5)))
                 with self.subTest(f"tag on {back} {b}"):
                     self.assertGreaterEqual(contrast(text, mixed), 4.5)
+
+    def test_diagrams(self):
+        """Mermaid diagrams once had dark grey text on the dark page: always the light colours."""
+        self.assertIn("/js/diagrams.js", BASE)
+        self.assertNotIn("mermaid.initialize", BASE)
+        slices = re.findall(r"#[0-9a-fA-F]{6}", re.search(r"PIE_DARK = \[(.*?)\]", DIAGRAMS)[1])
+        self.assertGreaterEqual(len(slices), 3)
+        for color in slices:
+            with self.subTest(f"pie slice {color}"):
+                self.assertGreaterEqual(contrast(values("ink")[1], color), 4.5)
 
 
 if __name__ == "__main__":
