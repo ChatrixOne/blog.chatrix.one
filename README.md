@@ -12,7 +12,9 @@
 - **Encryption:** OMEMO, OpenPGP, DTLS-SRTP for audio/video
 - **Hosting:** Switzerland, powered by 100% renewable energy
 - **Platform:** Ejabberd (open source)
-- **Compliance:** 100% XEP compliant, XMPP Providers Category A
+- **Compliance:** 100% XEP compliant, [XMPP Providers](https://providers.xmpp.net/provider/chatrix.one/) Category B
+
+> **Why Category B?** Category A is for servers where an app can create the account by itself. To keep out spam accounts, Chatrix.One creates new accounts through its [website](https://chatrix.one), and Category B is meant for exactly this case. The server does not lack any features because of it. More in [this article](https://blog.chatrix.one/en/posts/category-a-provider/).
 
 ## About This Repository
 
