@@ -412,6 +412,14 @@ a.post-tag:hover { color: var(--bg-card); background: var(--accent-text); }
 .btn { display: inline-flex; align-items: center; padding: 10px 20px; border-radius: 999px; font-size: 17px; font-weight: 500; transition: all .2s; cursor: pointer; font-family: 'IBM Plex Sans', sans-space; letter-spacing: 0.04em; }
 .btn-secondary { background: var(--bg-card); border: 1px solid var(--line); color: var(--ink-soft); }
 .btn-secondary:hover { border-color: var(--accent); color: var(--accent-text); background: var(--bg-elev); }
+/* "По-нови" and "2 / 5" must never break in two; a phone has no room for all three
+   in one row, so there the page number goes under the buttons */
+.blog-pagination .btn, .blog-page-info { white-space: nowrap; }
+@media (max-width: 480px) {
+  .blog-pagination { flex-wrap: wrap; gap: 14px 12px; }
+  .blog-pagination .btn { padding: 10px 12px; }
+  .blog-page-info { order: 1; flex-basis: 100%; text-align: center; }
+}
 
 /* ── PAGE NOT FOUND: a chat with a confused server ───────────────── */
 .not-found { --err: #c0362c; text-align: center; }
