@@ -1,0 +1,11 @@
+{{- /* The picture inside a window or a laptop frame, with its real size.
+       Called by the shortcodes with dict "ctx" (the shortcode) "src" "alt". */ -}}
+{{- if or (not .src) (not .alt) -}}
+  {{- errorf "%s: src and alt are required (%s)" .ctx.Name .ctx.Position -}}
+{{- end -}}
+{{- $file := printf "static%s" .src -}}
+{{- if not (fileExists $file) -}}
+  {{- errorf "%s: missing %s (%s)" .ctx.Name $file .ctx.Position -}}
+{{- end -}}
+{{- $img := imageConfig $file -}}
+<img src="{{ .src }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">

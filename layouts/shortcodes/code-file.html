@@ -1,7 +1,10 @@
 {{- /* Show a file from static/ as highlighted code, so both languages share one copy.
        {{< code-file src="/files/x.sh" lang="bash" >}}                      whole file
        {{< code-file src="/files/x.sh" lang="bash" heredoc="ZSHRC_EOF" >}}  only that heredoc
-       A missing file or heredoc stops the build. */ -}}
+       {{< code-file src="/files/x.sh" lang="bash" from="first line" to="last line" >}}
+                                                                            only the lines from the one that
+                                                                            contains "from" to the one with "to"
+       A missing file, heredoc or line stops the build. */ -}}
 {{- $src := .Get "src" -}}
 {{- $lang := .Get "lang" -}}
 {{- if or (not $src) (not $lang) -}}
@@ -19,5 +22,22 @@
   {{- else -}}
     {{- $text = index (split (index $parts 1) (printf "\n%s\n" .)) 0 -}}
   {{- end -}}
+{{- end -}}
+{{- if .Get "from" -}}
+  {{- $from := .Get "from" -}}
+  {{- $to := .Get "to" | default $from -}}
+  {{- $part := slice -}}
+  {{- $state := 0 -}}
+  {{- range split $text "\n" -}}
+    {{- if and (eq $state 0) (in . $from) }}{{ $state = 1 }}{{ end -}}
+    {{- if eq $state 1 -}}
+      {{- $part = $part | append . -}}
+      {{- if in . $to }}{{ $state = 2 }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if ne $state 2 -}}
+    {{- errorf "code-file: lines from %q to %q not found in %s (%s)" $from $to $file .Position -}}
+  {{- end -}}
+  {{- $text = delimit $part "\n" -}}
 {{- end -}}
 {{- highlight $text $lang -}}

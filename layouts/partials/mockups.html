@@ -1,0 +1,13 @@
+{{- /* What the shortcodes window, terminal, laptop and bits need. Loaded only on
+       pages that use them: "css" goes in the head, "symbol" once in the body. */ -}}
+{{- $use := false -}}
+{{- range slice "window" "terminal" "laptop" "bits" -}}
+  {{- if $.page.HasShortcode . }}{{ $use = true }}{{ end -}}
+{{- end -}}
+{{- if $use -}}
+  {{- if eq .part "css" -}}
+<link rel="stylesheet" href="/css/mockups.css">
+  {{- else -}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk-ctl" viewBox="0 0 44 10"><path d="M0 5h9M18 1h8v8h-8zM35 1l8 8M43 1l-8 8" fill="none" stroke="currentColor"/></symbol></svg>
+  {{- end -}}
+{{- end -}}

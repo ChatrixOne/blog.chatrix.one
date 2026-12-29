@@ -1,0 +1,24 @@
+{{- /*
+  Two bytes compared bit by bit; the bits that differ are marked.
+
+    {{< bits a="31" a-label="Should be" b="11" b-label="Was stored" alt="..." caption="..." >}}
+
+  a and b are hexadecimal bytes. The bits are calculated from them, not typed.
+*/ -}}
+{{- range slice "a" "a-label" "b" "b-label" "alt" "caption" -}}
+  {{- if not ($.Get .) -}}
+    {{- errorf "bits: %s is required (%s)" . $.Position -}}
+  {{- end -}}
+{{- end -}}
+{{- $a := split (printf "%08b" (int (printf "0x%s" (.Get "a")))) "" -}}
+{{- $b := split (printf "%08b" (int (printf "0x%s" (.Get "b")))) "" -}}
+{{- if or (ne (len $a) 8) (ne (len $b) 8) -}}
+  {{- errorf "bits: a and b must be one byte each (%s)" .Position -}}
+{{- end -}}
+<figure class="mk">
+  <div class="mk-bits" role="img" aria-label="{{ .Get "alt" }}">
+    <div class="mk-row"><span>{{ .Get "a-label" }} <b>0x{{ .Get "a" }}</b></span>{{ range $a }}<i>{{ . }}</i>{{ end }}</div>
+    <div class="mk-row"><span>{{ .Get "b-label" }} <b>0x{{ .Get "b" }}</b></span>{{ range $n, $v := $b }}<i{{ if ne $v (index $a $n) }} class="flip"{{ end }}>{{ $v }}</i>{{ end }}</div>
+  </div>
+  <figcaption>{{ .Get "caption" | safeHTML }}</figcaption>
+</figure>

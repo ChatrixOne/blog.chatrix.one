@@ -1,0 +1,24 @@
+{{- /*
+  A photo of a screen inside a drawn laptop. Crop the photo to the screen first.
+
+    {{< laptop src="/images/posts/<post>/x.jpg" alt="..." caption="..." >}}
+
+  With src2 and alt2 there are two laptops: side by side, one below the other on a phone.
+  A missing file or parameter stops the build.
+*/ -}}
+{{- if not (.Get "caption") -}}
+  {{- errorf "laptop: caption is required (%s)" .Position -}}
+{{- end -}}
+{{- $one := partial "mockup-image.html" (dict "ctx" . "src" (.Get "src") "alt" (.Get "alt")) -}}
+<figure class="mk">
+  {{- if .Get "src2" }}
+  {{- $two := partial "mockup-image.html" (dict "ctx" . "src" (.Get "src2") "alt" (.Get "alt2")) }}
+  <div class="mk-pair">
+    <div class="mk-lap"><div class="mk-lid">{{ $one }}</div><div class="mk-base"></div></div>
+    <div class="mk-lap"><div class="mk-lid">{{ $two }}</div><div class="mk-base"></div></div>
+  </div>
+  {{- else }}
+  <div class="mk-lap"><div class="mk-lid">{{ $one }}</div><div class="mk-base"></div></div>
+  {{- end }}
+  <figcaption>{{ .Get "caption" | safeHTML }}</figcaption>
+</figure>

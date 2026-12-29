@@ -1,0 +1,37 @@
+{{- /*
+  Real command output as text in a drawn terminal window.
+
+    {{< terminal title="Administrator: Terminal" caption="..." bad="Error: 14098" ok="..." >}}
+    PS C:\> the command
+    the output
+    {{< /terminal >}}
+
+  bad and ok colour a piece of the output red or green, several with | between
+  them. A piece that is not in the output stops the build, so a colour can not
+  disappear silently after an edit. Prompts and [...] are coloured by themselves.
+*/ -}}
+{{- if or (not (.Get "title")) (not (.Get "caption")) -}}
+  {{- errorf "terminal: title and caption are required (%s)" .Position -}}
+{{- end -}}
+{{- $text := trim .Inner "\n" | htmlEscape -}}
+{{- $pos := .Position -}}
+{{- range $class := slice "bad" "ok" -}}
+  {{- with $.Get $class -}}
+    {{- range split . "|" -}}
+      {{- $part := htmlEscape . -}}
+      {{- if not (in $text $part) -}}
+        {{- errorf "terminal: %q is not in the output (%s)" . $pos -}}
+      {{- end -}}
+      {{- $text = replace $text $part (printf "<span class=\"%s\">%s</span>" $class $part) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $text = replaceRE `(?m)^((?:PS )?C:\\&gt;)` `<span class="p">$1</span>` $text -}}
+{{- $text = replace $text "[...]" `<span class="dim">[...]</span>` -}}
+<figure class="mk">
+  <div class="mk-term">
+    <div class="mk-bar"><b>{{ .Get "title" }}</b><svg class="mk-btn" aria-hidden="true"><use href="#mk-ctl"/></svg></div>
+    <pre tabindex="0"><code>{{ $text | safeHTML }}</code></pre>
+  </div>
+  <figcaption>{{ .Get "caption" | safeHTML }}</figcaption>
+</figure>

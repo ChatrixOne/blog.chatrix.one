@@ -1,0 +1,20 @@
+{{- /*
+  A real screenshot inside a drawn Windows title bar.
+
+    {{< window src="/images/posts/<post>/x.png" title="Settings" alt="..." caption="..." >}}
+
+  title is the text in the title bar. The size comes from the file, so the page
+  does not jump while loading. A missing file or parameter stops the build.
+  Styles: static/css/mockups.css, loaded by partials/mockups.html.
+*/ -}}
+{{- $p := partial "mockup-image.html" (dict "ctx" . "src" (.Get "src") "alt" (.Get "alt")) -}}
+{{- if or (not (.Get "title")) (not (.Get "caption")) -}}
+  {{- errorf "window: title and caption are required (%s)" .Position -}}
+{{- end -}}
+<figure class="mk">
+  <div class="mk-win">
+    <div class="mk-bar"><b>{{ .Get "title" }}</b><svg class="mk-btn" aria-hidden="true"><use href="#mk-ctl"/></svg></div>
+    {{ $p }}
+  </div>
+  <figcaption>{{ .Get "caption" | safeHTML }}</figcaption>
+</figure>
