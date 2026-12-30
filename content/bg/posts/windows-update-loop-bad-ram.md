@@ -348,6 +348,8 @@ bad=True  wow64_microsoft-windows-frameworkudk_31bf3856ad364e35_none_c3725fe8d0d
 
 При повечето настолни компютри и при много лаптопи на този етап просто ще смените паметта. При този модел тя е [запоена на дънната платка и няма слотове](https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_T14s_Gen_1_Intel/ThinkPad_T14s_Gen_1_Intel_Spec.PDF). С `bcdedit` можете да укажете на Windows да не използва повредените адреси, но [от Windows 10 2004 насам той може да не се съобрази със списъка](https://www.memtest86.com/blacklist-ram-badram-badmemorylist.html). Освен това грешките ставаха все повече, затова не опитах.
 
+> **Търсите друг лаптоп?** В ръководството [Как да купите лаптоп втора употреба](/posts/how-to-buy-used-laptop/) ще видите какво да проверите, преди да платите, включително и паметта.
+
 ---
 
 ## Стъпка 12 - Преместете SSD диска в друг лаптоп

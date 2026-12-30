@@ -346,6 +346,8 @@ I left it running. It counted more than 19 errors, and then the laptop restarted
 
 On most desktops and many laptops you would now replace the memory. On this model it is [soldered to the board, with no slots](https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_T14s_Gen_1_Intel/ThinkPad_T14s_Gen_1_Intel_Spec.PDF). Windows can also be told to avoid bad addresses with `bcdedit`, but [it may ignore that list since Windows 10 2004](https://www.memtest86.com/blacklist-ram-badram-badmemorylist.html), and here the errors were spreading. I didn't try it.
 
+> **Looking for another laptop?** [How to Buy a Used Laptop](/en/posts/how-to-buy-used-laptop/) shows what to check before you pay, including the memory.
+
 ---
 
 ## Step 12 - Move the SSD to Another Laptop
